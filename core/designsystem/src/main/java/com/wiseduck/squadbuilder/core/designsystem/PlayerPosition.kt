@@ -1,43 +1,40 @@
 package com.wiseduck.squadbuilder.core.designsystem
 
 import androidx.compose.ui.graphics.Color
-import com.wiseduck.squadbuilder.core.designsystem.theme.Blue500
-import com.wiseduck.squadbuilder.core.designsystem.theme.Green500
-import com.wiseduck.squadbuilder.core.designsystem.theme.Red500
-import com.wiseduck.squadbuilder.core.designsystem.theme.Yellow300
+import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 
 enum class PlayerPosition(val abbr: String, val color: Color) {
-    FW("FW", Red500),
-    MF("MF", Green500),
-    DF("DF", Blue500),
-    GK("GK", Yellow300),
+    FW("FW", SquadColorTokens.PositionFw),
+    MF("MF", SquadColorTokens.PositionMf),
+    DF("DF", SquadColorTokens.PositionDf),
+    GK("GK", SquadColorTokens.PositionGk),
 
-    ST("ST", Red500),
-    CF("CF", Red500),
-    LW("LW", Red500),
-    RW("RW", Red500),
-    LF("LF", Red500),
-    RF("RF", Red500),
+    ST("ST", SquadColorTokens.PositionFw),
+    CF("CF", SquadColorTokens.PositionFw),
+    LW("LW", SquadColorTokens.PositionFw),
+    RW("RW", SquadColorTokens.PositionFw),
+    LF("LF", SquadColorTokens.PositionFw),
+    RF("RF", SquadColorTokens.PositionFw),
 
-    CAM("CAM", Green500),
-    LAM("LAM", Green500),
-    RAM("RAM", Green500),
-    CM("CM", Green500),
-    LCM("LCM", Green500),
-    RCM("RCM", Green500),
-    LM("LM", Green500),
-    RM("RM", Green500),
-    CDM("CDM", Green500),
-    LDM("LDM", Green500),
-    RDM("RDM", Green500),
+    CAM("CAM", SquadColorTokens.PositionMf),
+    LAM("LAM", SquadColorTokens.PositionMf),
+    RAM("RAM", SquadColorTokens.PositionMf),
+    CM("CM", SquadColorTokens.PositionMf),
+    LCM("LCM", SquadColorTokens.PositionMf),
+    RCM("RCM", SquadColorTokens.PositionMf),
+    LM("LM", SquadColorTokens.PositionMf),
+    RM("RM", SquadColorTokens.PositionMf),
+    CDM("CDM", SquadColorTokens.PositionMf),
+    LDM("LDM", SquadColorTokens.PositionMf),
+    RDM("RDM", SquadColorTokens.PositionMf),
 
-    CB("CB", Blue500),
-    LCB("LCB", Blue500),
-    RCB("RCB", Blue500),
-    LB("LB", Blue500),
-    RB("RB", Blue500),
-    LWB("LWB", Blue500),
-    RWB("RWB", Blue500),
+    CB("CB", SquadColorTokens.PositionDf),
+    LCB("LCB", SquadColorTokens.PositionDf),
+    RCB("RCB", SquadColorTokens.PositionDf),
+    LB("LB", SquadColorTokens.PositionDf),
+    RB("RB", SquadColorTokens.PositionDf),
+    LWB("LWB", SquadColorTokens.PositionDf),
+    RWB("RWB", SquadColorTokens.PositionDf),
     ;
 
     companion object {
