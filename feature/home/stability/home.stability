@@ -78,17 +78,6 @@ public fun com.wiseduck.squadbuilder.feature.home.component.GuestModeHomeUiConte
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.home.component.HomeEmptyState(title: kotlin.String, description: kotlin.String, buttonText: kotlin.String, onButtonClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
-    - title: STABLE (String is immutable)
-    - description: STABLE (String is immutable)
-    - buttonText: STABLE (String is immutable)
-    - onButtonClick: STABLE (function type)
-    - modifier: STABLE (marked @Stable or @Immutable)
-
-@Composable
 public fun com.wiseduck.squadbuilder.feature.home.component.HomeHeader(modifier: androidx.compose.ui.Modifier, showAddButton: kotlin.Boolean, onAddClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true

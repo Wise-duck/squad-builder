@@ -33,6 +33,25 @@ private fun com.wiseduck.squadbuilder.core.ui.component.AdBannerPreview(): kotli
   params:
 
 @Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState(title: kotlin.String, description: kotlin.String, buttonText: kotlin.String?, onButtonClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - title: STABLE (String is immutable)
+    - description: STABLE (String is immutable)
+    - buttonText: STABLE (class with no mutable properties)
+    - onButtonClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.MiniPitch(points: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.PitchPoint>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - points: STABLE (known stable type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 public fun com.wiseduck.squadbuilder.core.ui.component.PlayerChip(position: kotlin.String, number: kotlin.String?, name: kotlin.String, modifier: androidx.compose.ui.Modifier, isEmpty: kotlin.Boolean, playedQuarters: kotlinx.collections.immutable.ImmutableSet<kotlin.Int>, kitColor: androidx.compose.ui.graphics.Color?): kotlin.Unit
   skippable: true
   restartable: true
@@ -112,4 +131,14 @@ private fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndic
   skippable: true
   restartable: true
   params:
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.team.TeamKitIcon(teamId: kotlin.Int, teamName: kotlin.String, modifier: androidx.compose.ui.Modifier, size: androidx.compose.ui.unit.Dp): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - teamId: STABLE (primitive type)
+    - teamName: STABLE (String is immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - size: STABLE (marked @Stable or @Immutable)
 
