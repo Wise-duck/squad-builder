@@ -10,4 +10,5 @@ android {
 dependencies {
     implementation(projects.core.designsystem)
     implementation(libs.play.services.ads)
+    api(libs.kotlinx.collections.immutable)
 }

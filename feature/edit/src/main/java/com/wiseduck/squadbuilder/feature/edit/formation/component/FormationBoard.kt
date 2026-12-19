@@ -11,11 +11,15 @@ import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.ui.component.SoccerField
 import com.wiseduck.squadbuilder.feature.edit.formation.mock.dummyPlayers
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentMapOf
 
 @Composable
 fun FormationBoard(
     modifier: Modifier = Modifier,
     players: ImmutableList<Placement>,
+    playedQuarters: ImmutableMap<Int, ImmutableSet<Int>> = persistentMapOf(),
     onPlayerClick: (Int) -> Unit,
     onPlayerDragStart: (Int) -> Unit,
     onPlayerDrag: (Int, Float, Float) -> Unit,
@@ -32,6 +36,7 @@ fun FormationBoard(
 
         PlayerPlacementLayer(
             players = players,
+            playedQuarters = playedQuarters,
             scaleFactor = scaleFactor,
             onPlayerClick = onPlayerClick,
             onPlayerDragStart = onPlayerDragStart,
