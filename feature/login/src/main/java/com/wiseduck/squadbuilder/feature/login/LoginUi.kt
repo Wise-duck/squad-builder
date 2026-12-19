@@ -48,10 +48,12 @@ fun LoginUi(
 
     SquadBuilderScaffold(
         modifier = modifier.fillMaxSize(),
-    ) {
-        LoginUiContent(
-            state = state,
-        )
+    ) { innerPadding ->
+        Box(modifier = Modifier.padding(innerPadding)) {
+            LoginUiContent(
+                state = state,
+            )
+        }
     }
 }
 
