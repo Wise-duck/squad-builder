@@ -26,7 +26,11 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.Team
 import com.wiseduck.squadbuilder.core.ui.team.TeamKitIcon
+import com.wiseduck.squadbuilder.feature.home.DateLabel
 import com.wiseduck.squadbuilder.feature.home.R
+import com.wiseduck.squadbuilder.feature.home.TeamSummary
+import com.wiseduck.squadbuilder.feature.home.shortDateLabel
+import java.time.LocalDate
 
 /**
  * 팀 목록 한 줄. 삭제는 되돌릴 수 없어서 한 번에 눌리는 버튼 대신 ⋯ 메뉴 안에 둔다.
@@ -34,6 +38,7 @@ import com.wiseduck.squadbuilder.feature.home.R
 @Composable
 fun TeamRow(
     team: Team,
+    summary: TeamSummary?,
     onClick: () -> Unit,
     onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -61,7 +66,23 @@ fun TeamRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = stringResource(R.string.home_team_created_at, team.createdAt.take(10).replace('-', '.')),
+                text = if (summary != null) {
+                    stringResource(R.string.home_team_summary, summary.playerCount, summary.lineupCount)
+                } else {
+                    stringResource(R.string.home_team_created_at, team.createdAt.take(10).replace('-', '.'))
+                },
+                style = SquadBuilderTheme.typography.caption1Regular,
+                color = SquadColorTokens.TextTertiary,
+            )
+        }
+        // 오른쪽: 그 팀의 가장 최근 라인업 날짜 (오늘 / 어제 / 12.12)
+        summary?.latestFormationAt?.let { raw -> shortDateLabel(raw, LocalDate.now()) }?.let { label ->
+            Text(
+                text = when (label) {
+                    DateLabel.Today -> stringResource(R.string.home_date_today)
+                    DateLabel.Yesterday -> stringResource(R.string.home_date_yesterday)
+                    is DateLabel.MonthDay -> stringResource(R.string.home_date_month_day, label.month, label.day)
+                },
                 style = SquadBuilderTheme.typography.caption1Regular,
                 color = SquadColorTokens.TextTertiary,
             )
@@ -101,9 +122,9 @@ fun TeamRow(
 private fun TeamRowPreview() {
     SquadBuilderTheme {
         Column {
-            TeamRow(team = Team(teamId = 1, name = "FC 와이즈덕", createdAt = "2024-03-02"), onClick = {}, onDeleteClick = {})
-            TeamRow(team = Team(teamId = 2, name = "판교 조기축구회", createdAt = "2025-11-16"), onClick = {}, onDeleteClick = {})
-            TeamRow(team = Team(teamId = 3, name = "Bianco United", createdAt = "2025-12-02"), onClick = {}, onDeleteClick = {})
+            TeamRow(team = Team(teamId = 1, name = "FC 와이즈덕", createdAt = "2024-03-02"), summary = null, onClick = {}, onDeleteClick = {})
+            TeamRow(team = Team(teamId = 2, name = "판교 조기축구회", createdAt = "2025-11-16"), summary = null, onClick = {}, onDeleteClick = {})
+            TeamRow(team = Team(teamId = 3, name = "Bianco United", createdAt = "2025-12-02"), summary = null, onClick = {}, onDeleteClick = {})
         }
     }
 }

@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.wiseduck.squadbuilder.core.designsystem.DevicePreview
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
+import com.wiseduck.squadbuilder.core.model.FeatureFlags
 import com.wiseduck.squadbuilder.core.model.Team
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import com.wiseduck.squadbuilder.core.ui.component.AdBanner
@@ -23,12 +24,14 @@ import com.wiseduck.squadbuilder.feature.home.component.GuestModeHomeUiContent
 import com.wiseduck.squadbuilder.feature.home.component.HomeHeader
 import com.wiseduck.squadbuilder.feature.home.component.TeamCreateSheet
 import com.wiseduck.squadbuilder.feature.home.component.TeamList
+import com.wiseduck.squadbuilder.feature.home.component.TeamPickerSheet
 import com.wiseduck.squadbuilder.feature.home.mock.fakeTeam
 import com.wiseduck.squadbuilder.feature.home.mock.homeUiStateMock
 import com.wiseduck.squadbuilder.feature.screens.HomeScreen
 import com.wiseduck.squadbuilder.feature.screens.component.SquadBuilderBottomBar
 import com.wiseduck.squadbuilder.feature.screens.component.SquadBuilderBottomTab
 import dagger.hilt.android.components.ActivityRetainedComponent
+import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 
 @CircuitInject(HomeScreen::class, ActivityRetainedComponent::class)
@@ -61,7 +64,9 @@ fun HomeUi(
         ) {
             HomeHeader(
                 showAddButton = state.isLoggedIn,
+                hasUnreadNotice = state.hasUnreadNotice,
                 onAddClick = { state.eventSink(HomeUiEvent.OnAddTeamClick) },
+                onNoticeClick = { state.eventSink(HomeUiEvent.OnNoticeClick) },
             )
             HomeContent(
                 state = state,
@@ -110,12 +115,17 @@ private fun HomeContent(
                 TeamList(
                     modifier = Modifier.weight(1f),
                     teams = state.teams,
+                    teamSummaries = state.teamSummaries,
+                    featureFlags = state.featureFlags,
                     recentFormation = state.recentFormation,
+                    recentShares = state.recentShares,
                     nowMillis = nowMillis,
                     currentSortOption = state.currentSortOption,
                     isRefreshing = state.isRefreshing,
                     onRefresh = { state.eventSink(HomeUiEvent.OnRefresh) },
                     onContinueClick = { state.eventSink(HomeUiEvent.OnContinueRecentFormationClick) },
+                    onCreateMatchClick = { state.eventSink(HomeUiEvent.OnCreateMatchClick) },
+                    onRecentShareClick = { state.eventSink(HomeUiEvent.OnRecentShareClick(it)) },
                     onSortOptionSelected = { state.eventSink(HomeUiEvent.OnSortOptionSelect(it)) },
                     onTeamClick = { state.eventSink(HomeUiEvent.OnTeamCardClick(it.teamId, it.name)) },
                     onTeamDeleteClick = { state.eventSink(HomeUiEvent.OnTeamDeleteClick(it)) },
@@ -132,6 +142,14 @@ private fun HomeContent(
                 SquadBuilderLoadingIndicator()
             }
         }
+    }
+
+    if (state.isTeamPickerVisible) {
+        TeamPickerSheet(
+            teams = state.teams,
+            onPick = { state.eventSink(HomeUiEvent.OnTeamPicked(it)) },
+            onDismissRequest = { state.eventSink(HomeUiEvent.OnDismissTeamPicker) },
+        )
     }
 
     if (state.isTeamCreateSheetVisible) {
@@ -184,6 +202,20 @@ private fun HomeUiGuestPreview() {
             state = homeUiStateMock.copy(
                 isLoggedIn = false,
                 teams = emptyList<Team>().toImmutableList(),
+            ),
+        )
+    }
+}
+
+@DevicePreview
+@Composable
+private fun HomeUiMatchSchedulePreview() {
+    SquadBuilderTheme {
+        HomeUi(
+            state = homeUiStateMock.copy(
+                featureFlags = FeatureFlags(matchSchedule = true, continueCard = true),
+                hasUnreadNotice = true,
+                teamSummaries = persistentMapOf(1 to TeamSummary(playerCount = 14, lineupCount = 5, latestFormationAt = "2026-12-18")),
             ),
         )
     }

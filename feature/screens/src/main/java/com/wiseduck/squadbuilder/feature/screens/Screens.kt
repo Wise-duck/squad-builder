@@ -18,6 +18,10 @@ data object HomeScreen : Screen
 @Parcelize
 data object ProfileScreen : Screen
 
+/** 홈 알림 아이콘에서 여는 공지 목록. */
+@Parcelize
+data object NoticeScreen : Screen
+
 @Parcelize
 data class WebViewScreen(
     val url: String,

@@ -35,4 +35,24 @@
     <string name="home_elapsed_minutes">%d분 전 수정</string>
     <string name="home_elapsed_hours">%d시간 전 수정</string>
     <string name="home_elapsed_days">%d일 전 수정</string>
+    <!-- 홈: 기능 플래그·공지·최근 공유 -->
+    <string name="home_logo">squad</string>
+    <string name="home_notice_description">알림</string>
+    <string name="home_upcoming_title">다가오는 경기</string>
+    <string name="home_upcoming_empty_title">다가오는 경기가 없어요</string>
+    <string name="home_upcoming_empty_description">경기 일정을 등록하면 D-day와 라인업 진행 상황을\n여기서 볼 수 있어요</string>
+    <string name="home_upcoming_create">경기 일정 만들기</string>
+    <string name="home_upcoming_no_team">팀을 먼저 만들어 주세요</string>
+    <string name="home_recent_line">최근 연 라인업</string>
+    <string name="home_recent_line_open">열기</string>
+    <string name="home_team_summary">선수 %1$d · 라인업 %2$d</string>
+    <string name="home_date_today">오늘</string>
+    <string name="home_date_yesterday">어제</string>
+    <string name="home_date_month_day">%1$d.%2$02d</string>
+    <string name="home_recent_shares_title">최근 공유한 라인업</string>
+    <string name="home_recent_share_caption">%1$d쿼터 · %2$s</string>
+    <string name="home_pick_team_title">어느 팀 경기인가요?</string>
+    <string name="notice_title">알림</string>
+    <string name="notice_empty_title">새 알림이 없어요</string>
+    <string name="notice_empty_description">업데이트 소식과 공지를 여기서 알려드려요</string>
 </resources>
