@@ -9,7 +9,6 @@ import com.wiseduck.squadbuilder.core.data.impl.BuildConfig
 import kotlinx.coroutines.suspendCancellableCoroutine
 import javax.inject.Inject
 import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 class RemoteConfigRepositoryImpl @Inject constructor(
     private val remoteConfig: FirebaseRemoteConfig,
@@ -24,7 +23,7 @@ class RemoteConfigRepositoryImpl @Inject constructor(
                     continuation.resume(Result.success(latestVersion))
                 } else {
                     Log.e("RemoteConfig", "Fetch failed")
-                    continuation.resumeWithException(it.exception ?: IllegalStateException("Fetch failed"))
+                    continuation.resume(Result.failure(it.exception ?: IllegalStateException("Fetch failed")))
                 }
             }
         }
@@ -39,7 +38,7 @@ class RemoteConfigRepositoryImpl @Inject constructor(
                     continuation.resume(Result.success(isUpdateRequired(currentVersion, minimumVersion)))
                 } else {
                     Log.e("RemoteConfig", "Fetch failed")
-                    continuation.resumeWithException(it.exception ?: IllegalStateException("Fetch failed"))
+                    continuation.resume(Result.failure(it.exception ?: IllegalStateException("Fetch failed")))
                 }
             }
         }
