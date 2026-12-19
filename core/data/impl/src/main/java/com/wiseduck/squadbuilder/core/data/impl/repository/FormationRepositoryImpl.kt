@@ -5,6 +5,7 @@ import com.wiseduck.squadbuilder.core.data.api.repository.FormationRepository
 import com.wiseduck.squadbuilder.core.data.impl.mapper.toModel
 import com.wiseduck.squadbuilder.core.data.impl.mapper.toRequest
 import com.wiseduck.squadbuilder.core.datastore.api.datasource.RecentFormationDataSource
+import com.wiseduck.squadbuilder.core.datastore.api.datasource.RecentShareDataSource
 import com.wiseduck.squadbuilder.core.model.FormationDetail
 import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
@@ -14,6 +15,7 @@ import jakarta.inject.Inject
 internal class FormationRepositoryImpl @Inject constructor(
     private val service: SquadBuilderService,
     private val recentFormationDataSource: RecentFormationDataSource,
+    private val recentShareDataSource: RecentShareDataSource,
 ) : FormationRepository {
 
     override suspend fun getFormationList(
@@ -46,5 +48,6 @@ internal class FormationRepositoryImpl @Inject constructor(
     ): Result<Unit> = runSuspendCatching {
         service.deleteFormation(formationId)
         recentFormationDataSource.clearIfFormation(formationId)
+        recentShareDataSource.removeFormation(formationId)
     }
 }

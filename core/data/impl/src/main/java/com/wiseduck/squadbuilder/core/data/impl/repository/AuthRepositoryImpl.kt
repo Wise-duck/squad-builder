@@ -3,6 +3,7 @@ package com.wiseduck.squadbuilder.core.data.impl.repository
 import com.wiseduck.squadbuilder.core.common.utils.runSuspendCatching
 import com.wiseduck.squadbuilder.core.data.api.repository.AuthRepository
 import com.wiseduck.squadbuilder.core.datastore.api.datasource.RecentFormationDataSource
+import com.wiseduck.squadbuilder.core.datastore.api.datasource.RecentShareDataSource
 import com.wiseduck.squadbuilder.core.datastore.api.datasource.TokenDataSource
 import com.wiseduck.squadbuilder.core.datastore.api.datasource.UserDataSource
 import com.wiseduck.squadbuilder.core.model.LoginState
@@ -19,6 +20,7 @@ internal class AuthRepositoryImpl @Inject constructor(
     private val service: SquadBuilderService,
     private val userDataSource: UserDataSource,
     private val recentFormationDataSource: RecentFormationDataSource,
+    private val recentShareDataSource: RecentShareDataSource,
 ) : AuthRepository {
 
     override val loginState: Flow<LoginState> =
@@ -54,11 +56,13 @@ internal class AuthRepositoryImpl @Inject constructor(
         service.logout()
         dataSource.resetTokens()
         recentFormationDataSource.clear()
+        recentShareDataSource.clear()
     }
 
     override suspend fun withdraw(): Result<Unit> = runSuspendCatching {
         service.withdraw()
         dataSource.resetTokens()
         recentFormationDataSource.clear()
+        recentShareDataSource.clear()
     }
 }
