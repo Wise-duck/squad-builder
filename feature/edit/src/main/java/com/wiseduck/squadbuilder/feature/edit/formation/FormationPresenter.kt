@@ -27,10 +27,13 @@ import com.wiseduck.squadbuilder.core.model.PlacementSaveModel
 import com.wiseduck.squadbuilder.core.model.PlayerQuarterStatus
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.feature.edit.R
+import com.wiseduck.squadbuilder.feature.edit.formation.data.asEmptySlot
+import com.wiseduck.squadbuilder.feature.edit.formation.data.assignedCountByQuarter
 import com.wiseduck.squadbuilder.feature.edit.formation.data.createDefaultPlayers
 import com.wiseduck.squadbuilder.feature.edit.formation.data.getPositionForCoordinates
 import com.wiseduck.squadbuilder.feature.edit.formation.data.mergeWithDefaultSlots
 import com.wiseduck.squadbuilder.feature.edit.formation.data.playedQuartersByPlayer
+import com.wiseduck.squadbuilder.feature.edit.formation.data.withPlayerInSlot
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -42,6 +45,7 @@ import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.launch
@@ -91,6 +95,7 @@ class FormationPresenter @AssistedInject constructor(
         var players by rememberRetained { mutableStateOf(persistentListOf<Placement>()) }
         var availablePlayers by rememberRetained { mutableStateOf(persistentListOf<TeamPlayer>()) }
         var selectedSlotId by rememberRetained { mutableStateOf<Int?>(null) }
+        var selectedBenchPlayerId by rememberRetained { mutableStateOf<Int?>(null) }
         var playerQuarterStatus by rememberRetained { mutableStateOf<ImmutableList<PlayerQuarterStatus>>(persistentListOf()) }
 
         var currentQuarter by rememberRetained { mutableIntStateOf(1) }
@@ -311,6 +316,14 @@ class FormationPresenter @AssistedInject constructor(
         }
 
         fun handleEvent(event: FormationUiEvent) {
+            // 쿼터·포메이션이 바뀌면 벤치 선택은 의미가 없어지므로 해제한다
+            if (event is FormationUiEvent.OnQuarterChange ||
+                event is FormationUiEvent.OnFormationCardClick ||
+                event == FormationUiEvent.OnFormationResetConfirm
+            ) {
+                selectedBenchPlayerId = null
+            }
+
             when (event) {
                 is FormationUiEvent.InitSideEffect -> {
                     sideEffect = null
@@ -400,9 +413,20 @@ class FormationPresenter @AssistedInject constructor(
                     allReferees = allReferees.put(event.quarter, event.refereeName)
                 }
 
+                is FormationUiEvent.OnBenchPlayerClick -> {
+                    selectedBenchPlayerId = if (selectedBenchPlayerId == event.playerId) null else event.playerId
+                    selectedSlotId = null
+                }
+
                 is FormationUiEvent.OnPlayerClick -> {
                     val clickedSlot = players.find { it.slotId == event.slotId }
-                    if (clickedSlot != null) {
+                    val benchPlayer = selectedBenchPlayerId?.let { id -> availablePlayers.find { it.id == id } }
+                    if (clickedSlot != null && benchPlayer != null) {
+                        // 벤치 → 피치 탭 교체
+                        players = players.withPlayerInSlot(clickedSlot.slotId, benchPlayer)
+                        allPlacements = allPlacements.put(currentQuarter, players)
+                        selectedBenchPlayerId = null
+                    } else if (clickedSlot != null) {
                         if (clickedSlot.playerId == null) {
                             playerAssignmentState = PlayerAssignmentState(
                                 isDialogVisible = true,
@@ -500,16 +524,7 @@ class FormationPresenter @AssistedInject constructor(
                     val playerToAssign = availablePlayers.find { it.id == event.playerIdToAssign }
 
                     if (targetSlotId != null && playerToAssign != null) {
-                        players = players.mutate { list ->
-                            val index = list.indexOfFirst { it.slotId == targetSlotId }
-                            if (index != -1) {
-                                list[index] = list[index].copy(
-                                    playerId = playerToAssign.id,
-                                    playerName = playerToAssign.name,
-                                    playerBackNumber = playerToAssign.backNumber.toString(),
-                                )
-                            }
-                        }
+                        players = players.withPlayerInSlot(targetSlotId, playerToAssign)
                     }
                     playerAssignmentState = PlayerAssignmentState(isDialogVisible = false, slotId = null)
 
@@ -522,11 +537,7 @@ class FormationPresenter @AssistedInject constructor(
                         players = players.mutate { list ->
                             val index = list.indexOfFirst { it.slotId == targetSlotId }
                             if (index != -1) {
-                                list[index] = list[index].copy(
-                                    playerId = null,
-                                    playerName = "Player",
-                                    playerBackNumber = "+",
-                                )
+                                list[index] = list[index].asEmptySlot()
                             }
                         }
                     }
@@ -603,6 +614,10 @@ class FormationPresenter @AssistedInject constructor(
             playedQuartersByPlayer(allPlacements.put(currentQuarter, players))
         }
 
+        val assignedCountByQuarter = remember(allPlacements, players, currentQuarter) {
+            assignedCountByQuarter(allPlacements.put(currentQuarter, players)).toImmutableMap()
+        }
+
         val assignedPlayerIds = players.mapNotNull { it.playerId }.toSet()
         val filteredAvailablePlayers = availablePlayers.filter { it.id !in assignedPlayerIds }.toPersistentList()
 
@@ -619,6 +634,8 @@ class FormationPresenter @AssistedInject constructor(
             playerQuarterStatus = playerQuarterStatus,
             players = players,
             playedQuarters = playedQuarters,
+            assignedCountByQuarter = assignedCountByQuarter,
+            selectedBenchPlayerId = selectedBenchPlayerId,
             selectedSlotId = selectedSlotId,
             draggedPlayerInitialPosition = draggedPlayerInitialPosition,
             isResetConfirmDialogVisible = isResetConfirmDialogVisible,

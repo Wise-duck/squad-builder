@@ -62,4 +62,18 @@
     <string name="formation_reset_confirm_dialog_description">Are you sure you want to reset this formation?</string>
 
     <string name="formation_save_alert">You must place players in all 11 slots to save.</string>
+    <!-- Formation board redesign -->
+    <string name="formation_status_button_description">Quarter status</string>
+    <string name="formation_quarter_tab_label">Q%d</string>
+    <string name="formation_quarter_full">%d players</string>
+    <string name="formation_quarter_partial">%1$d/%2$d</string>
+    <string name="formation_board_hint">Drag to move · Tap a bench player, then a pitch player to swap</string>
+    <string name="formation_board_hint_swap">Tap a spot on the pitch to put in %s</string>
+    <string name="formation_bench_title">Bench</string>
+    <string name="formation_bench_count">%d</string>
+    <string name="formation_bench_empty">Everyone is on the pitch</string>
+    <string name="formation_tool_list">List</string>
+    <string name="formation_tool_reset">Reset</string>
+    <string name="formation_tool_share">Share</string>
+    <string name="formation_tool_save">Save</string>
 </resources>

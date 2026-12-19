@@ -1,51 +1,39 @@
 package com.wiseduck.squadbuilder.feature.edit.formation
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.wiseduck.squadbuilder.core.common.extensions.captureToGraphicsLayer
 import com.wiseduck.squadbuilder.core.designsystem.DevicePreview
-import com.wiseduck.squadbuilder.core.designsystem.component.button.ButtonColorStyle
-import com.wiseduck.squadbuilder.core.designsystem.component.button.SquadBuilderButton
-import com.wiseduck.squadbuilder.core.designsystem.component.button.mediumRoundedButtonStyle
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import com.wiseduck.squadbuilder.core.ui.component.SoccerField
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndicator
 import com.wiseduck.squadbuilder.feature.edit.R
+import com.wiseduck.squadbuilder.feature.edit.formation.component.BenchRow
 import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationBoard
-import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationController
 import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationHeader
 import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationListModal
+import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationToolbar
 import com.wiseduck.squadbuilder.feature.edit.formation.component.PlayerAssignmentModal
 import com.wiseduck.squadbuilder.feature.edit.formation.component.PlayerInfoModal
 import com.wiseduck.squadbuilder.feature.edit.formation.component.PlayerQuarterStatusSideBar
+import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterScoreboard
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterSelectionDialog
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterTag
 import com.wiseduck.squadbuilder.feature.edit.formation.component.RefereeInput
@@ -73,56 +61,26 @@ fun FormationUi(
             modifier = Modifier.padding(innerPadding),
         ) {
             FormationHeader(
-                onBackClick = {
-                    state.eventSink(FormationUiEvent.OnBackClick)
-                },
-                onFormationListClick = {
-                    state.eventSink(FormationUiEvent.OnFormationListClick)
-                },
+                title = state.currentFormationName.ifBlank { stringResource(R.string.formation_default_name) },
+                subtitle = state.teamName,
+                onBackClick = { state.eventSink(FormationUiEvent.OnBackClick) },
+                onStatusClick = { state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick) },
             )
-            FormationController(
-                teamName = state.teamName,
-                formationName = state.currentFormationName,
-                onFormationResetClick = { state.eventSink(FormationUiEvent.OnFormationResetClick) },
-                onFormationShareClick = { state.eventSink(FormationUiEvent.OnFormationShareClick) },
-                onFormationSaveClick = { state.eventSink(FormationUiEvent.OnFormationSaveClick) },
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = SquadBuilderTheme.spacing.spacing2,
-                        vertical = SquadBuilderTheme.spacing.spacing2,
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                repeat(4) {
-                    SquadBuilderButton(
-                        text = stringResource(
-                            R.string.quarter_text_button,
-                            it + 1,
-                        ),
-                        onClick = {
-                            state.eventSink(FormationUiEvent.OnQuarterChange(it + 1))
-                        },
-                        colorStyle = if (state.currentQuarter == it + 1) ButtonColorStyle.STROKE else ButtonColorStyle.TEXT_WHITE,
-                        sizeStyle = mediumRoundedButtonStyle,
-                    )
 
-                    if (it != 3) {
-                        Spacer(modifier = Modifier.width(SquadBuilderTheme.spacing.spacing2))
-                    }
-                }
-            }
+            QuarterScoreboard(
+                modifier = Modifier.padding(horizontal = SquadBuilderTheme.spacing.spacing4),
+                currentQuarter = state.currentQuarter,
+                assignedCounts = state.assignedCountByQuarter,
+                onQuarterClick = { state.eventSink(FormationUiEvent.OnQuarterChange(it)) },
+            )
 
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .padding(
-                        horizontal = SquadBuilderTheme.spacing.spacing2,
-                        vertical = SquadBuilderTheme.spacing.spacing1,
+                        horizontal = SquadBuilderTheme.spacing.spacing4,
+                        vertical = SquadBuilderTheme.spacing.spacing2,
                     ),
                 contentAlignment = Alignment.Center,
             ) {
@@ -136,10 +94,9 @@ fun FormationUi(
                     onPlayerDragStart = { state.eventSink(FormationUiEvent.OnPlayerDragStart(it)) },
                     onPlayerDrag = { id, x, y -> state.eventSink(FormationUiEvent.OnPlayerDrag(id, x, y)) },
                     onPlayerDragEnd = { id, rx, ry -> state.eventSink(FormationUiEvent.OnPlayerDragEnd(id, rx, ry)) },
-                    background = { width, height ->
+                    background = { _, _ ->
                         SoccerField(
-                            modifier = Modifier
-                                .fillMaxSize(),
+                            modifier = Modifier.fillMaxSize(),
                             content = {
                                 if (state.isCapturing) QuarterTag(quarter = state.currentQuarter)
                                 if (state.isLoading) SquadBuilderLoadingIndicator()
@@ -160,34 +117,6 @@ fun FormationUi(
                     },
                 )
 
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .offset(x = 10.dp)
-                        .width(24.dp)
-                        .fillMaxHeight(0.15f),
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outline,
-                    ),
-                    shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp),
-                    color = MaterialTheme.colorScheme.background,
-                    onClick = {
-                        state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick)
-                    },
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_side_tab_open),
-                            contentDescription = "Open Sidebar Icon",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.scale(0.8f),
-                        )
-                    }
-                }
                 if (state.isPlayerQuarterStatusVisible) {
                     PlayerQuarterStatusSideBar(
                         onDismissRequest = {
@@ -197,6 +126,37 @@ fun FormationUi(
                     )
                 }
             }
+
+            val selectedBenchPlayer = state.availablePlayers.find { it.id == state.selectedBenchPlayerId }
+            Text(
+                text = if (selectedBenchPlayer != null) {
+                    stringResource(R.string.formation_board_hint_swap, selectedBenchPlayer.name)
+                } else {
+                    stringResource(R.string.formation_board_hint)
+                },
+                modifier = Modifier.padding(horizontal = SquadBuilderTheme.spacing.spacing4),
+                style = SquadBuilderTheme.typography.caption1Regular,
+                color = if (selectedBenchPlayer != null) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                maxLines = 1,
+            )
+
+            BenchRow(
+                players = state.availablePlayers,
+                playedQuarters = state.playedQuarters,
+                selectedPlayerId = state.selectedBenchPlayerId,
+                onPlayerClick = { state.eventSink(FormationUiEvent.OnBenchPlayerClick(it)) },
+            )
+
+            FormationToolbar(
+                onListClick = { state.eventSink(FormationUiEvent.OnFormationListClick) },
+                onResetClick = { state.eventSink(FormationUiEvent.OnFormationResetClick) },
+                onShareClick = { state.eventSink(FormationUiEvent.OnFormationShareClick) },
+                onSaveClick = { state.eventSink(FormationUiEvent.OnFormationSaveClick) },
+            )
         }
     }
 
