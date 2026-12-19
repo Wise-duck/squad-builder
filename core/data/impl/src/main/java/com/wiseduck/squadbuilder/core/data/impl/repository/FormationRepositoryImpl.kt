@@ -30,7 +30,7 @@ internal class FormationRepositoryImpl @Inject constructor(
 
     override suspend fun createFormation(
         request: FormationSaveModel,
-    ): Result<Unit> = runSuspendCatching {
+    ): Result<Int> = runSuspendCatching {
         service.createFormation(request.toRequest())
     }
 

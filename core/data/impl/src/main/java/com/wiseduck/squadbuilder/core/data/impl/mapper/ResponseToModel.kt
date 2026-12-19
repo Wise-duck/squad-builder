@@ -2,6 +2,7 @@ package com.wiseduck.squadbuilder.core.data.impl.mapper
 
 import com.wiseduck.squadbuilder.core.model.FormationDetail
 import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.Team
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
@@ -36,6 +37,7 @@ internal fun FormationListItemResponse.toModel(): FormationListItem {
         formationId = formationId,
         name = name,
         createdAt = createdAt,
+        thumbnail = thumbnail.map { PitchPoint(x = it.coordX / COORD_SCALE, y = it.coordY / COORD_SCALE) },
     )
 }
 
@@ -47,8 +49,8 @@ internal fun PlacementResponse.toModel(): Placement {
         playerPosition = playerPosition,
         playerBackNumber = playerBackNumber.toString(),
         quarter = quarter,
-        coordX = coordX / 1000f,
-        coordY = coordY / 1000f,
+        coordX = coordX / COORD_SCALE,
+        coordY = coordY / COORD_SCALE,
     )
 }
 
@@ -63,3 +65,6 @@ internal fun FormationDetailResponse.toModel(): FormationDetail {
         referees = referees,
     )
 }
+
+/** 서버 좌표(0~1000)를 앱 좌표(0~1)로 바꾸는 배율. */
+private const val COORD_SCALE = 1000f

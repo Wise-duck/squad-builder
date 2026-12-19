@@ -11,4 +11,15 @@ data class FormationListItemResponse(
     val name: String,
     @SerialName("createdAt")
     val createdAt: String,
+    // 서버 썸네일 필드. 배포 전 서버는 내려주지 않으므로 기본값을 둔다.
+    @SerialName("thumbnail")
+    val thumbnail: List<FormationThumbnailPointResponse> = emptyList(),
+)
+
+@Serializable
+data class FormationThumbnailPointResponse(
+    @SerialName("coordX")
+    val coordX: Int,
+    @SerialName("coordY")
+    val coordY: Int,
 )
