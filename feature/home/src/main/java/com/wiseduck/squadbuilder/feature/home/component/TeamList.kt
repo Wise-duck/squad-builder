@@ -21,6 +21,7 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.RecentFormation
 import com.wiseduck.squadbuilder.core.model.Team
+import com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState
 import com.wiseduck.squadbuilder.feature.home.R
 import com.wiseduck.squadbuilder.feature.home.TeamSortOption
 import kotlinx.collections.immutable.ImmutableList
@@ -62,7 +63,7 @@ fun TeamList(
 
             if (teams.isEmpty()) {
                 item(key = "empty") {
-                    HomeEmptyState(
+                    MascotEmptyState(
                         title = stringResource(R.string.logged_in_team_list_empty),
                         description = stringResource(R.string.home_empty_description),
                         buttonText = stringResource(R.string.team_create_section_title),

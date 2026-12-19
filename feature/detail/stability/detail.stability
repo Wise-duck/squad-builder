@@ -5,14 +5,28 @@
 //   ./gradlew :detail:stabilityDump
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailContent(state: com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiState, innerPadding: androidx.compose.foundation.layout.PaddingValues, onManagePlayersClick: kotlin.Function0<kotlin.Unit>, onManageFormationClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.detail.team.Actions(onNewLineupClick: kotlin.Function0<kotlin.Unit>, onManagePlayersClick: kotlin.Function0<kotlin.Unit>, newLineupEnabled: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - onNewLineupClick: STABLE (function type)
+    - onManagePlayersClick: STABLE (function type)
+    - newLineupEnabled: STABLE (primitive type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.ErrorRow(onRetry: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - onRetry: STABLE (function type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailContent(state: com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiState, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - state: STABLE (class with no mutable properties)
-    - innerPadding: STABLE (marked @Stable or @Immutable)
-    - onManagePlayersClick: STABLE (function type)
-    - onManageFormationClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
 public fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailPresenter.present(): com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiState
@@ -21,12 +35,12 @@ public fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailPresenter.pre
   params:
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUi(modifier: androidx.compose.ui.Modifier, state: com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiState): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUi(state: com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiState, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - modifier: STABLE (marked @Stable or @Immutable)
     - state: STABLE (class with no mutable properties)
+    - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
 private fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiPreview(): kotlin.Unit
@@ -35,21 +49,26 @@ private fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiPreview():
   params:
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.detail.team.component.MenuButton(modifier: androidx.compose.ui.Modifier, iconRes: kotlin.Int, title: kotlin.String, description: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.detail.team.TeamSummary(state: com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiState): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - modifier: STABLE (marked @Stable or @Immutable)
-    - iconRes: STABLE (primitive type)
-    - title: STABLE (String is immutable)
-    - description: STABLE (String is immutable)
-    - onClick: STABLE (function type)
+    - state: STABLE (class with no mutable properties)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.detail.team.component.TeamDetailHeader(modifier: androidx.compose.ui.Modifier, onBackClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.detail.team.component.LineupGridCard(lineup: com.wiseduck.squadbuilder.feature.detail.team.LineupCard, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
+    - lineup: STABLE (marked @Stable or @Immutable)
+    - onClick: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.feature.detail.team.component.TeamDetailHeader(onBackClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
     - onBackClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
 

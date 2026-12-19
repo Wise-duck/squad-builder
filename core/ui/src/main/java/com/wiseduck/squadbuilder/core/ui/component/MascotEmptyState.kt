@@ -1,4 +1,4 @@
-package com.wiseduck.squadbuilder.feature.home.component
+package com.wiseduck.squadbuilder.core.ui.component
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -29,10 +29,10 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
  * 처음 들어온 사용자가 뭘 해야 할지 바로 보이게 하고, 앱 고유의 캐릭터로 빈 화면을 덜 딱딱하게 만든다.
  */
 @Composable
-fun HomeEmptyState(
+fun MascotEmptyState(
     title: String,
     description: String,
-    buttonText: String,
+    buttonText: String?,
     onButtonClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -61,6 +61,7 @@ fun HomeEmptyState(
             color = SquadColorTokens.TextSecondary,
             textAlign = TextAlign.Center,
         )
+        if (buttonText == null) return@Column
         Spacer(modifier = Modifier.height(24.dp))
         Button(
             onClick = onButtonClick,
@@ -77,9 +78,9 @@ fun HomeEmptyState(
 
 @Preview(showBackground = true, backgroundColor = 0xFF000000)
 @Composable
-private fun HomeEmptyStatePreview() {
+private fun MascotEmptyStatePreview() {
     SquadBuilderTheme {
-        HomeEmptyState(
+        MascotEmptyState(
             title = "첫 팀을 만들어 보세요",
             description = "팀을 만들고 선수를 등록하면\n쿼터별 라인업을 짤 수 있어요",
             buttonText = "새 팀 만들기",

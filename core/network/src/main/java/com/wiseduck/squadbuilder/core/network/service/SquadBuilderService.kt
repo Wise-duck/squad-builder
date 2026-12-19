@@ -89,10 +89,11 @@ interface SquadBuilderService {
         @Path("formationId") formationId: Int,
     ): FormationDetailResponse
 
+    /** 서버는 201과 함께 새 포메이션 id를 본문으로 돌려준다. */
     @POST("api/formation")
     suspend fun createFormation(
         @Body request: FormationSaveRequest,
-    ): Unit
+    ): Int
 
     @PUT("api/formation/{formationId}")
     suspend fun updateFormation(

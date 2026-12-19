@@ -1,14 +1,11 @@
 package com.wiseduck.squadbuilder.feature.home.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
@@ -21,27 +18,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.Team
+import com.wiseduck.squadbuilder.core.ui.team.TeamKitIcon
 import com.wiseduck.squadbuilder.feature.home.R
-import com.wiseduck.squadbuilder.feature.home.teamInitials
-import com.wiseduck.squadbuilder.feature.home.teamKitIndex
-
-// 팀 유니폼 색 대체값 (squad-design 토큰 color.kit.team). 흰 셔츠만 등번호를 어둡게 한다.
-private val TeamKitColors = listOf(
-    SquadColorTokens.KitTeam1 to Color.White,
-    SquadColorTokens.KitTeam2 to Color(0xFF111111),
-    SquadColorTokens.KitTeam3 to Color.White,
-    SquadColorTokens.KitTeam4 to Color.White,
-)
 
 /**
  * 팀 목록 한 줄. 삭제는 되돌릴 수 없어서 한 번에 눌리는 버튼 대신 ⋯ 메뉴 안에 둔다.
@@ -54,7 +39,6 @@ fun TeamRow(
     modifier: Modifier = Modifier,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    val (kitColor, numberColor) = TeamKitColors[teamKitIndex(team.teamId, TeamKitColors.size)]
 
     Row(
         modifier = modifier
@@ -63,20 +47,7 @@ fun TeamRow(
             .padding(start = 20.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surface),
-            contentAlignment = Alignment.Center,
-        ) {
-            KitShirt(
-                number = teamInitials(team.name),
-                kitColor = kitColor,
-                numberColor = numberColor,
-                modifier = Modifier.size(32.dp),
-            )
-        }
+        TeamKitIcon(teamId = team.teamId, teamName = team.name)
         Column(
             modifier = Modifier
                 .weight(1f)

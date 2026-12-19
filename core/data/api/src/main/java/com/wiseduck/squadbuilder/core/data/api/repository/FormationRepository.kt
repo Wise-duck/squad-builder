@@ -9,7 +9,8 @@ interface FormationRepository {
 
     suspend fun getFormationDetail(formationId: Int): Result<FormationDetail>
 
-    suspend fun createFormation(request: FormationSaveModel): Result<Unit>
+    /** 성공하면 새 포메이션 id를 돌려준다. */
+    suspend fun createFormation(request: FormationSaveModel): Result<Int>
 
     suspend fun updateFormation(
         formationId: Int,
