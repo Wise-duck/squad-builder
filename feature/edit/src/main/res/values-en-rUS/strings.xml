@@ -116,4 +116,22 @@
     <string name="players_delete_description">Delete #%1$d %2$s?\nThis player may also be removed from saved lineups.</string>
     <string name="players_delete_confirm">Delete</string>
     <string name="players_delete_cancel">Cancel</string>
+    <!-- Share redesign -->
+    <string name="share_title">Share lineup</string>
+    <string name="share_close_description">Close</string>
+    <string name="share_card_title_starting">STARTING XI</string>
+    <string name="share_card_title_all">4 QUARTERS</string>
+    <string name="share_card_subtitle">Q%1$d · %2$s</string>
+    <string name="share_card_bench">Subs %s</string>
+    <string name="share_card_referee">Ref %s</string>
+    <string name="share_card_quarter_label">Q%d</string>
+    <string name="share_option_quarter">Q%d</string>
+    <string name="share_option_all">All 4 quarters</string>
+    <string name="share_page_indicator">%1$d / %2$d</string>
+    <string name="share_hint_quarters">Turn on the quarters to share. Each one becomes an image.</string>
+    <string name="share_save">Save image</string>
+    <string name="share_kakao">Share to KakaoTalk</string>
+    <string name="share_saved">Saved %d image(s) to the gallery</string>
+    <string name="share_save_failed">Couldn\'t save the image</string>
+    <string name="share_permission_denied">Storage permission is needed to save</string>
 </resources>

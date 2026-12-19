@@ -67,4 +67,10 @@ object SquadColorTokens {
     val PositionFw = Color(0xFFFF6B5E)
 
     val BrandKakao = Color(0xFFFEE500)
+
+    /** 공유 카드 배경. 중계 그래픽처럼 검정에 보라를 살짝 섞어 앱 화면과 구분되게 */
+    val ShareBackground = Color(0xFF0F0A1C)
+
+    /** 공유 카드의 팀명·등번호 같은 보조 강조 글자 */
+    val ShareLabel = Color(0xFFC9A6FF)
 }

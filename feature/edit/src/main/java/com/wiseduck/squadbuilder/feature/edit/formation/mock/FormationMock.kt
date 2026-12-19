@@ -48,7 +48,6 @@ val dummyPlayerQuarterStatus = listOf(
 )
 
 internal val formationUiStateMock = FormationUiState(
-    isCapturing = true,
     teamId = 1,
     teamName = "Team 1",
     players = dummyPlayers,
