@@ -33,6 +33,8 @@ data class TeamDetailScreen(
 data class FormationScreen(
     val teamId: Int,
     val teamName: String,
+    /** 화면을 열면서 바로 불러올 저장된 포메이션. 홈의 "이어서 짜기"에서 넘긴다. */
+    val initialFormationId: Int? = null,
 ) : Screen
 
 @Parcelize
