@@ -6,4 +6,7 @@
     <string name="dialog_close_text_button">Close</string>
     <string name="login_error_kakao_failed">Kakao login failed. Please try again shortly.</string>
     <string name="login_error_server_connection">Server connection failed. Please check your network status or try again shortly.</string>
+    <string name="login_button_kakao_start">Start with Kakao</string>
+    <string name="login_headline">Build this week\'s lineup\nhere before you post it\nto the group chat</string>
+    <string name="login_browse_as_guest">Browse without logging in</string>
 </resources>

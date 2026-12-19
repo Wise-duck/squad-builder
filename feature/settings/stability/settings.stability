@@ -13,17 +13,12 @@ public fun com.wiseduck.squadbuilder.feature.settings.profile.HandleProfileSideE
     - eventSink: STABLE (function type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileContent(innerPadding: androidx.compose.foundation.layout.PaddingValues, modifier: androidx.compose.ui.Modifier, userName: kotlin.String, isLoggedIn: kotlin.Boolean, onLogoutClick: kotlin.Function0<kotlin.Unit>, onWithDrawClick: kotlin.Function0<kotlin.Unit>, onPrivacyPolicyClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileContent(state: com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiState, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - innerPadding: STABLE (marked @Stable or @Immutable)
+    - state: STABLE (class with no mutable properties)
     - modifier: STABLE (marked @Stable or @Immutable)
-    - userName: STABLE (String is immutable)
-    - isLoggedIn: STABLE (primitive type)
-    - onLogoutClick: STABLE (function type)
-    - onWithDrawClick: STABLE (function type)
-    - onPrivacyPolicyClick: STABLE (function type)
 
 @Composable
 public fun com.wiseduck.squadbuilder.feature.settings.profile.ProfilePresenter.present(): com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiState
@@ -52,29 +47,26 @@ private fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiPreview(
   params:
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.settings.profile.component.ProfileCard(modifier: androidx.compose.ui.Modifier, name: kotlin.String): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.settings.profile.SectionTitle(text: kotlin.String): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - modifier: STABLE (marked @Stable or @Immutable)
-    - name: STABLE (String is immutable)
+    - text: STABLE (String is immutable)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.settings.profile.component.ProfileCardPreview(): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.settings.profile.SettingsGroup(content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
+    - content: STABLE (composable function type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.settings.profile.component.ProfileHeader(modifier: androidx.compose.ui.Modifier): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.settings.profile.SettingsRow(title: kotlin.String, trailing: kotlin.String?, titleColor: androidx.compose.ui.graphics.Color, onClick: kotlin.Function0<kotlin.Unit>?): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - modifier: STABLE (marked @Stable or @Immutable)
-
-@Composable
-private fun com.wiseduck.squadbuilder.feature.settings.profile.component.ProfileHeaderPreview(): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
+    - title: STABLE (String is immutable)
+    - trailing: STABLE (class with no mutable properties)
+    - titleColor: STABLE (marked @Stable or @Immutable)
+    - onClick: STABLE (function type)
 
