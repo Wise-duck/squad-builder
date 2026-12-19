@@ -21,4 +21,10 @@ internal class UserRepositoryImpl @Inject constructor(
     override suspend fun setUsername(username: String) {
         userDataSource.setUsername(username)
     }
+
+    override val lastSeenNoticeId: Flow<Int> = userDataSource.lastSeenNoticeId
+
+    override suspend fun setLastSeenNoticeId(noticeId: Int) {
+        userDataSource.setLastSeenNoticeId(noticeId)
+    }
 }

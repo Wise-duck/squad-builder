@@ -35,4 +35,24 @@ to build lineups for each quarter</string>
     <string name="home_elapsed_minutes">Edited %d min ago</string>
     <string name="home_elapsed_hours">Edited %d h ago</string>
     <string name="home_elapsed_days">Edited %d d ago</string>
+    <!-- Home: flags, notices, recent shares -->
+    <string name="home_logo">squad</string>
+    <string name="home_notice_description">Notifications</string>
+    <string name="home_upcoming_title">Upcoming match</string>
+    <string name="home_upcoming_empty_title">No upcoming matches</string>
+    <string name="home_upcoming_empty_description">Add a match to see the countdown and\nlineup progress here</string>
+    <string name="home_upcoming_create">Add a match</string>
+    <string name="home_upcoming_no_team">Create a team first</string>
+    <string name="home_recent_line">Last opened</string>
+    <string name="home_recent_line_open">Open</string>
+    <string name="home_team_summary">%1$d players · %2$d lineups</string>
+    <string name="home_date_today">Today</string>
+    <string name="home_date_yesterday">Yesterday</string>
+    <string name="home_date_month_day">%1$d/%2$02d</string>
+    <string name="home_recent_shares_title">Recently shared</string>
+    <string name="home_recent_share_caption">%1$d quarters · %2$s</string>
+    <string name="home_pick_team_title">Which team is playing?</string>
+    <string name="notice_title">Notifications</string>
+    <string name="notice_empty_title">No new notifications</string>
+    <string name="notice_empty_description">Updates and announcements show up here</string>
 </resources>

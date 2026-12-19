@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.wiseduck.squadbuilder.core.datastore.api.datasource.UserDataSource
 import com.wiseduck.squadbuilder.core.datastore.impl.di.UserDataStore
@@ -43,8 +44,16 @@ class UserDataSourceImpl @Inject constructor(
 
     override suspend fun getUsername(): String = username.first()
 
+    override val lastSeenNoticeId: Flow<Int> =
+        userDataStore.data.map { preferences -> preferences[LAST_SEEN_NOTICE_ID] ?: 0 }
+
+    override suspend fun setLastSeenNoticeId(noticeId: Int) {
+        userDataStore.edit { preferences -> preferences[LAST_SEEN_NOTICE_ID] = noticeId }
+    }
+
     private companion object {
         val USER_NAME = stringPreferencesKey("USER_NAME")
         val ONBOARDING_STATE = booleanPreferencesKey("ONBOARDING_STATE")
+        val LAST_SEEN_NOTICE_ID = intPreferencesKey("LAST_SEEN_NOTICE_ID")
     }
 }
