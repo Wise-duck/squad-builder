@@ -75,4 +75,15 @@
     <string name="formation_tool_reset">초기화</string>
     <string name="formation_tool_share">공유</string>
     <string name="formation_tool_save">저장하기</string>
+    <string name="quarter_status_title">출전 현황</string>
+    <string name="quarter_status_average">평균 %1$.1f쿼터</string>
+    <string name="quarter_status_suggestion">%1$d쿼터에 %2$s 대신 %3$s를 넣으면 출전 차이를 줄일 수 있어요</string>
+    <string name="quarter_status_balanced">모든 필드 선수의 출전 차이가 1쿼터 이하예요</string>
+    <string name="quarter_status_apply">적용</string>
+    <string name="quarter_status_applied">%1$d쿼터에 %2$s 선수를 넣었어요</string>
+    <string name="quarter_status_col_number">No</string>
+    <string name="quarter_status_col_name">이름</string>
+    <string name="quarter_status_col_position">포지션</string>
+    <string name="quarter_status_low">%d쿼터</string>
+    <string name="quarter_status_empty">팀에 등록된 선수가 없어요</string>
 </resources>

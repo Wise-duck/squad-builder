@@ -24,7 +24,6 @@ import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.PlacementSaveModel
-import com.wiseduck.squadbuilder.core.model.PlayerQuarterStatus
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.feature.edit.R
 import com.wiseduck.squadbuilder.feature.edit.formation.data.asEmptySlot
@@ -33,15 +32,14 @@ import com.wiseduck.squadbuilder.feature.edit.formation.data.createDefaultPlayer
 import com.wiseduck.squadbuilder.feature.edit.formation.data.getPositionForCoordinates
 import com.wiseduck.squadbuilder.feature.edit.formation.data.mergeWithDefaultSlots
 import com.wiseduck.squadbuilder.feature.edit.formation.data.playedQuartersByPlayer
+import com.wiseduck.squadbuilder.feature.edit.formation.data.suggestBalanceSwap
 import com.wiseduck.squadbuilder.feature.edit.formation.data.withPlayerInSlot
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.components.ActivityRetainedComponent
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.PersistentList
-import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
@@ -96,7 +94,6 @@ class FormationPresenter @AssistedInject constructor(
         var availablePlayers by rememberRetained { mutableStateOf(persistentListOf<TeamPlayer>()) }
         var selectedSlotId by rememberRetained { mutableStateOf<Int?>(null) }
         var selectedBenchPlayerId by rememberRetained { mutableStateOf<Int?>(null) }
-        var playerQuarterStatus by rememberRetained { mutableStateOf<ImmutableList<PlayerQuarterStatus>>(persistentListOf()) }
 
         var currentQuarter by rememberRetained { mutableIntStateOf(1) }
         var currentFormationId by rememberRetained { mutableStateOf<Int?>(null) }
@@ -130,39 +127,6 @@ class FormationPresenter @AssistedInject constructor(
 
                 players = allPlacements[currentQuarter]!!
             }
-        }
-
-        fun calculatePlayerQuarterStatus(
-            allPlacements: PersistentMap<Int, PersistentList<Placement>>,
-        ): ImmutableList<PlayerQuarterStatus> {
-            val flatPlacements = allPlacements.flatMap { (quarter, placements) ->
-                placements.mapNotNull { placement ->
-                    placement.playerId?.let {
-                        Triple(it, quarter, placement.playerName)
-                    }
-                }
-            }
-
-            return flatPlacements
-                .groupBy { it.first }
-                .map { (playerId, placements) ->
-                    val playerInfo = availablePlayers.find { it.id == playerId }
-
-                    val playerName = playerInfo?.name ?: "Unknown Player"
-                    val backNumber = playerInfo?.backNumber ?: 0
-                    val position = playerInfo?.position ?: "Unknown Position"
-                    val quarters = placements.map { it.second }.distinct().sorted().toPersistentList()
-
-                    PlayerQuarterStatus(
-                        playerId = playerId,
-                        playerName = playerName,
-                        quarters = quarters,
-                        backNumber = backNumber,
-                        position = position,
-                    )
-                }
-                .sortedByDescending { it.quarters.size }
-                .toPersistentList()
         }
 
         fun onQuarterCaptureFinished(quarter: Int, uri: Uri?) {
@@ -354,10 +318,22 @@ class FormationPresenter @AssistedInject constructor(
                 }
 
                 FormationUiEvent.OnPlayerQuarterStatusClick -> {
-                    if (!isPlayerQuarterStatusVisible) {
-                        playerQuarterStatus = calculatePlayerQuarterStatus(allPlacements)
-                    }
                     isPlayerQuarterStatusVisible = !isPlayerQuarterStatusVisible
+                }
+
+                FormationUiEvent.OnApplyBalanceSwap -> {
+                    val latest = allPlacements.put(currentQuarter, players)
+                    val swap = suggestBalanceSwap(availablePlayers, latest)
+                    val lineup = swap?.let { latest[it.quarter] }
+                    val slotId = lineup?.firstOrNull { it.playerId == swap.outPlayer.id }?.slotId
+                    if (swap != null && lineup != null && slotId != null) {
+                        val updated = lineup.withPlayerInSlot(slotId, swap.inPlayer)
+                        allPlacements = latest.put(swap.quarter, updated)
+                        if (swap.quarter == currentQuarter) players = updated
+                        sideEffect = FormationSideEffect.ShowToast(
+                            UiText.StringResource(R.string.quarter_status_applied, swap.quarter, swap.inPlayer.name),
+                        )
+                    }
                 }
 
                 is FormationUiEvent.OnSelectQuartersToShare -> {
@@ -614,6 +590,10 @@ class FormationPresenter @AssistedInject constructor(
             playedQuartersByPlayer(allPlacements.put(currentQuarter, players))
         }
 
+        val balanceSwap = remember(allPlacements, players, currentQuarter, availablePlayers) {
+            suggestBalanceSwap(availablePlayers, allPlacements.put(currentQuarter, players))
+        }
+
         val assignedCountByQuarter = remember(allPlacements, players, currentQuarter) {
             assignedCountByQuarter(allPlacements.put(currentQuarter, players)).toImmutableMap()
         }
@@ -631,7 +611,8 @@ class FormationPresenter @AssistedInject constructor(
             isListModalVisible = isListModalVisible,
             isQuarterSelectionDialogVisible = isQuarterSelectionDialogVisible,
             isPlayerQuarterStatusVisible = isPlayerQuarterStatusVisible,
-            playerQuarterStatus = playerQuarterStatus,
+            roster = availablePlayers,
+            balanceSwap = balanceSwap,
             players = players,
             playedQuarters = playedQuarters,
             assignedCountByQuarter = assignedCountByQuarter,
