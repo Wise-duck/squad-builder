@@ -50,6 +50,9 @@ class PlayerPresenter @AssistedInject constructor(
         var isShowPlayerCreationSection by rememberRetained { mutableStateOf<Boolean>(false) }
         var currentEditingPlayerId by rememberRetained { mutableStateOf<Int?>(null) }
         var players by rememberRetained { mutableStateOf(persistentListOf<TeamPlayer>()) }
+        var searchQuery by rememberRetained { mutableStateOf("") }
+        var positionFilter by rememberRetained { mutableStateOf<String?>(null) }
+        var playerToDelete by rememberRetained { mutableStateOf<TeamPlayer?>(null) }
 
         LaunchedEffect(Unit) {
             playerRepository.getTeamPlayers(teamId = screen.teamId)
@@ -115,6 +118,7 @@ class PlayerPresenter @AssistedInject constructor(
                 }
 
                 is PlayerUiEvent.OnPlayerCreationClick -> {
+                    currentEditingPlayerId = null
                     isShowPlayerCreationSection = true
                 }
 
@@ -130,7 +134,24 @@ class PlayerPresenter @AssistedInject constructor(
                     }
                 }
 
+                is PlayerUiEvent.OnPlayerDeleteRequest -> {
+                    playerToDelete = players.firstOrNull { it.id == event.playerId }
+                }
+
+                PlayerUiEvent.OnDismissDeleteDialog -> {
+                    playerToDelete = null
+                }
+
+                is PlayerUiEvent.OnSearchQueryChange -> {
+                    searchQuery = event.query
+                }
+
+                is PlayerUiEvent.OnPositionFilterSelect -> {
+                    positionFilter = event.position
+                }
+
                 is PlayerUiEvent.OnPlayerDeleteClick -> {
+                    playerToDelete = null
                     scope.launch {
                         isLoading = true
                         deletePlayer(screen.teamId, event.playerId)
@@ -139,6 +160,7 @@ class PlayerPresenter @AssistedInject constructor(
                 }
 
                 is PlayerUiEvent.OnPlayerEditClick -> {
+                    isShowPlayerCreationSection = false
                     currentEditingPlayerId = event.playerId
                 }
 
@@ -163,6 +185,9 @@ class PlayerPresenter @AssistedInject constructor(
         return PlayerUiState(
             isLoading = isLoading,
             players = players,
+            searchQuery = searchQuery,
+            positionFilter = positionFilter,
+            playerToDelete = playerToDelete,
             teamName = teamName,
             isShowPlayerCreationSection = isShowPlayerCreationSection,
             currentEditingPlayerId = currentEditingPlayerId,
