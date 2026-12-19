@@ -5,7 +5,9 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -32,6 +34,14 @@ fun PlayerPlacementLayer(
     val originalChipWidth = 56.dp
     val originalChipHeight = 64.dp
 
+    val currentFieldWidth by rememberUpdatedState(soccerFieldWidth)
+    val currentFieldHeight by rememberUpdatedState(soccerFieldHeight)
+    val currentScaleFactor by rememberUpdatedState(scaleFactor)
+    val currentOnDragStart by rememberUpdatedState(onPlayerDragStart)
+    val currentOnDrag by rememberUpdatedState(onPlayerDrag)
+    val currentOnDragEnd by rememberUpdatedState(onPlayerDragEnd)
+    val currentOnClick by rememberUpdatedState(onPlayerClick)
+
     players.forEach { player ->
         key(player.slotId) {
             val calculatedX = (soccerFieldWidth * player.coordX) - (originalChipWidth / 2)
@@ -52,27 +62,24 @@ fun PlayerPlacementLayer(
                             coroutineScope {
                                 launch {
                                     detectDragGestures(
-                                        onDragStart = { onPlayerDragStart(player.slotId) },
+                                        onDragStart = { currentOnDragStart(player.slotId) },
                                         onDrag = { change, dragAmount ->
                                             change.consume()
-                                            val fieldWidthPx = soccerFieldWidth.toPx()
-                                            val fieldHeightPx = soccerFieldHeight.toPx()
-                                            val deltaX = dragAmount.x / fieldWidthPx
-                                            val deltaY = dragAmount.y / fieldHeightPx
-                                            onPlayerDrag(player.slotId, deltaX, deltaY)
+                                            val deltaX = dragAmount.x / currentFieldWidth.toPx()
+                                            val deltaY = dragAmount.y / currentFieldHeight.toPx()
+                                            currentOnDrag(player.slotId, deltaX, deltaY)
                                         },
                                         onDragEnd = {
-                                            val fieldWidthPx = soccerFieldWidth.toPx()
-                                            val fieldHeightPx = soccerFieldHeight.toPx()
-                                            val relativeChipWidth = (originalChipWidth.toPx() * scaleFactor) / fieldWidthPx
-                                            val relativeChipHeight = (originalChipHeight.toPx() * scaleFactor) / fieldHeightPx
-                                            onPlayerDragEnd(player.slotId, relativeChipWidth, relativeChipHeight)
+                                            val chipScale = currentScaleFactor
+                                            val relativeChipWidth = (originalChipWidth.toPx() * chipScale) / currentFieldWidth.toPx()
+                                            val relativeChipHeight = (originalChipHeight.toPx() * chipScale) / currentFieldHeight.toPx()
+                                            currentOnDragEnd(player.slotId, relativeChipWidth, relativeChipHeight)
                                         },
                                     )
                                 }
                                 launch {
                                     detectTapGestures(
-                                        onTap = { onPlayerClick(player.slotId) },
+                                        onTap = { currentOnClick(player.slotId) },
                                     )
                                 }
                             }

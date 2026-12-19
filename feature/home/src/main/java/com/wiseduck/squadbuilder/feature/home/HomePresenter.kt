@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.retained.collectAsRetainedState
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.common.di.AdmobBannerId
@@ -27,7 +28,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.components.ActivityRetainedComponent
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.launch
 
 class HomePresenter @AssistedInject constructor(
@@ -51,9 +52,9 @@ class HomePresenter @AssistedInject constructor(
         var isRefreshing by remember { mutableStateOf(false) }
         val loginState by authRepository.loginState.collectAsRetainedState(LoginState.NOT_YET)
         val isLoggedIn = loginState == LoginState.LOGGED_IN
-        var currentSortOption by remember { mutableStateOf(TeamSortOption.LATEST) }
-        var teams by remember { mutableStateOf(persistentListOf<Team>()) }
-        var teamToDelete by remember { mutableStateOf<Team?>(null) }
+        var currentSortOption by rememberRetained { mutableStateOf(TeamSortOption.LATEST) }
+        var teams by rememberRetained { mutableStateOf(persistentListOf<Team>()) }
+        var teamToDelete by rememberRetained { mutableStateOf<Team?>(null) }
 
         fun sortTeams(
             teams: List<Team>,
@@ -65,7 +66,7 @@ class HomePresenter @AssistedInject constructor(
                     TeamSortOption.NAME -> teams.sortedBy { it.name }
                 }
 
-            return sortedList.toImmutableList() as PersistentList<Team>
+            return sortedList.toPersistentList()
         }
 
         fun loadTeams() {
@@ -110,7 +111,7 @@ class HomePresenter @AssistedInject constructor(
                 teamRepository.deleteTeam(teamId)
                     .onSuccess {
                         val updatedTeams = teams.filter { it.teamId != teamId }
-                        teams = updatedTeams.toImmutableList() as PersistentList<Team>
+                        teams = updatedTeams.toPersistentList()
                     }
                     .onFailure { exception ->
                         handleException(exception, onError = { sideEffect = HomeSideEffect.ShowToast(it) })

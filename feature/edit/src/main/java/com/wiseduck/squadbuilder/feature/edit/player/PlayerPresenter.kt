@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.common.di.AdmobBannerId
@@ -46,9 +47,9 @@ class PlayerPresenter @AssistedInject constructor(
         var sideEffect by remember { mutableStateOf<PlayerSideEffect?>(null) }
         var isLoading by remember { mutableStateOf(false) }
         val teamName by remember { mutableStateOf(screen.teamName) }
-        var isShowPlayerCreationSection by remember { mutableStateOf<Boolean>(false) }
-        var currentEditingPlayerId by remember { mutableStateOf<Int?>(null) }
-        var players by remember { mutableStateOf(persistentListOf<TeamPlayer>()) }
+        var isShowPlayerCreationSection by rememberRetained { mutableStateOf<Boolean>(false) }
+        var currentEditingPlayerId by rememberRetained { mutableStateOf<Int?>(null) }
+        var players by rememberRetained { mutableStateOf(persistentListOf<TeamPlayer>()) }
 
         LaunchedEffect(Unit) {
             playerRepository.getTeamPlayers(teamId = screen.teamId)

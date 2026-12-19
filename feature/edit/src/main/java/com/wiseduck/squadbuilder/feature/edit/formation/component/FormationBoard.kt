@@ -9,6 +9,7 @@ import com.wiseduck.squadbuilder.core.designsystem.ComponentPreview
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.ui.component.SoccerField
+import com.wiseduck.squadbuilder.feature.edit.formation.mock.dummyPlayers
 import kotlinx.collections.immutable.ImmutableList
 
 @Composable
@@ -44,8 +45,14 @@ fun FormationBoard(
 
 @ComponentPreview
 @Composable
-private fun FormationBoard() {
+private fun FormationBoardPreview() {
     SquadBuilderTheme {
-        FormationBoard()
+        FormationBoard(
+            players = dummyPlayers,
+            onPlayerClick = {},
+            onPlayerDragStart = {},
+            onPlayerDrag = { _, _, _ -> },
+            onPlayerDragEnd = { _, _, _ -> },
+        )
     }
 }

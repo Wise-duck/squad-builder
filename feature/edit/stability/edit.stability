@@ -46,7 +46,7 @@ public fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationB
     - background: STABLE (composable function type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationBoard(): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationBoardPreview(): kotlin.Unit
   skippable: true
   restartable: true
   params:

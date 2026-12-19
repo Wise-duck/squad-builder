@@ -24,7 +24,7 @@ jobs:
           cache: gradle
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v2
+        uses: android-actions/setup-android@v4
 
       - name: Cache Gradle Wrapper
         uses: actions/cache@v4
@@ -155,7 +155,7 @@ jobs:
                 cache: gradle
 
           - name: Setup Android SDK
-            uses: android-actions/setup-android@v2
+            uses: android-actions/setup-android@v4
 
           - name: Generate local.properties
             run: echo '${{ secrets.LOCAL_PROPERTIES }}' | base64 -d > ./local.properties
