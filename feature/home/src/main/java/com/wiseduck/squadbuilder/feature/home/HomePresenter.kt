@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.retained.collectAsRetainedState
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.common.di.AdmobBannerId
@@ -51,9 +52,9 @@ class HomePresenter @AssistedInject constructor(
         var isRefreshing by remember { mutableStateOf(false) }
         val loginState by authRepository.loginState.collectAsRetainedState(LoginState.NOT_YET)
         val isLoggedIn = loginState == LoginState.LOGGED_IN
-        var currentSortOption by remember { mutableStateOf(TeamSortOption.LATEST) }
-        var teams by remember { mutableStateOf(persistentListOf<Team>()) }
-        var teamToDelete by remember { mutableStateOf<Team?>(null) }
+        var currentSortOption by rememberRetained { mutableStateOf(TeamSortOption.LATEST) }
+        var teams by rememberRetained { mutableStateOf(persistentListOf<Team>()) }
+        var teamToDelete by rememberRetained { mutableStateOf<Team?>(null) }
 
         fun sortTeams(
             teams: List<Team>,

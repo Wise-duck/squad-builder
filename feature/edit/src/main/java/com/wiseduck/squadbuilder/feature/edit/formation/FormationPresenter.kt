@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.slack.circuit.codegen.annotations.CircuitInject
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.common.analytics.AnalyticsService
@@ -73,27 +74,27 @@ class FormationPresenter @AssistedInject constructor(
 
         var isLoading by remember { mutableStateOf(false) }
         var isCapturing by remember { mutableStateOf(false) }
-        var isSaveDialogVisible by remember { mutableStateOf(false) }
-        var isListModalVisible by remember { mutableStateOf(false) }
-        var isResetConfirmDialogVisible by remember { mutableStateOf(false) }
-        var isPlayerQuarterStatusVisible by remember { mutableStateOf(false) }
-        var isQuarterSelectionDialogVisible by remember { mutableStateOf(false) }
+        var isSaveDialogVisible by rememberRetained { mutableStateOf(false) }
+        var isListModalVisible by rememberRetained { mutableStateOf(false) }
+        var isResetConfirmDialogVisible by rememberRetained { mutableStateOf(false) }
+        var isPlayerQuarterStatusVisible by rememberRetained { mutableStateOf(false) }
+        var isQuarterSelectionDialogVisible by rememberRetained { mutableStateOf(false) }
 
         val teamId = screen.teamId
         val teamName = screen.teamName
-        var allPlacements by remember {
+        var allPlacements by rememberRetained {
             mutableStateOf(persistentMapOf<Int, PersistentList<Placement>>())
         }
-        var allReferees by remember { mutableStateOf(persistentMapOf<Int, String>()) }
-        var formationList by remember { mutableStateOf(persistentListOf<FormationListItem>()) }
-        var players by remember { mutableStateOf(persistentListOf<Placement>()) }
-        var availablePlayers by remember { mutableStateOf(persistentListOf<TeamPlayer>()) }
-        var selectedSlotId by remember { mutableStateOf<Int?>(null) }
-        var playerQuarterStatus by remember { mutableStateOf<ImmutableList<PlayerQuarterStatus>>(persistentListOf()) }
+        var allReferees by rememberRetained { mutableStateOf(persistentMapOf<Int, String>()) }
+        var formationList by rememberRetained { mutableStateOf(persistentListOf<FormationListItem>()) }
+        var players by rememberRetained { mutableStateOf(persistentListOf<Placement>()) }
+        var availablePlayers by rememberRetained { mutableStateOf(persistentListOf<TeamPlayer>()) }
+        var selectedSlotId by rememberRetained { mutableStateOf<Int?>(null) }
+        var playerQuarterStatus by rememberRetained { mutableStateOf<ImmutableList<PlayerQuarterStatus>>(persistentListOf()) }
 
-        var currentQuarter by remember { mutableIntStateOf(1) }
-        var currentFormationId by remember { mutableStateOf<Int?>(null) }
-        var currentFormationName by remember { mutableStateOf("") }
+        var currentQuarter by rememberRetained { mutableIntStateOf(1) }
+        var currentFormationId by rememberRetained { mutableStateOf<Int?>(null) }
+        var currentFormationName by rememberRetained { mutableStateOf("") }
         val formationDefaultName = stringResource(R.string.formation_default_name)
         var sharingQuarters by remember { mutableStateOf(emptyList<Int>()) }
         var capturedUris by remember { mutableStateOf(mapOf<Int, Uri>()) }
@@ -101,8 +102,8 @@ class FormationPresenter @AssistedInject constructor(
         var currentCaptureQuarter by remember { mutableStateOf<Int?>(null) }
 
         var draggedPlayerInitialPosition by remember { mutableStateOf<Placement?>(null) }
-        var playerAssignmentState by remember { mutableStateOf(PlayerAssignmentState()) }
-        var deleteConfirmationState by remember { mutableStateOf(DeleteConfirmationState()) }
+        var playerAssignmentState by rememberRetained { mutableStateOf(PlayerAssignmentState()) }
+        var deleteConfirmationState by rememberRetained { mutableStateOf(DeleteConfirmationState()) }
 
         LaunchedEffect(Unit) {
             playerRepository.getTeamPlayers(screen.teamId)
@@ -113,14 +114,16 @@ class FormationPresenter @AssistedInject constructor(
                     handleException(exception, onError = { sideEffect = FormationSideEffect.ShowToast(it) })
                 }
 
-            allPlacements = persistentMapOf(
-                1 to createDefaultPlayers(1).toPersistentList(),
-                2 to createDefaultPlayers(2).toPersistentList(),
-                3 to createDefaultPlayers(3).toPersistentList(),
-                4 to createDefaultPlayers(4).toPersistentList(),
-            )
+            if (allPlacements.isEmpty()) {
+                allPlacements = persistentMapOf(
+                    1 to createDefaultPlayers(1).toPersistentList(),
+                    2 to createDefaultPlayers(2).toPersistentList(),
+                    3 to createDefaultPlayers(3).toPersistentList(),
+                    4 to createDefaultPlayers(4).toPersistentList(),
+                )
 
-            players = allPlacements[currentQuarter]!!
+                players = allPlacements[currentQuarter]!!
+            }
         }
 
         fun calculatePlayerQuarterStatus(
