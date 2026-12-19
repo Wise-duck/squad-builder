@@ -3,7 +3,8 @@ complexity:
         threshold: 80
         ignoreAnnotated: ["Composable"]
     LongParameterList:
-        ignoreAnnotated: ["Composable"]
+        # Composable은 UI 파라미터, AssistedInject 생성자는 Hilt가 넣는 의존성 목록이라 개수 규칙에서 제외
+        ignoreAnnotated: ["Composable", "AssistedInject"]
     TooManyFunctions:
         active: false
     ComplexCondition:
