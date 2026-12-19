@@ -19,10 +19,12 @@ import com.wiseduck.squadbuilder.core.common.utils.handleException
 import com.wiseduck.squadbuilder.core.data.api.repository.FormationRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RecentFormationRepository
+import com.wiseduck.squadbuilder.core.data.api.repository.RecentShareRepository
 import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.PlacementSaveModel
+import com.wiseduck.squadbuilder.core.model.RecentSharedLineup
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.feature.edit.R
 import com.wiseduck.squadbuilder.feature.edit.formation.data.asEmptySlot
@@ -32,6 +34,7 @@ import com.wiseduck.squadbuilder.feature.edit.formation.data.getPositionForCoord
 import com.wiseduck.squadbuilder.feature.edit.formation.data.mergeWithDefaultSlots
 import com.wiseduck.squadbuilder.feature.edit.formation.data.playedQuartersByPlayer
 import com.wiseduck.squadbuilder.feature.edit.formation.data.suggestBalanceSwap
+import com.wiseduck.squadbuilder.feature.edit.formation.data.thumbnailPoints
 import com.wiseduck.squadbuilder.feature.edit.formation.data.withPlayerInSlot
 import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSelection
 import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareTarget
@@ -58,6 +61,7 @@ class FormationPresenter @AssistedInject constructor(
     @Assisted private val screen: FormationScreen,
     private val formationRepository: FormationRepository,
     private val recentFormationRepository: RecentFormationRepository,
+    private val recentShareRepository: RecentShareRepository,
     private val playerRepository: PlayerRepository,
     private val analyticsService: AnalyticsService,
 ) : Presenter<FormationUiState> {
@@ -308,6 +312,24 @@ class FormationPresenter @AssistedInject constructor(
                         sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.multiple_share_capture_error))
                     } else {
                         analyticsService.logEvent(FORMATION_SHARE_SUCCESS, params = mapOf(TOTAL_IMAGES to event.filePaths.size))
+                        // 저장된 라인업만 홈의 "최근 공유한 라인업"에 남긴다(다시 열 수 있어야 하므로)
+                        val formationId = currentFormationId
+                        if (formationId != null) {
+                            val latest = allPlacements.put(currentQuarter, players)
+                            scope.launch {
+                                recentShareRepository.record(
+                                    RecentSharedLineup(
+                                        teamId = teamId,
+                                        teamName = teamName,
+                                        formationId = formationId,
+                                        formationName = currentFormationName.ifBlank { formationDefaultName },
+                                        quarterCount = latest.values.count { quarter -> quarter.any { it.playerId != null } },
+                                        sharedAtMillis = System.currentTimeMillis(),
+                                        points = latest.thumbnailPoints(),
+                                    ),
+                                )
+                            }
+                        }
                         sideEffect = FormationSideEffect.ExportShareImages(event.target, event.filePaths.toPersistentList())
                     }
                 }

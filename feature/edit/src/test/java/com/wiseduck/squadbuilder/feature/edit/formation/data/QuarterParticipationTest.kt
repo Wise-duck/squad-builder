@@ -44,4 +44,19 @@ class QuarterParticipationTest {
     fun `returns empty map when nothing is assigned`() {
         assertTrue(playedQuartersByPlayer(emptyMap()).isEmpty())
     }
+
+    @Test
+    fun `thumbnail uses the first quarter with players`() {
+        val points = mapOf(
+            1 to listOf(placement(1, null, 1)),
+            2 to listOf(placement(1, 10, 2), placement(2, null, 2)),
+        ).thumbnailPoints()
+
+        assertEquals(1, points.size)
+    }
+
+    @Test
+    fun `thumbnail is empty when nothing is assigned`() {
+        assertTrue(mapOf(1 to listOf(placement(1, null, 1))).thumbnailPoints().isEmpty())
+    }
 }
