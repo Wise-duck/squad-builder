@@ -18,6 +18,7 @@ import com.wiseduck.squadbuilder.core.data.api.repository.AuthRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.UserRepository
 import com.wiseduck.squadbuilder.core.model.LoginState
 import com.wiseduck.squadbuilder.feature.screens.HomeScreen
+import com.wiseduck.squadbuilder.feature.screens.LoginScreen
 import com.wiseduck.squadbuilder.feature.screens.ProfileScreen
 import com.wiseduck.squadbuilder.feature.screens.WebViewScreen
 import dagger.assisted.Assisted
@@ -46,6 +47,8 @@ class ProfilePresenter @AssistedInject constructor(
         val loginState by authRepository.loginState.collectAsRetainedState(LoginState.NOT_YET)
         val isLoggedIn = loginState == LoginState.LOGGED_IN
         var userName by remember { mutableStateOf("익명") }
+        var isLogoutDialogVisible by remember { mutableStateOf(false) }
+        var isWithdrawDialogVisible by remember { mutableStateOf(false) }
 
         fun handleEvent(event: ProfileUiEvent) {
             when (event) {
@@ -54,6 +57,24 @@ class ProfilePresenter @AssistedInject constructor(
                 }
 
                 is ProfileUiEvent.OnLogoutButtonClick -> {
+                    isLogoutDialogVisible = true
+                }
+
+                ProfileUiEvent.OnWithDrawButtonClick -> {
+                    isWithdrawDialogVisible = true
+                }
+
+                ProfileUiEvent.OnDismissDialog -> {
+                    isLogoutDialogVisible = false
+                    isWithdrawDialogVisible = false
+                }
+
+                ProfileUiEvent.OnLoginClick -> {
+                    navigator.goTo(LoginScreen)
+                }
+
+                ProfileUiEvent.OnLogoutConfirm -> {
+                    isLogoutDialogVisible = false
                     isLoading = true
                     scope.launch {
                         authRepository.logout()
@@ -75,12 +96,16 @@ class ProfilePresenter @AssistedInject constructor(
                     }
                 }
 
-                is ProfileUiEvent.OnWithDrawButtonClick -> {
+                ProfileUiEvent.OnWithdrawConfirm -> {
+                    isWithdrawDialogVisible = false
                     isLoading = true
                     scope.launch {
                         authRepository.withdraw()
                             .onSuccess {
+                                // 로그아웃과 같이 사용자 정보를 지우고 홈으로 보낸다(기존에는 성공해도 화면에 그대로 남았다)
                                 isLoading = false
+                                userRepository.setUsername("")
+                                navigator.resetRoot(HomeScreen)
                             }
                             .onFailure { exception ->
                                 isLoading = false
@@ -119,6 +144,8 @@ class ProfilePresenter @AssistedInject constructor(
             isLoading = isLoading,
             isLoggedIn = isLoggedIn,
             userName = userName,
+            isLogoutDialogVisible = isLogoutDialogVisible,
+            isWithdrawDialogVisible = isWithdrawDialogVisible,
             sideEffect = sideEffect,
             eventSink = ::handleEvent,
         )
