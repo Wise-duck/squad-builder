@@ -37,6 +37,10 @@ data class FormationUiState(
     val players: ImmutableList<Placement> = persistentListOf(),
     /** 선수 id → 이번 경기 출전 쿼터. 피치 칩의 출전 막대에 쓴다. */
     val playedQuarters: ImmutableMap<Int, ImmutableSet<Int>> = persistentMapOf(),
+    /** 쿼터별 배정 인원. 스코어보드 탭에 표시한다. */
+    val assignedCountByQuarter: ImmutableMap<Int, Int> = persistentMapOf(),
+    /** 벤치에서 고른 선수. 다음에 탭한 피치 자리에 들어간다. */
+    val selectedBenchPlayerId: Int? = null,
     val selectedSlotId: Int? = null,
     val draggedPlayerInitialPosition: Placement? = null,
     val isResetConfirmDialogVisible: Boolean = false,
@@ -98,6 +102,7 @@ sealed interface FormationUiEvent : CircuitUiEvent {
     ) : FormationUiEvent
 
     data class OnPlayerClick(val slotId: Int) : FormationUiEvent
+    data class OnBenchPlayerClick(val playerId: Int) : FormationUiEvent
     data class OnPlayerDragStart(val slotId: Int) : FormationUiEvent
     data class OnPlayerDrag(val slotId: Int, val deltaCoordX: Float, val deltaCoordY: Float) : FormationUiEvent
     data class OnPlayerDragEnd(val slotId: Int, val relativeChipWidth: Float, val relativeChipHeight: Float) : FormationUiEvent
