@@ -16,9 +16,11 @@ import com.wiseduck.squadbuilder.core.common.di.AdmobBannerId
 import com.wiseduck.squadbuilder.core.common.utils.UiText
 import com.wiseduck.squadbuilder.core.common.utils.handleException
 import com.wiseduck.squadbuilder.core.data.api.repository.AuthRepository
+import com.wiseduck.squadbuilder.core.data.api.repository.RecentFormationRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.TeamRepository
 import com.wiseduck.squadbuilder.core.model.LoginState
 import com.wiseduck.squadbuilder.core.model.Team
+import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import com.wiseduck.squadbuilder.feature.screens.HomeScreen
 import com.wiseduck.squadbuilder.feature.screens.LoginScreen
 import com.wiseduck.squadbuilder.feature.screens.TeamDetailScreen
@@ -35,6 +37,7 @@ class HomePresenter @AssistedInject constructor(
     @Assisted private val navigator: Navigator,
     private val authRepository: AuthRepository,
     private val teamRepository: TeamRepository,
+    private val recentFormationRepository: RecentFormationRepository,
     @AdmobBannerId private val admobBannerId: String,
 ) : Presenter<HomeUiState> {
 
@@ -55,6 +58,8 @@ class HomePresenter @AssistedInject constructor(
         var currentSortOption by rememberRetained { mutableStateOf(TeamSortOption.LATEST) }
         var teams by rememberRetained { mutableStateOf(persistentListOf<Team>()) }
         var teamToDelete by rememberRetained { mutableStateOf<Team?>(null) }
+        var isTeamCreateSheetVisible by rememberRetained { mutableStateOf(false) }
+        val storedRecentFormation by recentFormationRepository.recentFormation.collectAsRetainedState(null)
 
         fun sortTeams(
             teams: List<Team>,
@@ -155,6 +160,7 @@ class HomePresenter @AssistedInject constructor(
                         return
                     }
 
+                    isTeamCreateSheetVisible = false
                     scope.launch {
                         isLoading = true
                         createTeam(event.teamName)
@@ -187,8 +193,37 @@ class HomePresenter @AssistedInject constructor(
                 is HomeUiEvent.OnDismissTeamDeleteDialog -> {
                     teamToDelete = null
                 }
+
+                HomeUiEvent.OnAddTeamClick -> {
+                    when {
+                        !isLoggedIn -> navigator.goTo(LoginScreen)
+                        teams.size >= 3 -> sideEffect = HomeSideEffect.ShowToast(UiText.StringResource(R.string.team_limit_reached))
+                        else -> isTeamCreateSheetVisible = true
+                    }
+                }
+
+                HomeUiEvent.OnDismissTeamCreateSheet -> {
+                    isTeamCreateSheetVisible = false
+                }
+
+                HomeUiEvent.OnContinueRecentFormationClick -> {
+                    storedRecentFormation?.let { recent ->
+                        navigator.goTo(
+                            FormationScreen(
+                                teamId = recent.teamId,
+                                teamName = teams.firstOrNull { it.teamId == recent.teamId }?.name ?: recent.teamName,
+                                initialFormationId = recent.formationId,
+                            ),
+                        )
+                    }
+                }
             }
         }
+
+        // 기록이 가리키는 팀이 목록에 있을 때만 카드를 보여준다 (다른 기기에서 지운 팀 등)
+        val recentFormation = storedRecentFormation
+            ?.takeIf { isLoggedIn }
+            ?.let { recent -> teams.firstOrNull { it.teamId == recent.teamId }?.let { recent.copy(teamName = it.name) } }
 
         return HomeUiState(
             isLoading = isLoading,
@@ -198,6 +233,8 @@ class HomePresenter @AssistedInject constructor(
             currentSortOption = currentSortOption,
             teams = teams,
             teamToDelete = teamToDelete,
+            recentFormation = recentFormation,
+            isTeamCreateSheetVisible = isTeamCreateSheetVisible,
             sideEffect = sideEffect,
             eventSink = ::handleEvent,
         )

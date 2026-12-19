@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wiseduck.squadbuilder.core.designsystem.DevicePreview
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
+import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -49,7 +50,7 @@ fun SquadBuilderBottomBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(1.dp)
-                    .background(MaterialTheme.colorScheme.outline),
+                    .background(SquadColorTokens.Line),
             )
             Row(
                 modifier = Modifier
@@ -91,7 +92,8 @@ private fun RowScope.BottomBarItem(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            val color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            // 선택된 탭은 흰색, 나머지는 흐린 회색. 보라 강조색은 화면 안의 주요 동작에만 쓴다.
+            val color = if (isSelected) MaterialTheme.colorScheme.onSurface else SquadColorTokens.TextTertiary
 
             Icon(
                 painter = painterResource(tab.iconResId),
