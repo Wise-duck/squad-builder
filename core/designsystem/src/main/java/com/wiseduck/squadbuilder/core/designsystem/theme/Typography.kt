@@ -23,6 +23,12 @@ val pretendardFamily =
         Font(R.font.pretendard_semi_bold, FontWeight.SemiBold, FontStyle.Normal),
     )
 
+/** 등번호 전용. 실제 유니폼 등번호처럼 좁고 굵은 글꼴이라 두 자리 번호도 작은 셔츠 안에 들어간다. */
+val barlowCondensedFamily =
+    FontFamily(
+        Font(R.font.barlow_condensed_bold, FontWeight.Bold, FontStyle.Normal),
+    )
+
 private val defaultLineHeightStyle =
     LineHeightStyle(
         alignment = LineHeightStyle.Alignment.Center,
@@ -72,6 +78,14 @@ data class SquadBuilderTypography(
     val label2Regular: TextStyle = style(13, 18, -0.13f, FontWeight.Normal),
     val caption1Regular: TextStyle = style(12, 16, -0.12f, FontWeight.Normal),
     val caption2Regular: TextStyle = style(11, 14, -0.11f, FontWeight.Normal),
+    val numberBold: TextStyle =
+        TextStyle(
+            fontFamily = barlowCondensedFamily,
+            lineHeightStyle = defaultLineHeightStyle,
+            fontSize = 16.sp,
+            lineHeight = 18.sp,
+            fontWeight = FontWeight.Bold,
+        ),
     val quoteMedium: TextStyle =
         TextStyle(
             fontFamily = bmjuaFamily,

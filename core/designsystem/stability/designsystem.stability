@@ -104,6 +104,25 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.button.smallRou
   params:
 
 @Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.EmptyKitSlot(modifier: androidx.compose.ui.Modifier, color: androidx.compose.ui.graphics.Color): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - color: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt(number: kotlin.String?, modifier: androidx.compose.ui.Modifier, isGoalkeeper: kotlin.Boolean, kitColor: androidx.compose.ui.graphics.Color, numberColor: androidx.compose.ui.graphics.Color): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - number: STABLE (class with no mutable properties)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - isGoalkeeper: STABLE (primitive type)
+    - kitColor: STABLE (marked @Stable or @Immutable)
+    - numberColor: STABLE (marked @Stable or @Immutable)
+
+@Composable
 public fun com.wiseduck.squadbuilder.core.designsystem.component.textfield.SquadBuilderTextField(value: kotlin.String, placeholder: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
@@ -114,11 +133,10 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.textfield.Squad
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme(isDarkMode: kotlin.Boolean, content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme(content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - isDarkMode: STABLE (primitive type)
     - content: STABLE (composable function type)
 
 @Composable
