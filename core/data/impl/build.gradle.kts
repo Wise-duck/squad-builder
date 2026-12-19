@@ -25,4 +25,6 @@ dependencies {
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.remote.config)
+
+    testImplementation(libs.junit)
 }
