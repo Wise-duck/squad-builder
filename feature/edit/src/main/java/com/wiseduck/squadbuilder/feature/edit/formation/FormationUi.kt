@@ -131,6 +131,7 @@ fun FormationUi(
                         .fillMaxSize()
                         .captureToGraphicsLayer(formationGraphicLayers),
                     players = state.players,
+                    playedQuarters = state.playedQuarters,
                     onPlayerClick = { state.eventSink(FormationUiEvent.OnPlayerClick(it)) },
                     onPlayerDragStart = { state.eventSink(FormationUiEvent.OnPlayerDragStart(it)) },
                     onPlayerDrag = { id, x, y -> state.eventSink(FormationUiEvent.OnPlayerDrag(id, x, y)) },

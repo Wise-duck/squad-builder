@@ -30,6 +30,7 @@ import com.wiseduck.squadbuilder.feature.edit.R
 import com.wiseduck.squadbuilder.feature.edit.formation.data.createDefaultPlayers
 import com.wiseduck.squadbuilder.feature.edit.formation.data.getPositionForCoordinates
 import com.wiseduck.squadbuilder.feature.edit.formation.data.mergeWithDefaultSlots
+import com.wiseduck.squadbuilder.feature.edit.formation.data.playedQuartersByPlayer
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -597,6 +598,11 @@ class FormationPresenter @AssistedInject constructor(
             }
         }
 
+        // 현재 쿼터는 편집 중인 players가 allPlacements보다 최신일 수 있어서 덮어쓴 뒤 계산한다
+        val playedQuarters = remember(allPlacements, players, currentQuarter) {
+            playedQuartersByPlayer(allPlacements.put(currentQuarter, players))
+        }
+
         val assignedPlayerIds = players.mapNotNull { it.playerId }.toSet()
         val filteredAvailablePlayers = availablePlayers.filter { it.id !in assignedPlayerIds }.toPersistentList()
 
@@ -612,6 +618,7 @@ class FormationPresenter @AssistedInject constructor(
             isPlayerQuarterStatusVisible = isPlayerQuarterStatusVisible,
             playerQuarterStatus = playerQuarterStatus,
             players = players,
+            playedQuarters = playedQuarters,
             selectedSlotId = selectedSlotId,
             draggedPlayerInitialPosition = draggedPlayerInitialPosition,
             isResetConfirmDialogVisible = isResetConfirmDialogVisible,

@@ -10,6 +10,8 @@ import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.PlayerQuarterStatus
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
@@ -33,6 +35,8 @@ data class FormationUiState(
     val formationList: ImmutableList<FormationListItem> = persistentListOf(),
     val isListModalVisible: Boolean = false,
     val players: ImmutableList<Placement> = persistentListOf(),
+    /** 선수 id → 이번 경기 출전 쿼터. 피치 칩의 출전 막대에 쓴다. */
+    val playedQuarters: ImmutableMap<Int, ImmutableSet<Int>> = persistentMapOf(),
     val selectedSlotId: Int? = null,
     val draggedPlayerInitialPosition: Placement? = null,
     val isResetConfirmDialogVisible: Boolean = false,

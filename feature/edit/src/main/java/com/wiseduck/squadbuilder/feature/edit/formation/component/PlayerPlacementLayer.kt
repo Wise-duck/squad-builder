@@ -16,13 +16,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.ui.component.PlayerChip
+import com.wiseduck.squadbuilder.core.ui.component.PlayerChipHeight
+import com.wiseduck.squadbuilder.core.ui.component.PlayerChipWidth
+import com.wiseduck.squadbuilder.feature.edit.formation.data.getPositionForCoordinates
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 @Composable
 fun PlayerPlacementLayer(
     players: ImmutableList<Placement>,
+    playedQuarters: ImmutableMap<Int, ImmutableSet<Int>>,
     scaleFactor: Float,
     onPlayerDragStart: (Int) -> Unit,
     onPlayerDrag: (Int, Float, Float) -> Unit,
@@ -31,8 +38,8 @@ fun PlayerPlacementLayer(
     soccerFieldWidth: Dp,
     soccerFieldHeight: Dp,
 ) {
-    val originalChipWidth = 56.dp
-    val originalChipHeight = 64.dp
+    val originalChipWidth = PlayerChipWidth
+    val originalChipHeight = PlayerChipHeight
 
     val currentFieldWidth by rememberUpdatedState(soccerFieldWidth)
     val currentFieldHeight by rememberUpdatedState(soccerFieldHeight)
@@ -84,9 +91,12 @@ fun PlayerPlacementLayer(
                                 }
                             }
                         },
-                    position = player.playerPosition,
-                    number = player.playerBackNumber,
+                    // 저장된 playerPosition은 예전 좌표 기준일 수 있어서, 지금 서 있는 위치로 자리를 판단한다.
+                    // 골키퍼 셔츠는 골문 앞에 선 선수가 입는다.
+                    position = getPositionForCoordinates(player.coordX, player.coordY).ifEmpty { player.playerPosition },
+                    number = player.playerId?.let { player.playerBackNumber },
                     name = player.playerName,
+                    playedQuarters = player.playerId?.let { playedQuarters[it] } ?: persistentSetOf(),
                 )
             }
         }
