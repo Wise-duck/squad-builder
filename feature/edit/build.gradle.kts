@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.squadbuilder.android.feature)
+    alias(libs.plugins.squadbuilder.test)
 }
 
 android {
@@ -8,4 +9,8 @@ android {
 
 ksp {
     arg("circuit.codegen.mode", "hilt")
+}
+
+dependencies {
+    testImplementation(libs.junit)
 }

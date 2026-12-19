@@ -28,6 +28,7 @@ import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.feature.edit.R
 import com.wiseduck.squadbuilder.feature.edit.formation.data.createDefaultPlayers
 import com.wiseduck.squadbuilder.feature.edit.formation.data.getPositionForCoordinates
+import com.wiseduck.squadbuilder.feature.edit.formation.data.mergeWithDefaultSlots
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -279,17 +280,17 @@ class FormationPresenter @AssistedInject constructor(
         suspend fun changeFormation(formationId: Int) {
             formationRepository.getFormationDetail(formationId)
                 .onSuccess { formationDetail ->
-                    val loadedPlacements = formationDetail.placements
-                        .groupBy { it.quarter }
-                        .mapValues { it.value.toPersistentList() }
+                    val loadedByQuarter = formationDetail.placements.groupBy { it.quarter }
 
-                    val initialPlacements = (1..4).associateWith {
-                        createDefaultPlayers(it).toPersistentList()
+                    allPlacements = (1..4).associateWith { quarter ->
+                        mergeWithDefaultSlots(
+                            quarter = quarter,
+                            loaded = loadedByQuarter[quarter].orEmpty(),
+                        ).toPersistentList()
                     }.toPersistentMap()
 
-                    allPlacements = (initialPlacements + loadedPlacements).toPersistentMap()
-
-                    players = allPlacements[currentQuarter] ?: initialPlacements[currentQuarter]!!
+                    players = allPlacements.getValue(currentQuarter)
+                    selectedSlotId = null
 
                     allReferees = formationDetail.referees
                         .mapKeys { (quarter, _) -> quarter.toIntOrNull() ?: 0 }
