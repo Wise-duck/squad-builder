@@ -28,7 +28,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.components.ActivityRetainedComponent
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.launch
 
 class HomePresenter @AssistedInject constructor(
@@ -66,7 +66,7 @@ class HomePresenter @AssistedInject constructor(
                     TeamSortOption.NAME -> teams.sortedBy { it.name }
                 }
 
-            return sortedList.toImmutableList() as PersistentList<Team>
+            return sortedList.toPersistentList()
         }
 
         fun loadTeams() {
@@ -111,7 +111,7 @@ class HomePresenter @AssistedInject constructor(
                 teamRepository.deleteTeam(teamId)
                     .onSuccess {
                         val updatedTeams = teams.filter { it.teamId != teamId }
-                        teams = updatedTeams.toImmutableList() as PersistentList<Team>
+                        teams = updatedTeams.toPersistentList()
                     }
                     .onFailure { exception ->
                         handleException(exception, onError = { sideEffect = HomeSideEffect.ShowToast(it) })

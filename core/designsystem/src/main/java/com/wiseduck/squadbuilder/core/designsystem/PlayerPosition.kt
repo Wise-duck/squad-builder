@@ -28,8 +28,8 @@ enum class PlayerPosition(val abbr: String, val color: Color) {
     LM("LM", Green500),
     RM("RM", Green500),
     CDM("CDM", Green500),
-    LDM("LCM", Green500),
-    RDM("RCM", Green500),
+    LDM("LDM", Green500),
+    RDM("RDM", Green500),
 
     CB("CB", Blue500),
     LCB("LCB", Blue500),

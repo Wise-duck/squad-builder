@@ -61,6 +61,7 @@ fun AdBanner(
                 adView.loadAd(AdRequest.Builder().build())
             }
         },
+        onRelease = { adView -> adView.destroy() },
     )
 }
 
