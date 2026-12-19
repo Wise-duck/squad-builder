@@ -43,6 +43,14 @@ object SquadColorTokens {
 
     val KitGkNumber = Color(0xFF111111)
 
+    val KitTeam1 = Color(0xFF8E4DFF)
+
+    val KitTeam2 = Color(0xFFF2F2F4)
+
+    val KitTeam3 = Color(0xFF2F6BFF)
+
+    val KitTeam4 = Color(0xFFE5484D)
+
     /** 야간 조명 경기장 톤. 보라 셔츠가 묻히지 않게 채도를 낮춤 */
     val PitchGrassA = Color(0xFF173A24)
 

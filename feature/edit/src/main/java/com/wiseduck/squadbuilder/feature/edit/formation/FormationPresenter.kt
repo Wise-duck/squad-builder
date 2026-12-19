@@ -20,6 +20,7 @@ import com.wiseduck.squadbuilder.core.common.utils.UiText
 import com.wiseduck.squadbuilder.core.common.utils.handleException
 import com.wiseduck.squadbuilder.core.data.api.repository.FormationRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
+import com.wiseduck.squadbuilder.core.data.api.repository.RecentFormationRepository
 import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
 import com.wiseduck.squadbuilder.core.model.Placement
@@ -52,6 +53,7 @@ class FormationPresenter @AssistedInject constructor(
     @Assisted private val navigator: Navigator,
     @Assisted private val screen: FormationScreen,
     private val formationRepository: FormationRepository,
+    private val recentFormationRepository: RecentFormationRepository,
     private val playerRepository: PlayerRepository,
     private val analyticsService: AnalyticsService,
 ) : Presenter<FormationUiState> {
@@ -216,7 +218,13 @@ class FormationPresenter @AssistedInject constructor(
                 .onSuccess {
                     sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.success_toast_message))
                     formationRepository.getFormationList(teamId)
-                        .onSuccess { formationList = it.toPersistentList() }
+                        .onSuccess { list ->
+                            formationList = list.toPersistentList()
+                            // 생성 API가 id를 돌려주지 않아서, 목록에서 가장 최근(가장 큰 id) 항목을 방금 만든 것으로 본다
+                            list.maxByOrNull { it.formationId }?.let { created ->
+                                recentFormationRepository.record(teamId, teamName, created.formationId, created.name)
+                            }
+                        }
                 }
                 .onFailure { exception ->
                     handleException(exception, onError = { sideEffect = FormationSideEffect.ShowToast(it) })
@@ -224,9 +232,11 @@ class FormationPresenter @AssistedInject constructor(
         }
 
         suspend fun updateFormation(request: FormationSaveModel) {
-            formationRepository.updateFormation(currentFormationId!!, request)
+            val formationId = currentFormationId!!
+            formationRepository.updateFormation(formationId, request)
                 .onSuccess {
                     sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.success_toast_message))
+                    recentFormationRepository.record(teamId, teamName, formationId, request.name)
                 }
                 .onFailure { exception ->
                     handleException(exception, onError = { sideEffect = FormationSideEffect.ShowToast(it) })
@@ -273,10 +283,19 @@ class FormationPresenter @AssistedInject constructor(
                     currentFormationId = formationDetail.formationId
                     currentFormationName = formationDetail.name
                     isListModalVisible = false
+                    recentFormationRepository.record(teamId, teamName, formationDetail.formationId, formationDetail.name)
                 }
                 .onFailure { exception ->
                     handleException(exception, onError = { sideEffect = FormationSideEffect.ShowToast(it) })
                 }
+        }
+
+        // 홈의 "이어서 짜기"로 들어오면 저장된 포메이션을 바로 불러온다. 이미 불러왔으면(화면 복귀 등) 다시 부르지 않는다.
+        LaunchedEffect(screen.initialFormationId) {
+            val initialFormationId = screen.initialFormationId
+            if (initialFormationId != null && currentFormationId == null) {
+                changeFormation(initialFormationId)
+            }
         }
 
         fun handleEvent(event: FormationUiEvent) {

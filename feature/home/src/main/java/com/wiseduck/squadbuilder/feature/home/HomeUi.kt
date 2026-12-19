@@ -2,15 +2,13 @@ package com.wiseduck.squadbuilder.feature.home
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.slack.circuit.codegen.annotations.CircuitInject
@@ -23,16 +21,14 @@ import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndicator
 import com.wiseduck.squadbuilder.feature.home.component.GuestModeHomeUiContent
 import com.wiseduck.squadbuilder.feature.home.component.HomeHeader
-import com.wiseduck.squadbuilder.feature.home.component.TeamCreateSection
+import com.wiseduck.squadbuilder.feature.home.component.TeamCreateSheet
 import com.wiseduck.squadbuilder.feature.home.component.TeamList
-import com.wiseduck.squadbuilder.feature.home.component.TeamSortDropdown
 import com.wiseduck.squadbuilder.feature.home.mock.fakeTeam
 import com.wiseduck.squadbuilder.feature.home.mock.homeUiStateMock
 import com.wiseduck.squadbuilder.feature.screens.HomeScreen
 import com.wiseduck.squadbuilder.feature.screens.component.SquadBuilderBottomBar
 import com.wiseduck.squadbuilder.feature.screens.component.SquadBuilderBottomTab
 import dagger.hilt.android.components.ActivityRetainedComponent
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
 @CircuitInject(HomeScreen::class, ActivityRetainedComponent::class)
@@ -63,18 +59,12 @@ fun HomeUi(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            HomeHeader()
+            HomeHeader(
+                showAddButton = state.isLoggedIn,
+                onAddClick = { state.eventSink(HomeUiEvent.OnAddTeamClick) },
+            )
             HomeContent(
-                isLoggedIn = state.isLoggedIn,
-                isLoading = state.isLoading,
-                isRefreshing = state.isRefreshing,
-                teams = state.teams,
-                currentSortOption = state.currentSortOption,
-                adUnitId = state.adUnitId,
-                onEvent = state.eventSink,
-                onTeamCreateClick = { teamName ->
-                    state.eventSink(HomeUiEvent.OnTeamCreateButtonClick(teamName))
-                },
+                state = state,
             )
         }
 
@@ -103,72 +93,52 @@ fun HomeUi(
 
 @Composable
 private fun HomeContent(
+    state: HomeUiState,
     modifier: Modifier = Modifier,
-    isLoggedIn: Boolean,
-    isLoading: Boolean,
-    isRefreshing: Boolean,
-    teams: ImmutableList<Team>,
-    currentSortOption: TeamSortOption,
-    adUnitId: String,
-    onEvent: (HomeUiEvent) -> Unit,
-    onTeamCreateClick: (String) -> Unit,
 ) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        if (!isLoggedIn) {
+    // 이어서 짜기 카드의 "n분 전" 기준 시각. 기록이 바뀔 때만 다시 잡는다.
+    val nowMillis = remember(state.recentFormation) { System.currentTimeMillis() }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        if (!state.isLoggedIn) {
             GuestModeHomeUiContent(
-                adUnitId = adUnitId,
-                onLoginClick = {
-                    onTeamCreateClick("")
-                },
+                adUnitId = state.adUnitId,
+                onLoginClick = { state.eventSink(HomeUiEvent.OnAddTeamClick) },
             )
         } else {
-            Column(modifier = modifier.fillMaxSize()) {
-                TeamCreateSection(
-                    onTeamCreateClick = onTeamCreateClick,
-                )
-
-                Row(modifier = Modifier.fillMaxWidth(0.5f)) {
-                    TeamSortDropdown(
-                        currentSortOption = currentSortOption,
-                        onSortOptionSelected = {
-                            onEvent(HomeUiEvent.OnSortOptionSelect(it))
-                        },
-                    )
-                }
-
+            Column(modifier = Modifier.fillMaxSize()) {
                 TeamList(
                     modifier = Modifier.weight(1f),
-                    teams = teams,
-                    isRefreshing = isRefreshing,
-                    onTeamClick = { teamId, teamName ->
-                        onEvent(HomeUiEvent.OnTeamCardClick(teamId, teamName))
-                    },
-                    onTeamDeleteClick = { team ->
-                        onEvent(HomeUiEvent.OnTeamDeleteClick(team))
-                    },
-                    onRefresh = {
-                        onEvent(HomeUiEvent.OnRefresh)
-                    },
+                    teams = state.teams,
+                    recentFormation = state.recentFormation,
+                    nowMillis = nowMillis,
+                    currentSortOption = state.currentSortOption,
+                    isRefreshing = state.isRefreshing,
+                    onRefresh = { state.eventSink(HomeUiEvent.OnRefresh) },
+                    onContinueClick = { state.eventSink(HomeUiEvent.OnContinueRecentFormationClick) },
+                    onSortOptionSelected = { state.eventSink(HomeUiEvent.OnSortOptionSelect(it)) },
+                    onTeamClick = { state.eventSink(HomeUiEvent.OnTeamCardClick(it.teamId, it.name)) },
+                    onTeamDeleteClick = { state.eventSink(HomeUiEvent.OnTeamDeleteClick(it)) },
+                    onCreateTeamClick = { state.eventSink(HomeUiEvent.OnAddTeamClick) },
                 )
-
                 AdBanner(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(
-                            vertical = SquadBuilderTheme.spacing.spacing4,
-                            horizontal = SquadBuilderTheme.spacing.spacing4,
-                        ),
-                    adUnitId = adUnitId,
+                        .padding(SquadBuilderTheme.spacing.spacing4),
+                    adUnitId = state.adUnitId,
                 )
-                Spacer(modifier = Modifier.height(SquadBuilderTheme.spacing.spacing2))
-
-                if (isLoading) {
-                    SquadBuilderLoadingIndicator()
-                }
+            }
+            if (state.isLoading) {
+                SquadBuilderLoadingIndicator()
             }
         }
+    }
+
+    if (state.isTeamCreateSheetVisible) {
+        TeamCreateSheet(
+            onCreate = { state.eventSink(HomeUiEvent.OnTeamCreateButtonClick(it)) },
+            onDismissRequest = { state.eventSink(HomeUiEvent.OnDismissTeamCreateSheet) },
+        )
     }
 }
 

@@ -7,3 +7,6 @@ annotation class TokenDataStore
 
 @Qualifier
 annotation class UserDataStore
+
+@Qualifier
+annotation class RecentFormationDataStore
