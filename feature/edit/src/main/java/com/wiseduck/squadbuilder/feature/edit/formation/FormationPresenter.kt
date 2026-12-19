@@ -215,16 +215,14 @@ class FormationPresenter @AssistedInject constructor(
 
         suspend fun createFormation(request: FormationSaveModel) {
             formationRepository.createFormation(request)
-                .onSuccess {
+                .onSuccess { createdId ->
                     sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.success_toast_message))
+                    // 방금 만든 포메이션을 현재 포메이션으로 잡아서, 다시 저장하면 새로 만들지 않고 수정되게 한다
+                    currentFormationId = createdId
+                    currentFormationName = request.name
+                    recentFormationRepository.record(teamId, teamName, createdId, request.name)
                     formationRepository.getFormationList(teamId)
-                        .onSuccess { list ->
-                            formationList = list.toPersistentList()
-                            // 생성 API가 id를 돌려주지 않아서, 목록에서 가장 최근(가장 큰 id) 항목을 방금 만든 것으로 본다
-                            list.maxByOrNull { it.formationId }?.let { created ->
-                                recentFormationRepository.record(teamId, teamName, created.formationId, created.name)
-                            }
-                        }
+                        .onSuccess { list -> formationList = list.toPersistentList() }
                 }
                 .onFailure { exception ->
                     handleException(exception, onError = { sideEffect = FormationSideEffect.ShowToast(it) })
