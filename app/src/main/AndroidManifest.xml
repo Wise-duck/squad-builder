@@ -3,6 +3,10 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 공유 이미지를 갤러리에 저장 (Android 9 이하만 필요, 10부터는 MediaStore로 권한 없이 저장) -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
     <application
         android:name="com.wiseduck.squadbuilder.App"
