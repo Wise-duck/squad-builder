@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.ui.component.AdBanner
+import com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState
 import com.wiseduck.squadbuilder.feature.home.R
 
 @Composable
@@ -27,7 +28,7 @@ fun GuestModeHomeUiContent(
                 .fillMaxWidth(),
             contentAlignment = Alignment.Center,
         ) {
-            HomeEmptyState(
+            MascotEmptyState(
                 title = stringResource(R.string.home_screen_header_title),
                 description = stringResource(R.string.guest_mode_team_list_empty),
                 buttonText = stringResource(R.string.login_text_button),

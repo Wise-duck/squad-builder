@@ -9,6 +9,9 @@ android {
 
 dependencies {
     implementation(projects.core.designsystem)
+    implementation(projects.core.model)
     implementation(libs.play.services.ads)
     api(libs.kotlinx.collections.immutable)
+
+    testImplementation(libs.junit)
 }
