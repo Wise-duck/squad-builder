@@ -45,6 +45,10 @@ class LoginPresenter @AssistedInject constructor(
                     sideEffect = LoginSideEffect.LaunchKakaoLogin
                 }
 
+                LoginUiEvent.OnBrowseAsGuestClick -> {
+                    navigator.resetRoot(HomeScreen)
+                }
+
                 is LoginUiEvent.OnLoginSuccess -> {
                     scope.launch {
                         authRepository.login(event.accessToken)

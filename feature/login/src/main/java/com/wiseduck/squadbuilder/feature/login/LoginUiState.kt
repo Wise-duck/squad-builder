@@ -25,6 +25,9 @@ sealed interface LoginUiEvent : CircuitUiEvent {
 
     data object OnKakaoLoginButtonClick : LoginUiEvent
 
+    /** 로그인 없이 게스트로 홈에 들어간다. */
+    data object OnBrowseAsGuestClick : LoginUiEvent
+
     data class OnLoginSuccess(
         val accessToken: String,
     ) : LoginUiEvent
