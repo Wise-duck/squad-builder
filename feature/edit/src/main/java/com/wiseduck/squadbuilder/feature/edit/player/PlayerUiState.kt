@@ -16,6 +16,11 @@ data class PlayerUiState(
     val currentEditingPlayerId: Int? = null,
     val isShowPlayerCreationSection: Boolean = false,
     val players: ImmutableList<TeamPlayer> = persistentListOf(),
+    val searchQuery: String = "",
+    /** null이면 전체. */
+    val positionFilter: String? = null,
+    /** 삭제 확인 다이얼로그 대상. */
+    val playerToDelete: TeamPlayer? = null,
     val sideEffect: PlayerSideEffect? = null,
     val eventSink: (PlayerUiEvent) -> Unit,
 ) : CircuitUiState
@@ -54,6 +59,15 @@ sealed interface PlayerUiEvent : CircuitUiEvent {
     ) : PlayerUiEvent
 
     data object OnPlayerUpdateCancel : PlayerUiEvent
+
+    data class OnSearchQueryChange(val query: String) : PlayerUiEvent
+
+    data class OnPositionFilterSelect(val position: String?) : PlayerUiEvent
+
+    /** ⋯ 메뉴의 삭제. 확인 다이얼로그를 띄운다. 실제 삭제는 [OnPlayerDeleteClick]. */
+    data class OnPlayerDeleteRequest(val playerId: Int) : PlayerUiEvent
+
+    data object OnDismissDeleteDialog : PlayerUiEvent
 
     data class OnPlayerDeleteClick(
         val playerId: Int,

@@ -87,4 +87,33 @@
     <string name="quarter_status_col_position">Pos</string>
     <string name="quarter_status_low">%dQ</string>
     <string name="quarter_status_empty">No players in this team</string>
+    <!-- Players redesign -->
+    <string name="players_add">Add</string>
+    <string name="players_search_hint">Search by name or number</string>
+    <string name="players_filter_all">All %d</string>
+    <string name="players_filter_position">%1$s %2$d</string>
+    <string name="players_group_gk">Goalkeepers %d</string>
+    <string name="players_group_df">Defenders %d</string>
+    <string name="players_group_mf">Midfielders %d</string>
+    <string name="players_group_fw">Forwards %d</string>
+    <string name="players_group_other">Other %d</string>
+    <string name="players_more_description">Menu for %s</string>
+    <string name="players_edit">Edit</string>
+    <string name="players_delete">Delete</string>
+    <string name="players_empty_title">Add your players</string>
+    <string name="players_empty_description">Players with a number and position\nshow up as shirts on the lineup board</string>
+    <string name="players_no_result">No matching players</string>
+    <string name="players_sheet_add_title">Add player</string>
+    <string name="players_sheet_edit_title">Edit player</string>
+    <string name="players_sheet_number">Number</string>
+    <string name="players_sheet_name">Name</string>
+    <string name="players_sheet_name_hint">e.g. Son Heung-min</string>
+    <string name="players_sheet_position">Position</string>
+    <string name="players_sheet_duplicate">#%1$d %2$s already uses this number. You can still save.</string>
+    <string name="players_sheet_submit_add">Add</string>
+    <string name="players_sheet_submit_edit">Save</string>
+    <string name="players_delete_title">Delete player</string>
+    <string name="players_delete_description">Delete #%1$d %2$s?\nThis player may also be removed from saved lineups.</string>
+    <string name="players_delete_confirm">Delete</string>
+    <string name="players_delete_cancel">Cancel</string>
 </resources>
