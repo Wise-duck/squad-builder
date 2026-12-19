@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.wiseduck.squadbuilder.core.designsystem.DevicePreview
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
@@ -67,6 +68,18 @@ fun SplashUi(
                 confirmButtonText = stringResource(R.string.update_dialog_confirm_text_button),
                 title = stringResource(R.string.update_dialog_title),
                 description = stringResource(R.string.update_dialog_description),
+            )
+        }
+
+        if (state.isUpdateCheckFailedDialogVisible) {
+            SquadBuilderDialog(
+                onConfirmRequest = {
+                    state.eventSink(SplashUiEvent.OnRetryUpdateCheckClick)
+                },
+                confirmButtonText = stringResource(R.string.update_check_failed_dialog_retry_button),
+                title = stringResource(R.string.update_check_failed_dialog_title),
+                description = stringResource(R.string.update_check_failed_dialog_description),
+                properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
             )
         }
     }
