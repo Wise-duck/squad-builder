@@ -1,6 +1,5 @@
 package com.wiseduck.squadbuilder.feature.edit.formation
 
-import android.net.Uri
 import androidx.compose.runtime.Immutable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
@@ -9,6 +8,9 @@ import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.feature.edit.formation.data.BalanceSwap
+import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareContent
+import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSelection
+import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareTarget
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
@@ -44,7 +46,8 @@ data class FormationUiState(
     val selectedSlotId: Int? = null,
     val draggedPlayerInitialPosition: Placement? = null,
     val isResetConfirmDialogVisible: Boolean = false,
-    val isQuarterSelectionDialogVisible: Boolean = false,
+    /** 공유 화면. null이면 닫혀 있다. */
+    val shareSheet: ShareSheetUiState? = null,
     val isPlayerQuarterStatusVisible: Boolean = false,
     /** 팀 전체 선수. 출전 현황 표에 쓴다. */
     val roster: ImmutableList<TeamPlayer> = persistentListOf(),
@@ -56,22 +59,24 @@ data class FormationUiState(
     val availablePlayers: ImmutableList<TeamPlayer> = persistentListOf(),
     val playerAssignmentState: PlayerAssignmentState = PlayerAssignmentState(),
     val deleteConfirmationState: DeleteConfirmationState = DeleteConfirmationState(),
-    val isCapturing: Boolean = false,
-    val totalQuartersToCapture: Int = 0,
-    val currentCaptureQuarter: Int? = null,
     val sideEffect: FormationSideEffect? = null,
     val eventSink: (FormationUiEvent) -> Unit,
 ) : CircuitUiState
 
 @Immutable
-sealed interface FormationSideEffect {
-    data class CaptureFormation(
-        val quarter: Int,
-        val onCaptureUri: (Int, Uri?) -> Unit,
-    ) : FormationSideEffect
+data class ShareSheetUiState(
+    val content: ShareContent,
+    val selection: ShareSelection,
+    /** null이 아니면 카드 캡처 중이다. */
+    val exportTarget: ShareTarget? = null,
+)
 
-    data class ShareMultipleImages(
-        val imageUris: ImmutableList<Uri>,
+@Immutable
+sealed interface FormationSideEffect {
+    /** 캐시에 저장된 공유 카드 파일을 갤러리에 저장하거나 카카오톡으로 공유한다. */
+    data class ExportShareImages(
+        val target: ShareTarget,
+        val filePaths: ImmutableList<String>,
     ) : FormationSideEffect
 
     data class ShowToast(
@@ -90,9 +95,6 @@ sealed interface FormationUiEvent : CircuitUiEvent {
     data object OnPlayerQuarterStatusClick : FormationUiEvent
     data object OnApplyBalanceSwap : FormationUiEvent
 
-    data class OnSelectQuartersToShare(
-        val quarters: Set<Int>,
-    ) : FormationUiEvent
     data class OnQuarterChange(
         val quarter: Int,
     ) : FormationUiEvent
@@ -100,10 +102,11 @@ sealed interface FormationUiEvent : CircuitUiEvent {
         val quarter: Int,
         val refereeName: String,
     ) : FormationUiEvent
-    data class OnCaptureComplete(
-        val quarter: Int,
-        val uri: Uri?,
-    ) : FormationUiEvent
+    data class OnShareQuarterToggle(val quarter: Int) : FormationUiEvent
+    data object OnShareAllQuartersSelect : FormationUiEvent
+    data class OnShareExportRequest(val target: ShareTarget) : FormationUiEvent
+    data class OnShareExported(val target: ShareTarget, val filePaths: List<String>) : FormationUiEvent
+    data object OnDismissShareSheet : FormationUiEvent
 
     data class OnPlayerClick(val slotId: Int) : FormationUiEvent
     data class OnBenchPlayerClick(val playerId: Int) : FormationUiEvent
@@ -123,7 +126,6 @@ sealed interface FormationUiEvent : CircuitUiEvent {
     data object OnFormationDeleteConfirm : FormationUiEvent
     data class OnFormationDeleteClick(val formationId: Int) : FormationUiEvent
 
-    data object OnDismissQuarterSelectionDialog : FormationUiEvent
     data object OnDismissFormationListModal : FormationUiEvent
     data object OnDismissFormationResetDialog : FormationUiEvent
     data object OnDismissPlayerInfoDialog : FormationUiEvent

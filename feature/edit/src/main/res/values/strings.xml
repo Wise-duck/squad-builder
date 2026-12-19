@@ -115,4 +115,22 @@
     <string name="players_delete_description">%1$d번 %2$s 선수를 삭제할까요?\n저장된 라인업에서도 이 선수가 빠질 수 있어요.</string>
     <string name="players_delete_confirm">삭제</string>
     <string name="players_delete_cancel">취소</string>
+    <!-- 공유 리디자인 -->
+    <string name="share_title">라인업 공유</string>
+    <string name="share_close_description">닫기</string>
+    <string name="share_card_title_starting">STARTING XI</string>
+    <string name="share_card_title_all">4 QUARTERS</string>
+    <string name="share_card_subtitle">%1$d쿼터 · %2$s</string>
+    <string name="share_card_bench">교체 %s</string>
+    <string name="share_card_referee">심판 %s</string>
+    <string name="share_card_quarter_label">%dQ</string>
+    <string name="share_option_quarter">%dQ</string>
+    <string name="share_option_all">4쿼터 모아보기</string>
+    <string name="share_page_indicator">%1$d / %2$d</string>
+    <string name="share_hint_quarters">공유할 쿼터를 켜 주세요. 켠 쿼터마다 한 장씩 공유돼요.</string>
+    <string name="share_save">이미지 저장</string>
+    <string name="share_kakao">카카오톡 공유</string>
+    <string name="share_saved">갤러리에 %d장 저장했어요</string>
+    <string name="share_save_failed">이미지를 저장하지 못했어요</string>
+    <string name="share_permission_denied">저장하려면 사진 저장 권한이 필요해요</string>
 </resources>

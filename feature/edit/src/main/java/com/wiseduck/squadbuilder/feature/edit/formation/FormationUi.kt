@@ -13,11 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
-import com.wiseduck.squadbuilder.core.common.extensions.captureToGraphicsLayer
 import com.wiseduck.squadbuilder.core.designsystem.DevicePreview
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
@@ -33,11 +31,10 @@ import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationToolb
 import com.wiseduck.squadbuilder.feature.edit.formation.component.PlayerAssignmentModal
 import com.wiseduck.squadbuilder.feature.edit.formation.component.PlayerInfoModal
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterScoreboard
-import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterSelectionDialog
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterStatusSheet
-import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterTag
 import com.wiseduck.squadbuilder.feature.edit.formation.component.RefereeInput
 import com.wiseduck.squadbuilder.feature.edit.formation.mock.formationUiStateMock
+import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSheet
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import dagger.hilt.android.components.ActivityRetainedComponent
 
@@ -47,12 +44,7 @@ fun FormationUi(
     state: FormationUiState,
     modifier: Modifier = Modifier,
 ) {
-    val formationGraphicLayers = rememberGraphicsLayer()
-
-    HandleFormationSideEffect(
-        state = state,
-        formationGraphicsLayer = formationGraphicLayers,
-    )
+    HandleFormationSideEffect(state = state)
 
     SquadBuilderScaffold(
         modifier = modifier.fillMaxSize(),
@@ -86,9 +78,7 @@ fun FormationUi(
                 contentAlignment = Alignment.Center,
             ) {
                 FormationBoard(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .captureToGraphicsLayer(formationGraphicLayers),
+                    modifier = Modifier.fillMaxSize(),
                     players = state.players,
                     playedQuarters = state.playedQuarters,
                     onPlayerClick = { state.eventSink(FormationUiEvent.OnPlayerClick(it)) },
@@ -99,7 +89,6 @@ fun FormationUi(
                         SoccerField(
                             modifier = Modifier.fillMaxSize(),
                             content = {
-                                if (state.isCapturing) QuarterTag(quarter = state.currentQuarter)
                                 if (state.isLoading) SquadBuilderLoadingIndicator()
 
                                 RefereeInput(
@@ -243,12 +232,16 @@ fun FormationUi(
         )
     }
 
-    if (state.isQuarterSelectionDialogVisible) {
-        QuarterSelectionDialog(
-            onConfirm = { quarters ->
-                state.eventSink(FormationUiEvent.OnSelectQuartersToShare(quarters))
-            },
-            onDismiss = { state.eventSink(FormationUiEvent.OnDismissQuarterSelectionDialog) },
+    state.shareSheet?.let { sheet ->
+        ShareSheet(
+            content = sheet.content,
+            selection = sheet.selection,
+            exportTarget = sheet.exportTarget,
+            onToggleQuarter = { state.eventSink(FormationUiEvent.OnShareQuarterToggle(it)) },
+            onSelectAllQuarters = { state.eventSink(FormationUiEvent.OnShareAllQuartersSelect) },
+            onExport = { state.eventSink(FormationUiEvent.OnShareExportRequest(it)) },
+            onExported = { target, paths -> state.eventSink(FormationUiEvent.OnShareExported(target, paths)) },
+            onDismiss = { state.eventSink(FormationUiEvent.OnDismissShareSheet) },
         )
     }
 }

@@ -1,7 +1,5 @@
 package com.wiseduck.squadbuilder.feature.edit.formation
 
-import android.net.Uri
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,6 +33,11 @@ import com.wiseduck.squadbuilder.feature.edit.formation.data.mergeWithDefaultSlo
 import com.wiseduck.squadbuilder.feature.edit.formation.data.playedQuartersByPlayer
 import com.wiseduck.squadbuilder.feature.edit.formation.data.suggestBalanceSwap
 import com.wiseduck.squadbuilder.feature.edit.formation.data.withPlayerInSlot
+import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSelection
+import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareTarget
+import com.wiseduck.squadbuilder.feature.edit.formation.share.buildShareContent
+import com.wiseduck.squadbuilder.feature.edit.formation.share.imageCount
+import com.wiseduck.squadbuilder.feature.edit.formation.share.toggle
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -44,6 +47,7 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentMap
@@ -78,12 +82,13 @@ class FormationPresenter @AssistedInject constructor(
         var sideEffect by remember { mutableStateOf<FormationSideEffect?>(null) }
 
         var isLoading by remember { mutableStateOf(false) }
-        var isCapturing by remember { mutableStateOf(false) }
         var isSaveDialogVisible by rememberRetained { mutableStateOf(false) }
         var isListModalVisible by rememberRetained { mutableStateOf(false) }
         var isResetConfirmDialogVisible by rememberRetained { mutableStateOf(false) }
         var isPlayerQuarterStatusVisible by rememberRetained { mutableStateOf(false) }
-        var isQuarterSelectionDialogVisible by rememberRetained { mutableStateOf(false) }
+        var isShareSheetVisible by rememberRetained { mutableStateOf(false) }
+        var shareSelection by rememberRetained { mutableStateOf<ShareSelection>(ShareSelection.Quarters(persistentSetOf(1))) }
+        var shareExportTarget by remember { mutableStateOf<ShareTarget?>(null) }
 
         val teamId = screen.teamId
         val teamName = screen.teamName
@@ -101,10 +106,6 @@ class FormationPresenter @AssistedInject constructor(
         var currentFormationId by rememberRetained { mutableStateOf<Int?>(null) }
         var currentFormationName by rememberRetained { mutableStateOf("") }
         val formationDefaultName = stringResource(R.string.formation_default_name)
-        var sharingQuarters by remember { mutableStateOf(emptyList<Int>()) }
-        var capturedUris by remember { mutableStateOf(mapOf<Int, Uri>()) }
-        var totalQuartersToCapture by remember { mutableIntStateOf(0) }
-        var currentCaptureQuarter by remember { mutableStateOf<Int?>(null) }
 
         var draggedPlayerInitialPosition by remember { mutableStateOf<Placement?>(null) }
         var playerAssignmentState by rememberRetained { mutableStateOf(PlayerAssignmentState()) }
@@ -128,41 +129,6 @@ class FormationPresenter @AssistedInject constructor(
                 )
 
                 players = allPlacements[currentQuarter]!!
-            }
-        }
-
-        fun onQuarterCaptureFinished(quarter: Int, uri: Uri?) {
-            if (uri != null) {
-                capturedUris = capturedUris + (quarter to uri)
-            }
-
-            currentCaptureQuarter = null
-
-            val remainingQuarters = sharingQuarters.filter { it > quarter }.sorted()
-
-            if (remainingQuarters.isNotEmpty()) {
-                val nextQuarter = remainingQuarters.first()
-
-                currentQuarter = nextQuarter
-                players = allPlacements[nextQuarter]!!
-
-                currentCaptureQuarter = nextQuarter
-            } else {
-                isCapturing = false
-                val urisToSend = sharingQuarters.mapNotNull { capturedUris[it] }
-
-                if (urisToSend.size == totalQuartersToCapture && urisToSend.isNotEmpty()) {
-                    analyticsService.logEvent(
-                        FORMATION_SHARE_SUCCESS,
-                        params =
-                        mapOf(
-                            TOTAL_IMAGES to urisToSend.size,
-                        ),
-                    )
-                    sideEffect = FormationSideEffect.ShareMultipleImages(urisToSend.toPersistentList())
-                } else {
-                    sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.multiple_share_capture_error))
-                }
             }
         }
 
@@ -319,7 +285,35 @@ class FormationPresenter @AssistedInject constructor(
                 }
 
                 is FormationUiEvent.OnFormationShareClick -> {
-                    isQuarterSelectionDialogVisible = true
+                    // 처음에는 지금 보고 있던 쿼터 하나만 켠 상태로 연다
+                    shareSelection = ShareSelection.Quarters(persistentSetOf(currentQuarter))
+                    isShareSheetVisible = true
+                }
+
+                is FormationUiEvent.OnShareQuarterToggle -> {
+                    shareSelection = shareSelection.toggle(event.quarter)
+                }
+
+                FormationUiEvent.OnShareAllQuartersSelect -> {
+                    shareSelection = ShareSelection.AllQuarters
+                }
+
+                is FormationUiEvent.OnShareExportRequest -> {
+                    if (shareSelection.imageCount > 0) shareExportTarget = event.target
+                }
+
+                is FormationUiEvent.OnShareExported -> {
+                    shareExportTarget = null
+                    if (event.filePaths.isEmpty()) {
+                        sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.multiple_share_capture_error))
+                    } else {
+                        analyticsService.logEvent(FORMATION_SHARE_SUCCESS, params = mapOf(TOTAL_IMAGES to event.filePaths.size))
+                        sideEffect = FormationSideEffect.ExportShareImages(event.target, event.filePaths.toPersistentList())
+                    }
+                }
+
+                FormationUiEvent.OnDismissShareSheet -> {
+                    if (shareExportTarget == null) isShareSheetVisible = false
                 }
 
                 FormationUiEvent.OnFormationSaveClick -> {
@@ -351,29 +345,6 @@ class FormationPresenter @AssistedInject constructor(
                             UiText.StringResource(R.string.quarter_status_applied, swap.quarter, swap.inPlayer.name),
                         )
                     }
-                }
-
-                is FormationUiEvent.OnSelectQuartersToShare -> {
-                    isQuarterSelectionDialogVisible = false
-                    val quarterList = event.quarters.sorted().toList()
-
-                    if (quarterList.isNotEmpty()) {
-                        Log.d("SHARE_IMAGE", "handleEvent: $quarterList")
-                        sharingQuarters = quarterList
-                        totalQuartersToCapture = quarterList.size
-                        capturedUris = emptyMap()
-                        isCapturing = true
-                        currentQuarter = quarterList.first()
-                        players = allPlacements[currentQuarter]!!
-
-                        currentCaptureQuarter = currentQuarter
-                    } else {
-                        sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.multiple_share_quarter_selection_alert))
-                    }
-                }
-
-                is FormationUiEvent.OnCaptureComplete -> {
-                    onQuarterCaptureFinished(event.quarter, event.uri)
                 }
 
                 FormationUiEvent.OnFormationResetConfirm -> {
@@ -595,10 +566,6 @@ class FormationPresenter @AssistedInject constructor(
                 FormationUiEvent.OnDismissFormationSaveDialog -> {
                     isSaveDialogVisible = false
                 }
-
-                FormationUiEvent.OnDismissQuarterSelectionDialog -> {
-                    isQuarterSelectionDialogVisible = false
-                }
             }
         }
 
@@ -610,6 +577,21 @@ class FormationPresenter @AssistedInject constructor(
         val balanceSwap = remember(allPlacements, players, currentQuarter, availablePlayers) {
             suggestBalanceSwap(availablePlayers, allPlacements.put(currentQuarter, players))
         }
+
+        val shareContent =
+            remember(isShareSheetVisible, allPlacements, players, currentQuarter, availablePlayers, allReferees, currentFormationName) {
+                if (!isShareSheetVisible) {
+                    null
+                } else {
+                    buildShareContent(
+                        teamName = teamName,
+                        formationName = currentFormationName.ifBlank { formationDefaultName },
+                        placementsByQuarter = allPlacements.put(currentQuarter, players),
+                        roster = availablePlayers,
+                        referees = allReferees,
+                    )
+                }
+            }
 
         val assignedCountByQuarter = remember(allPlacements, players, currentQuarter) {
             assignedCountByQuarter(allPlacements.put(currentQuarter, players)).toImmutableMap()
@@ -626,7 +608,6 @@ class FormationPresenter @AssistedInject constructor(
             allReferees = allReferees,
             formationList = formationList,
             isListModalVisible = isListModalVisible,
-            isQuarterSelectionDialogVisible = isQuarterSelectionDialogVisible,
             isPlayerQuarterStatusVisible = isPlayerQuarterStatusVisible,
             roster = availablePlayers,
             balanceSwap = balanceSwap,
@@ -643,9 +624,7 @@ class FormationPresenter @AssistedInject constructor(
             availablePlayers = filteredAvailablePlayers,
             playerAssignmentState = playerAssignmentState,
             deleteConfirmationState = deleteConfirmationState,
-            isCapturing = isCapturing,
-            totalQuartersToCapture = totalQuartersToCapture,
-            currentCaptureQuarter = currentCaptureQuarter,
+            shareSheet = shareContent?.let { ShareSheetUiState(it, shareSelection, shareExportTarget) },
             sideEffect = sideEffect,
             eventSink = ::handleEvent,
         )
