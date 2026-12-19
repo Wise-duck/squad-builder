@@ -7,8 +7,8 @@ import com.slack.circuit.runtime.CircuitUiState
 import com.wiseduck.squadbuilder.core.common.utils.UiText
 import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.Placement
-import com.wiseduck.squadbuilder.core.model.PlayerQuarterStatus
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
+import com.wiseduck.squadbuilder.feature.edit.formation.data.BalanceSwap
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
@@ -46,7 +46,10 @@ data class FormationUiState(
     val isResetConfirmDialogVisible: Boolean = false,
     val isQuarterSelectionDialogVisible: Boolean = false,
     val isPlayerQuarterStatusVisible: Boolean = false,
-    val playerQuarterStatus: ImmutableList<PlayerQuarterStatus> = persistentListOf(),
+    /** 팀 전체 선수. 출전 현황 표에 쓴다. */
+    val roster: ImmutableList<TeamPlayer> = persistentListOf(),
+    /** 출전 차이를 줄이는 교체 제안. 있으면 상단 출전 현황 버튼에 점을 띄운다. */
+    val balanceSwap: BalanceSwap? = null,
     val currentFormationId: Int? = null,
     val currentFormationName: String = "",
     val isSaveDialogVisible: Boolean = false,
@@ -85,6 +88,7 @@ sealed interface FormationUiEvent : CircuitUiEvent {
     data object OnFormationSaveClick : FormationUiEvent
     data object OnFormationShareClick : FormationUiEvent
     data object OnPlayerQuarterStatusClick : FormationUiEvent
+    data object OnApplyBalanceSwap : FormationUiEvent
 
     data class OnSelectQuartersToShare(
         val quarters: Set<Int>,

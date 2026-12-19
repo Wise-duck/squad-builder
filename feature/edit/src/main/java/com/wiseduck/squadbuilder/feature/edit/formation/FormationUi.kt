@@ -32,9 +32,9 @@ import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationListM
 import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationToolbar
 import com.wiseduck.squadbuilder.feature.edit.formation.component.PlayerAssignmentModal
 import com.wiseduck.squadbuilder.feature.edit.formation.component.PlayerInfoModal
-import com.wiseduck.squadbuilder.feature.edit.formation.component.PlayerQuarterStatusSideBar
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterScoreboard
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterSelectionDialog
+import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterStatusSheet
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterTag
 import com.wiseduck.squadbuilder.feature.edit.formation.component.RefereeInput
 import com.wiseduck.squadbuilder.feature.edit.formation.mock.formationUiStateMock
@@ -64,6 +64,7 @@ fun FormationUi(
                 title = state.currentFormationName.ifBlank { stringResource(R.string.formation_default_name) },
                 subtitle = state.teamName,
                 onBackClick = { state.eventSink(FormationUiEvent.OnBackClick) },
+                hasStatusBadge = state.balanceSwap != null,
                 onStatusClick = { state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick) },
             )
 
@@ -116,15 +117,6 @@ fun FormationUi(
                         )
                     },
                 )
-
-                if (state.isPlayerQuarterStatusVisible) {
-                    PlayerQuarterStatusSideBar(
-                        onDismissRequest = {
-                            state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick)
-                        },
-                        playerQuarterStatus = state.playerQuarterStatus,
-                    )
-                }
             }
 
             val selectedBenchPlayer = state.availablePlayers.find { it.id == state.selectedBenchPlayerId }
@@ -158,6 +150,16 @@ fun FormationUi(
                 onSaveClick = { state.eventSink(FormationUiEvent.OnFormationSaveClick) },
             )
         }
+    }
+
+    if (state.isPlayerQuarterStatusVisible) {
+        QuarterStatusSheet(
+            roster = state.roster,
+            playedQuarters = state.playedQuarters,
+            suggestion = state.balanceSwap,
+            onApplySuggestion = { state.eventSink(FormationUiEvent.OnApplyBalanceSwap) },
+            onDismissRequest = { state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick) },
+        )
     }
 
     if (state.deleteConfirmationState.isDialogVisible) {
