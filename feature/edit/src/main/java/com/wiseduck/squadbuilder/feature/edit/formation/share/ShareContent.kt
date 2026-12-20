@@ -1,6 +1,7 @@
 package com.wiseduck.squadbuilder.feature.edit.formation.share
 
 import androidx.compose.runtime.Immutable
+import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
@@ -10,6 +11,10 @@ import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentSet
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** 공유 카드에 그릴 선수. [position]은 지금 서 있는 자리에서 판단한 GK/DF/MF/FW. */
 @Immutable
@@ -34,7 +39,15 @@ data class ShareContent(
     val teamName: String,
     val formationName: String,
     val quarters: ImmutableList<QuarterShareCard>,
+    /** 경기 일정 기능이 켜져 있고 정보가 있을 때만. 카드 오른쪽 위 일시와 부제목 상대 팀에 쓴다. */
+    val matchInfo: MatchInfo? = null,
 )
+
+/** 카드 오른쪽 위 일시: "SUN 12.20 · 08:00". 카드 그래픽 톤에 맞춰 영어 대문자로 고정한다. */
+fun shareDateLabel(matchAtMillis: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+    DateTimeFormatter.ofPattern("EEE MM.dd · HH:mm", Locale.ENGLISH)
+        .format(Instant.ofEpochMilli(matchAtMillis).atZone(zone))
+        .uppercase(Locale.ENGLISH)
 
 /**
  * 공유 방식. 쿼터별(켠 쿼터마다 카드 1장)과 4쿼터 모아보기(1장) 중 하나라 둘이 섞이지 않는다.
