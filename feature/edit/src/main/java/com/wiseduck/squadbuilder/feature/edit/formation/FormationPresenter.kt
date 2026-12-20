@@ -20,8 +20,10 @@ import com.wiseduck.squadbuilder.core.data.api.repository.FormationRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RecentFormationRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RecentShareRepository
+import com.wiseduck.squadbuilder.core.data.api.repository.RemoteConfigRepository
 import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
+import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.PlacementSaveModel
 import com.wiseduck.squadbuilder.core.model.RecentSharedLineup
@@ -32,8 +34,10 @@ import com.wiseduck.squadbuilder.feature.edit.formation.data.assignedCountByQuar
 import com.wiseduck.squadbuilder.feature.edit.formation.data.createDefaultPlayers
 import com.wiseduck.squadbuilder.feature.edit.formation.data.getPositionForCoordinates
 import com.wiseduck.squadbuilder.feature.edit.formation.data.mergeWithDefaultSlots
+import com.wiseduck.squadbuilder.feature.edit.formation.data.normalized
 import com.wiseduck.squadbuilder.feature.edit.formation.data.playedQuartersByPlayer
 import com.wiseduck.squadbuilder.feature.edit.formation.data.suggestBalanceSwap
+import com.wiseduck.squadbuilder.feature.edit.formation.data.suggestLineupName
 import com.wiseduck.squadbuilder.feature.edit.formation.data.thumbnailPoints
 import com.wiseduck.squadbuilder.feature.edit.formation.data.withPlayerInSlot
 import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSelection
@@ -64,6 +68,7 @@ class FormationPresenter @AssistedInject constructor(
     private val recentShareRepository: RecentShareRepository,
     private val playerRepository: PlayerRepository,
     private val analyticsService: AnalyticsService,
+    private val remoteConfigRepository: RemoteConfigRepository,
 ) : Presenter<FormationUiState> {
 
     @CircuitInject(FormationScreen::class, ActivityRetainedComponent::class)
@@ -106,7 +111,13 @@ class FormationPresenter @AssistedInject constructor(
         var selectedSlotId by rememberRetained { mutableStateOf<Int?>(null) }
         var selectedBenchPlayerId by rememberRetained { mutableStateOf<Int?>(null) }
 
-        var currentQuarter by rememberRetained { mutableIntStateOf(1) }
+        var currentQuarter by rememberRetained { mutableIntStateOf(screen.initialQuarter?.coerceIn(1, 4) ?: 1) }
+        val isMatchScheduleEnabled = remember { remoteConfigRepository.getFeatureFlags().matchSchedule }
+        var matchInfo by rememberRetained { mutableStateOf<MatchInfo?>(null) }
+        // 저장된 경기 정보를 사용자가 지웠으면 다음 저장 때 서버에서도 지운다
+        // 이번 화면에서 경기 정보를 고쳤으면 저장할 때 통째로 바꾼다(clearMatch = 교체)
+        var isMatchInfoEdited by rememberRetained { mutableStateOf(false) }
+        var isMatchInfoSheetVisible by rememberRetained { mutableStateOf(screen.openMatchInfo && isMatchScheduleEnabled) }
         var currentFormationId by rememberRetained { mutableStateOf<Int?>(null) }
         var currentFormationName by rememberRetained { mutableStateOf("") }
         val formationDefaultName = stringResource(R.string.formation_default_name)
@@ -147,6 +158,8 @@ class FormationPresenter @AssistedInject constructor(
 
             currentFormationId = null
             currentFormationName = ""
+            matchInfo = null
+            isMatchInfoEdited = false
             isResetConfirmDialogVisible = false
         }
 
@@ -177,9 +190,11 @@ class FormationPresenter @AssistedInject constructor(
 
             return FormationSaveModel(
                 teamId = teamId,
-                name = currentFormationName.ifBlank { formationDefaultName },
+                name = currentFormationName.trim().ifBlank { suggestLineupName(matchInfo) ?: formationDefaultName },
                 placements = placements,
                 referees = refereesMap,
+                matchInfo = matchInfo?.normalized().takeIf { isMatchScheduleEnabled },
+                clearMatch = isMatchScheduleEnabled && isMatchInfoEdited,
             )
         }
 
@@ -204,6 +219,8 @@ class FormationPresenter @AssistedInject constructor(
             formationRepository.updateFormation(formationId, request)
                 .onSuccess {
                     sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.success_toast_message))
+                    currentFormationName = request.name
+                    isMatchInfoEdited = false
                     recentFormationRepository.record(teamId, teamName, formationId, request.name)
                 }
                 .onFailure { exception ->
@@ -250,6 +267,8 @@ class FormationPresenter @AssistedInject constructor(
 
                     currentFormationId = formationDetail.formationId
                     currentFormationName = formationDetail.name
+                    matchInfo = formationDetail.matchInfo
+                    isMatchInfoEdited = false
                     isListModalVisible = false
                     recentFormationRepository.record(teamId, teamName, formationDetail.formationId, formationDetail.name)
                 }
@@ -332,6 +351,20 @@ class FormationPresenter @AssistedInject constructor(
                         }
                         sideEffect = FormationSideEffect.ExportShareImages(event.target, event.filePaths.toPersistentList())
                     }
+                }
+
+                is FormationUiEvent.OnMatchInfoChange -> {
+                    // 입력 중에는 그대로 두고(띄어쓰기 유지) 저장할 때 정리한다
+                    matchInfo = event.matchInfo?.takeUnless { it.isEmpty }
+                    isMatchInfoEdited = true
+                }
+
+                FormationUiEvent.OnMatchInfoClick -> {
+                    if (isMatchScheduleEnabled) isMatchInfoSheetVisible = true
+                }
+
+                FormationUiEvent.OnDismissMatchInfoSheet -> {
+                    isMatchInfoSheetVisible = false
                 }
 
                 FormationUiEvent.OnDismissShareSheet -> {
@@ -601,17 +634,17 @@ class FormationPresenter @AssistedInject constructor(
         }
 
         val shareContent =
-            remember(isShareSheetVisible, allPlacements, players, currentQuarter, availablePlayers, allReferees, currentFormationName) {
+            remember(isShareSheetVisible, allPlacements, players, currentQuarter, availablePlayers, allReferees, currentFormationName, matchInfo) {
                 if (!isShareSheetVisible) {
                     null
                 } else {
                     buildShareContent(
                         teamName = teamName,
-                        formationName = currentFormationName.ifBlank { formationDefaultName },
+                        formationName = currentFormationName.ifBlank { suggestLineupName(matchInfo) ?: formationDefaultName },
                         placementsByQuarter = allPlacements.put(currentQuarter, players),
                         roster = availablePlayers,
                         referees = allReferees,
-                    )
+                    ).copy(matchInfo = matchInfo?.normalized().takeIf { isMatchScheduleEnabled })
                 }
             }
 
@@ -646,6 +679,10 @@ class FormationPresenter @AssistedInject constructor(
             availablePlayers = filteredAvailablePlayers,
             playerAssignmentState = playerAssignmentState,
             deleteConfirmationState = deleteConfirmationState,
+            isMatchScheduleEnabled = isMatchScheduleEnabled,
+            matchInfo = matchInfo,
+            lineupNameSuggestion = suggestLineupName(matchInfo),
+            isMatchInfoSheetVisible = isMatchInfoSheetVisible,
             shareSheet = shareContent?.let { ShareSheetUiState(it, shareSelection, shareExportTarget) },
             sideEffect = sideEffect,
             eventSink = ::handleEvent,

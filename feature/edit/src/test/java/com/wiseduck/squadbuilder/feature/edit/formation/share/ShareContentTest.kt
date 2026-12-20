@@ -72,4 +72,10 @@ class ShareContentTest {
         assertEquals("장건우", q1.referee)
         assertEquals(listOf("박서준", "김도윤", "한유찬", "서준혁"), content.quarters[1].bench)
     }
+
+    @Test
+    fun `share date label is english upper case in local time`() {
+        // 2026-12-19T23:00Z = 서울 12/20(일) 08:00
+        assertEquals("SUN 12.20 · 08:00", shareDateLabel(1_797_721_200_000L, java.time.ZoneId.of("Asia/Seoul")))
+    }
 }

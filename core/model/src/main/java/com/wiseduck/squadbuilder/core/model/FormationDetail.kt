@@ -11,4 +11,5 @@ data class FormationDetail(
     val teamName: String,
     val placements: List<Placement>,
     val referees: Map<String, String>,
+    val matchInfo: MatchInfo? = null,
 )

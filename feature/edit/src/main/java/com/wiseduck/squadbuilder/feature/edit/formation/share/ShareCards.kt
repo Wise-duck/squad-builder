@@ -34,6 +34,7 @@ import com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.designsystem.theme.barlowCondensedFamily
+import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.ui.component.SoccerField
 import com.wiseduck.squadbuilder.feature.edit.R
@@ -70,7 +71,12 @@ fun QuarterShareCardView(
     CardFrame(
         teamName = content.teamName,
         title = stringResource(R.string.share_card_title_starting),
-        subtitle = stringResource(R.string.share_card_subtitle, card.quarter, content.formationName),
+        subtitle = stringResource(
+            R.string.share_card_subtitle,
+            card.quarter,
+            content.matchInfo?.opponent?.let { stringResource(R.string.share_card_vs, it) } ?: content.formationName,
+        ),
+        dateLabel = content.matchInfo?.matchAtMillis?.let { shareDateLabel(it) },
         modifier = modifier,
         footerStart = card.bench.takeIf { it.isNotEmpty() }
             ?.let { stringResource(R.string.share_card_bench, it.joinToString(" · ")) },
@@ -123,7 +129,8 @@ fun AllQuartersShareCardView(
     CardFrame(
         teamName = content.teamName,
         title = stringResource(R.string.share_card_title_all),
-        subtitle = content.formationName,
+        subtitle = content.matchInfo?.opponent?.let { stringResource(R.string.share_card_vs, it) } ?: content.formationName,
+        dateLabel = content.matchInfo?.matchAtMillis?.let { shareDateLabel(it) },
         modifier = modifier,
         footerStart = null,
         footerEnd = null,
@@ -164,6 +171,7 @@ private fun CardFrame(
     teamName: String,
     title: String,
     subtitle: String,
+    dateLabel: String?,
     footerStart: String?,
     footerEnd: String?,
     modifier: Modifier = Modifier,
@@ -188,7 +196,11 @@ private fun CardFrame(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(text = "squad builder", fontSize = 9.sp, color = MutedColor)
+            if (dateLabel != null) {
+                Text(text = dateLabel, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.4.sp, color = Color.White)
+            } else {
+                Text(text = "squad builder", fontSize = 9.sp, color = MutedColor)
+            }
         }
         Text(text = title, modifier = Modifier.padding(start = 16.dp, top = 6.dp), style = DisplayStyle)
         Text(
@@ -287,5 +299,16 @@ private val previewContent = ShareContent(
 private fun QuarterShareCardPreview() {
     SquadBuilderTheme {
         QuarterShareCardView(content = previewContent, card = previewContent.quarters.first())
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 450)
+@Composable
+private fun QuarterShareCardMatchPreview() {
+    SquadBuilderTheme {
+        val content = previewContent.copy(
+            matchInfo = MatchInfo(matchAtMillis = 1_797_721_200_000L, place = "탄천 풋살장", opponent = "강남 유나이티드"),
+        )
+        QuarterShareCardView(content = content, card = content.quarters.first())
     }
 }

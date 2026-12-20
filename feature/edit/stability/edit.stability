@@ -89,7 +89,7 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.component.Formation
   params:
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationHeader(title: kotlin.String, subtitle: kotlin.String, modifier: androidx.compose.ui.Modifier, hasStatusBadge: kotlin.Boolean, onBackClick: kotlin.Function0<kotlin.Unit>, onStatusClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationHeader(title: kotlin.String, subtitle: kotlin.String, modifier: androidx.compose.ui.Modifier, hasStatusBadge: kotlin.Boolean, onBackClick: kotlin.Function0<kotlin.Unit>, onStatusClick: kotlin.Function0<kotlin.Unit>, onSubtitleClick: kotlin.Function0<kotlin.Unit>?): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -99,6 +99,7 @@ public fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationH
     - hasStatusBadge: STABLE (primitive type)
     - onBackClick: STABLE (function type)
     - onStatusClick: STABLE (function type)
+    - onSubtitleClick: STABLE (function type)
 
 @Composable
 public fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationListModal(formationList: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.FormationListItem>, onDismissRequest: kotlin.Function0<kotlin.Unit>, onFormationCardClick: kotlin.Function1<kotlin.Int, kotlin.Unit>, onDeleteFormationClick: kotlin.Function1<kotlin.Int, kotlin.Unit>): kotlin.Unit
@@ -115,6 +116,34 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.component.Formation
   skippable: true
   restartable: true
   params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationSaveContent(name: kotlin.String, nameSuggestion: kotlin.String?, isMatchScheduleEnabled: kotlin.Boolean, matchInfo: com.wiseduck.squadbuilder.core.model.MatchInfo?, onNameChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onMatchInfoChange: kotlin.Function1<com.wiseduck.squadbuilder.core.model.MatchInfo?, kotlin.Unit>, onSave: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - name: STABLE (String is immutable)
+    - nameSuggestion: STABLE (class with no mutable properties)
+    - isMatchScheduleEnabled: STABLE (primitive type)
+    - matchInfo: STABLE (marked @Stable or @Immutable)
+    - onNameChange: STABLE (function type)
+    - onMatchInfoChange: STABLE (function type)
+    - onSave: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationSaveSheet(name: kotlin.String, nameSuggestion: kotlin.String?, isMatchScheduleEnabled: kotlin.Boolean, matchInfo: com.wiseduck.squadbuilder.core.model.MatchInfo?, onNameChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onMatchInfoChange: kotlin.Function1<com.wiseduck.squadbuilder.core.model.MatchInfo?, kotlin.Unit>, onSave: kotlin.Function0<kotlin.Unit>, onDismissRequest: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - name: STABLE (String is immutable)
+    - nameSuggestion: STABLE (class with no mutable properties)
+    - isMatchScheduleEnabled: STABLE (primitive type)
+    - matchInfo: STABLE (marked @Stable or @Immutable)
+    - onNameChange: STABLE (function type)
+    - onMatchInfoChange: STABLE (function type)
+    - onSave: STABLE (function type)
+    - onDismissRequest: STABLE (function type)
 
 @Composable
 public fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationToolbar(onListClick: kotlin.Function0<kotlin.Unit>, onResetClick: kotlin.Function0<kotlin.Unit>, onShareClick: kotlin.Function0<kotlin.Unit>, onSaveClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
@@ -135,6 +164,36 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.component.HeaderTex
     - text: STABLE (String is immutable)
     - modifier: STABLE (marked @Stable or @Immutable)
     - align: STABLE (known stable type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.feature.edit.formation.component.MatchInfoForm(matchInfo: com.wiseduck.squadbuilder.core.model.MatchInfo?, onChange: kotlin.Function1<com.wiseduck.squadbuilder.core.model.MatchInfo?, kotlin.Unit>, modifier: androidx.compose.ui.Modifier, zone: java.time.ZoneId): kotlin.Unit
+  skippable: false
+  restartable: true
+  params:
+    - matchInfo: STABLE (marked @Stable or @Immutable)
+    - onChange: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - zone: RUNTIME (requires runtime check)
+
+@Composable
+public fun com.wiseduck.squadbuilder.feature.edit.formation.component.MatchInfoSheet(matchInfo: com.wiseduck.squadbuilder.core.model.MatchInfo?, onMatchInfoChange: kotlin.Function1<com.wiseduck.squadbuilder.core.model.MatchInfo?, kotlin.Unit>, onDismissRequest: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - matchInfo: STABLE (marked @Stable or @Immutable)
+    - onMatchInfoChange: STABLE (function type)
+    - onDismissRequest: STABLE (function type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.edit.formation.component.PickerField(label: kotlin.String, value: kotlin.String?, placeholder: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - label: STABLE (String is immutable)
+    - value: STABLE (class with no mutable properties)
+    - placeholder: STABLE (String is immutable)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
 public fun com.wiseduck.squadbuilder.feature.edit.formation.component.PlayerAssignmentModal(availablePlayers: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.TeamPlayer>, onDismissRequest: kotlin.Function0<kotlin.Unit>, onAssignPlayer: kotlin.Function1<kotlin.Int, kotlin.Unit>): kotlin.Unit
@@ -285,6 +344,12 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.component.ToolButto
     - onClick: STABLE (function type)
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.edit.formation.component.fieldColors(): androidx.compose.material3.TextFieldColors
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
 public fun com.wiseduck.squadbuilder.feature.edit.formation.share.AllQuartersShareCardView(content: com.wiseduck.squadbuilder.feature.edit.formation.share.ShareContent, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
@@ -310,13 +375,14 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.share.CardFor(conte
     - card: STABLE (marked @Stable or @Immutable)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.edit.formation.share.CardFrame(teamName: kotlin.String, title: kotlin.String, subtitle: kotlin.String, footerStart: kotlin.String?, footerEnd: kotlin.String?, modifier: androidx.compose.ui.Modifier, body: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.edit.formation.share.CardFrame(teamName: kotlin.String, title: kotlin.String, subtitle: kotlin.String, dateLabel: kotlin.String?, footerStart: kotlin.String?, footerEnd: kotlin.String?, modifier: androidx.compose.ui.Modifier, body: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - teamName: STABLE (String is immutable)
     - title: STABLE (String is immutable)
     - subtitle: STABLE (String is immutable)
+    - dateLabel: STABLE (class with no mutable properties)
     - footerStart: STABLE (class with no mutable properties)
     - footerEnd: STABLE (class with no mutable properties)
     - modifier: STABLE (marked @Stable or @Immutable)

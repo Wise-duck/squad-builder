@@ -33,6 +33,8 @@ data class HomeUiState(
     val recentShares: ImmutableList<RecentSharedLineup> = persistentListOf(),
     /** "경기 일정 만들기"에서 팀이 여러 개일 때 띄우는 팀 선택 시트. */
     val isTeamPickerVisible: Boolean = false,
+    /** 경기 일정 기능이 켜져 있고 오늘 이후 경기가 있으면 채운다. */
+    val upcomingMatch: UpcomingMatch? = null,
     val sideEffect: HomeSideEffect? = null,
     val eventSink: (HomeUiEvent) -> Unit,
 ) : CircuitUiState
@@ -94,6 +96,8 @@ sealed interface HomeUiEvent : CircuitUiEvent {
     data object OnNoticeClick : HomeUiEvent
 
     data object OnCreateMatchClick : HomeUiEvent
+
+    data object OnUpcomingMatchClick : HomeUiEvent
 
     data class OnTeamPicked(val team: Team) : HomeUiEvent
 
