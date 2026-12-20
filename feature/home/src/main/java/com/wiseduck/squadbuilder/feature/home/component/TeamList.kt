@@ -30,6 +30,7 @@ import com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState
 import com.wiseduck.squadbuilder.feature.home.R
 import com.wiseduck.squadbuilder.feature.home.TeamSortOption
 import com.wiseduck.squadbuilder.feature.home.TeamSummary
+import com.wiseduck.squadbuilder.feature.home.UpcomingMatch
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 
@@ -48,12 +49,14 @@ fun TeamList(
     featureFlags: FeatureFlags,
     recentFormation: RecentFormation?,
     recentShares: ImmutableList<RecentSharedLineup>,
+    upcomingMatch: UpcomingMatch?,
     nowMillis: Long,
     currentSortOption: TeamSortOption,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
     onContinueClick: () -> Unit,
     onCreateMatchClick: () -> Unit,
+    onUpcomingMatchClick: () -> Unit,
     onRecentShareClick: (RecentSharedLineup) -> Unit,
     onSortOptionSelected: (TeamSortOption) -> Unit,
     onTeamClick: (Team) -> Unit,
@@ -71,6 +74,10 @@ fun TeamList(
             if (featureFlags.matchSchedule) {
                 item(key = "upcoming-title") { SectionTitle(stringResource(R.string.home_upcoming_title)) }
                 item(key = "upcoming") {
+                    if (upcomingMatch != null) {
+                        UpcomingMatchCard(match = upcomingMatch, onClick = onUpcomingMatchClick)
+                        return@item
+                    }
                     UpcomingMatchEmptyCard(
                         hasTeam = teams.isNotEmpty(),
                         recentFormation = recentFormation?.takeIf { featureFlags.continueCard },

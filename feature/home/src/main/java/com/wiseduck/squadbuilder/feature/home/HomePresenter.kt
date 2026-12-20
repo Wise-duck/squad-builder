@@ -43,6 +43,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.ZoneId
 
 class HomePresenter @AssistedInject constructor(
     @Assisted private val navigator: Navigator,
@@ -83,16 +85,28 @@ class HomePresenter @AssistedInject constructor(
         val latestNoticeId = remember { remoteConfigRepository.getNotices().maxOfOrNull { it.id } ?: 0 }
         var teamSummaries by rememberRetained { mutableStateOf(persistentMapOf<Int, TeamSummary>()) }
         var isTeamPickerVisible by rememberRetained { mutableStateOf(false) }
+        var upcomingMatch by rememberRetained { mutableStateOf<UpcomingMatch?>(null) }
+
+        // 가장 가까운 경기 하나만 상세를 불러와 쿼터별 진행률을 계산한다
+        suspend fun loadUpcomingMatch(candidates: List<UpcomingCandidate>) {
+            val zone = ZoneId.systemDefault()
+            val picked = pickUpcomingMatch(candidates, LocalDate.now(zone), zone)
+            upcomingMatch = picked
+            if (picked == null) return
+            formationRepository.getFormationDetail(picked.formationId).onSuccess { detail ->
+                upcomingMatch = picked.copy(assignedCounts = assignedCountsByQuarter(detail.placements).toPersistentList())
+            }
+        }
 
         // 팀 행 부가 정보: 팀은 최대 3개라 팀별 선수·라인업 목록을 동시에 불러와도 요청이 많지 않다
         suspend fun loadTeamSummaries(targets: List<Team>) = coroutineScope {
-            teamSummaries = targets.map { team ->
+            val results = targets.map { team ->
                 async {
                     val players = async { playerRepository.getTeamPlayers(team.teamId).getOrNull() }
                     val lineups = async { formationRepository.getFormationList(team.teamId).getOrNull() }
                     val playerList = players.await()
                     val lineupList = lineups.await()
-                    if (playerList == null || lineupList == null) {
+                    val summary = if (playerList == null || lineupList == null) {
                         null
                     } else {
                         team.teamId to TeamSummary(
@@ -101,12 +115,20 @@ class HomePresenter @AssistedInject constructor(
                             latestFormationAt = lineupList.maxOfOrNull { it.createdAt },
                         )
                     }
+                    // 같은 목록에 경기 정보가 들어 있어서 다가오는 경기 후보도 여기서 모은다
+                    val candidates = lineupList.orEmpty().map { item ->
+                        UpcomingCandidate(team.teamId, team.name, item.formationId, item.name, item.matchInfo)
+                    }
+                    summary to candidates
                 }
-            }.awaitAll().filterNotNull().toMap().toPersistentMap()
+            }.awaitAll()
+            teamSummaries = results.mapNotNull { it.first }.toMap().toPersistentMap()
+            if (featureFlags.matchSchedule) loadUpcomingMatch(results.flatMap { it.second })
         }
 
         fun openNewLineup(team: Team) {
-            navigator.goTo(FormationScreen(teamId = team.teamId, teamName = team.name))
+            // 경기 일정 만들기에서 왔으니 보드에 들어가자마자 경기 정보 시트를 연다
+            navigator.goTo(FormationScreen(teamId = team.teamId, teamName = team.name, openMatchInfo = featureFlags.matchSchedule))
         }
 
         fun sortTeams(
@@ -261,11 +283,23 @@ class HomePresenter @AssistedInject constructor(
                 }
 
                 HomeUiEvent.OnCreateMatchClick -> {
-                    // 1단계: 경기 정보 저장 전이라 새 라인업 보드로만 연결한다
                     when (teams.size) {
                         0 -> isTeamCreateSheetVisible = true
                         1 -> openNewLineup(teams.first())
                         else -> isTeamPickerVisible = true
+                    }
+                }
+
+                HomeUiEvent.OnUpcomingMatchClick -> {
+                    upcomingMatch?.let { match ->
+                        navigator.goTo(
+                            FormationScreen(
+                                teamId = match.teamId,
+                                teamName = teams.firstOrNull { it.teamId == match.teamId }?.name ?: match.teamName,
+                                initialFormationId = match.formationId,
+                                initialQuarter = match.assignedCounts?.let(::nextIncompleteQuarter),
+                            ),
+                        )
                     }
                 }
 
@@ -324,6 +358,7 @@ class HomePresenter @AssistedInject constructor(
                 .filter { share -> isLoggedIn && teams.any { it.teamId == share.teamId } }
                 .toPersistentList(),
             isTeamPickerVisible = isTeamPickerVisible,
+            upcomingMatch = upcomingMatch?.takeIf { isLoggedIn && featureFlags.matchSchedule && teams.any { t -> t.teamId == it.teamId } },
             sideEffect = sideEffect,
             eventSink = ::handleEvent,
         )
