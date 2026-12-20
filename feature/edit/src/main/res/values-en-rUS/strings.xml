@@ -122,6 +122,7 @@
     <string name="share_card_title_starting">STARTING XI</string>
     <string name="share_card_title_all">4 QUARTERS</string>
     <string name="share_card_subtitle">Q%1$d · %2$s</string>
+    <string name="share_card_vs">vs %s</string>
     <string name="share_card_bench">Subs %s</string>
     <string name="share_card_referee">Ref %s</string>
     <string name="share_card_quarter_label">Q%d</string>
@@ -134,4 +135,21 @@
     <string name="share_saved">Saved %d image(s) to the gallery</string>
     <string name="share_save_failed">Couldn\'t save the image</string>
     <string name="share_permission_denied">Storage permission is needed to save</string>
+    <!-- Match schedule -->
+    <string name="match_section_title">Match info (optional)</string>
+    <string name="match_date">Date</string>
+    <string name="match_date_placeholder">Pick a date</string>
+    <string name="match_time">Time</string>
+    <string name="match_time_placeholder">Pick a time</string>
+    <string name="match_opponent">Opponent</string>
+    <string name="match_opponent_placeholder">e.g. Gangnam United</string>
+    <string name="match_place">Venue</string>
+    <string name="match_place_placeholder">e.g. Tancheon futsal court</string>
+    <string name="match_clear">Remove match info</string>
+    <string name="match_picker_confirm">OK</string>
+    <string name="match_picker_cancel">Cancel</string>
+    <string name="match_sheet_title">Match info</string>
+    <string name="match_sheet_description">Saved together with the lineup</string>
+    <string name="match_sheet_done">Done</string>
+    <string name="match_header_add">Add match info</string>
 </resources>

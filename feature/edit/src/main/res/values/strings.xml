@@ -121,6 +121,7 @@
     <string name="share_card_title_starting">STARTING XI</string>
     <string name="share_card_title_all">4 QUARTERS</string>
     <string name="share_card_subtitle">%1$d쿼터 · %2$s</string>
+    <string name="share_card_vs">vs %s</string>
     <string name="share_card_bench">교체 %s</string>
     <string name="share_card_referee">심판 %s</string>
     <string name="share_card_quarter_label">%dQ</string>
@@ -133,4 +134,21 @@
     <string name="share_saved">갤러리에 %d장 저장했어요</string>
     <string name="share_save_failed">이미지를 저장하지 못했어요</string>
     <string name="share_permission_denied">저장하려면 사진 저장 권한이 필요해요</string>
+    <!-- 경기 일정 -->
+    <string name="match_section_title">경기 정보 (선택)</string>
+    <string name="match_date">날짜</string>
+    <string name="match_date_placeholder">날짜 선택</string>
+    <string name="match_time">시간</string>
+    <string name="match_time_placeholder">시간 선택</string>
+    <string name="match_opponent">상대 팀</string>
+    <string name="match_opponent_placeholder">예: 강남 유나이티드</string>
+    <string name="match_place">장소</string>
+    <string name="match_place_placeholder">예: 탄천 풋살장</string>
+    <string name="match_clear">경기 일정 지우기</string>
+    <string name="match_picker_confirm">확인</string>
+    <string name="match_picker_cancel">취소</string>
+    <string name="match_sheet_title">경기 정보</string>
+    <string name="match_sheet_description">라인업을 저장할 때 함께 저장돼요</string>
+    <string name="match_sheet_done">완료</string>
+    <string name="match_header_add">경기 정보 추가</string>
 </resources>

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,12 +26,15 @@ import com.wiseduck.squadbuilder.feature.edit.formation.component.BenchRow
 import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationBoard
 import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationHeader
 import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationListModal
+import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationSaveSheet
 import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationToolbar
+import com.wiseduck.squadbuilder.feature.edit.formation.component.MatchInfoSheet
 import com.wiseduck.squadbuilder.feature.edit.formation.component.PlayerAssignmentModal
 import com.wiseduck.squadbuilder.feature.edit.formation.component.PlayerInfoModal
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterScoreboard
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterStatusSheet
 import com.wiseduck.squadbuilder.feature.edit.formation.component.RefereeInput
+import com.wiseduck.squadbuilder.feature.edit.formation.data.matchSummary
 import com.wiseduck.squadbuilder.feature.edit.formation.mock.formationUiStateMock
 import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSheet
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
@@ -54,7 +56,16 @@ fun FormationUi(
         ) {
             FormationHeader(
                 title = state.currentFormationName.ifBlank { stringResource(R.string.formation_default_name) },
-                subtitle = state.teamName,
+                subtitle = if (state.isMatchScheduleEnabled) {
+                    matchSummary(state.matchInfo) ?: stringResource(R.string.match_header_add)
+                } else {
+                    state.teamName
+                },
+                onSubtitleClick = if (state.isMatchScheduleEnabled) {
+                    { state.eventSink(FormationUiEvent.OnMatchInfoClick) }
+                } else {
+                    null
+                },
                 onBackClick = { state.eventSink(FormationUiEvent.OnBackClick) },
                 hasStatusBadge = state.balanceSwap != null,
                 onStatusClick = { state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick) },
@@ -176,22 +187,23 @@ fun FormationUi(
     }
 
     if (state.isSaveDialogVisible) {
-        SquadBuilderDialog(
-            onConfirmRequest = { state.eventSink(FormationUiEvent.OnFormationSaveConfirm) },
+        FormationSaveSheet(
+            name = state.currentFormationName,
+            nameSuggestion = state.lineupNameSuggestion,
+            isMatchScheduleEnabled = state.isMatchScheduleEnabled,
+            matchInfo = state.matchInfo,
+            onNameChange = { state.eventSink(FormationUiEvent.OnFormationNameChange(it)) },
+            onMatchInfoChange = { state.eventSink(FormationUiEvent.OnMatchInfoChange(it)) },
+            onSave = { state.eventSink(FormationUiEvent.OnFormationSaveConfirm) },
             onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissFormationSaveDialog) },
-            confirmButtonText = stringResource(R.string.dialog_save_text_button),
-            dismissButtonText = stringResource(R.string.dialog_cancel_text_button),
-            title = stringResource(R.string.formation_save_confirm_dialog_title),
-            content = {
-                TextField(
-                    value = state.currentFormationName,
-                    onValueChange = { state.eventSink(FormationUiEvent.OnFormationNameChange(it)) },
-                    placeholder = {
-                        Text(stringResource(R.string.formation_save_confirm_dialog_placeholder))
-                    },
-                    maxLines = 1,
-                )
-            },
+        )
+    }
+
+    if (state.isMatchInfoSheetVisible) {
+        MatchInfoSheet(
+            matchInfo = state.matchInfo,
+            onMatchInfoChange = { state.eventSink(FormationUiEvent.OnMatchInfoChange(it)) },
+            onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissMatchInfoSheet) },
         )
     }
 

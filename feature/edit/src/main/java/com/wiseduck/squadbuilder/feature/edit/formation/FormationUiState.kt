@@ -5,6 +5,7 @@ import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.wiseduck.squadbuilder.core.common.utils.UiText
 import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.feature.edit.formation.data.BalanceSwap
@@ -48,6 +49,12 @@ data class FormationUiState(
     val isResetConfirmDialogVisible: Boolean = false,
     /** 공유 화면. null이면 닫혀 있다. */
     val shareSheet: ShareSheetUiState? = null,
+    /** Remote Config feature_match_schedule. 꺼져 있으면 경기 일정 화면을 모두 숨긴다. */
+    val isMatchScheduleEnabled: Boolean = false,
+    val matchInfo: MatchInfo? = null,
+    /** 이름 칸 힌트이자, 비워 둔 채 저장할 때 쓸 이름. */
+    val lineupNameSuggestion: String? = null,
+    val isMatchInfoSheetVisible: Boolean = false,
     val isPlayerQuarterStatusVisible: Boolean = false,
     /** 팀 전체 선수. 출전 현황 표에 쓴다. */
     val roster: ImmutableList<TeamPlayer> = persistentListOf(),
@@ -107,6 +114,9 @@ sealed interface FormationUiEvent : CircuitUiEvent {
     data class OnShareExportRequest(val target: ShareTarget) : FormationUiEvent
     data class OnShareExported(val target: ShareTarget, val filePaths: List<String>) : FormationUiEvent
     data object OnDismissShareSheet : FormationUiEvent
+    data class OnMatchInfoChange(val matchInfo: MatchInfo?) : FormationUiEvent
+    data object OnMatchInfoClick : FormationUiEvent
+    data object OnDismissMatchInfoSheet : FormationUiEvent
 
     data class OnPlayerClick(val slotId: Int) : FormationUiEvent
     data class OnBenchPlayerClick(val playerId: Int) : FormationUiEvent
