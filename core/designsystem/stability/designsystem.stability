@@ -112,7 +112,7 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.EmptyKitSlo
     - color: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt(number: kotlin.String?, modifier: androidx.compose.ui.Modifier, isGoalkeeper: kotlin.Boolean, kitColor: androidx.compose.ui.graphics.Color, numberColor: androidx.compose.ui.graphics.Color): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt(number: kotlin.String?, modifier: androidx.compose.ui.Modifier, isGoalkeeper: kotlin.Boolean, kitColor: androidx.compose.ui.graphics.Color, numberColor: androidx.compose.ui.graphics.Color, castShadow: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -121,6 +121,26 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt(nu
     - isGoalkeeper: STABLE (primitive type)
     - kitColor: STABLE (marked @Stable or @Immutable)
     - numberColor: STABLE (marked @Stable or @Immutable)
+    - castShadow: STABLE (primitive type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadLogo(modifier: androidx.compose.ui.Modifier, size: com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadLogoSize): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - size: STABLE (class with no mutable properties)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.pill.SquadPill(text: kotlin.String, selected: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, role: androidx.compose.ui.semantics.Role): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - selected: STABLE (primitive type)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - role: STABLE (marked @Stable or @Immutable)
 
 @Composable
 public fun com.wiseduck.squadbuilder.core.designsystem.component.textfield.SquadBuilderTextField(value: kotlin.String, placeholder: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit

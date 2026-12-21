@@ -52,7 +52,7 @@ public fun com.wiseduck.squadbuilder.core.ui.component.MiniPitch(points: kotlinx
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.ui.component.PlayerChip(position: kotlin.String, number: kotlin.String?, name: kotlin.String, modifier: androidx.compose.ui.Modifier, isEmpty: kotlin.Boolean, playedQuarters: kotlinx.collections.immutable.ImmutableSet<kotlin.Int>, kitColor: androidx.compose.ui.graphics.Color?): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.ui.component.PlayerChip(position: kotlin.String, number: kotlin.String?, name: kotlin.String, modifier: androidx.compose.ui.Modifier, isEmpty: kotlin.Boolean, playedQuarters: kotlinx.collections.immutable.ImmutableSet<kotlin.Int>, kitColor: androidx.compose.ui.graphics.Color?, isPickTarget: kotlin.Boolean, isDragging: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -63,6 +63,8 @@ public fun com.wiseduck.squadbuilder.core.ui.component.PlayerChip(position: kotl
     - isEmpty: STABLE (primitive type)
     - playedQuarters: STABLE (known stable type)
     - kitColor: STABLE (marked @Stable or @Immutable)
+    - isPickTarget: STABLE (primitive type)
+    - isDragging: STABLE (primitive type)
 
 @Composable
 private fun com.wiseduck.squadbuilder.core.ui.component.PlayerChipPreview(): kotlin.Unit
@@ -131,6 +133,47 @@ private fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndic
   skippable: true
   restartable: true
   params:
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadTopBar(modifier: androidx.compose.ui.Modifier, title: kotlin.String?, subtitle: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, navigationIcon: kotlin.Int?, navigationDescription: kotlin.String, onNavigationClick: kotlin.Function0<kotlin.Unit>, titleSideInset: androidx.compose.ui.unit.Dp, actions: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.RowScope, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - title: STABLE (class with no mutable properties)
+    - subtitle: STABLE (composable function type)
+    - navigationIcon: STABLE (class with no mutable properties)
+    - navigationDescription: STABLE (String is immutable)
+    - onNavigationClick: STABLE (function type)
+    - titleSideInset: STABLE (marked @Stable or @Immutable)
+    - actions: STABLE (composable function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadTopBarIconAction(icon: kotlin.Int, contentDescription: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - icon: STABLE (primitive type)
+    - contentDescription: STABLE (String is immutable)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadTopBarSubtitle(text: kotlin.String, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadTopBarTextAction(text: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
 public fun com.wiseduck.squadbuilder.core.ui.team.TeamKitIcon(teamId: kotlin.Int, teamName: kotlin.String, modifier: androidx.compose.ui.Modifier, size: androidx.compose.ui.unit.Dp): kotlin.Unit
