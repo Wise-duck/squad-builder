@@ -58,7 +58,6 @@ fun TeamList(
     onRecentShareClick: (RecentSharedLineup) -> Unit,
     onSortOptionSelected: (TeamSortOption) -> Unit,
     onTeamClick: (Team) -> Unit,
-    onTeamDeleteClick: (Team) -> Unit,
     onCreateTeamClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -129,7 +128,6 @@ fun TeamList(
                         team = team,
                         summary = teamSummaries[team.teamId],
                         onClick = { onTeamClick(team) },
-                        onDeleteClick = { onTeamDeleteClick(team) },
                     )
                 }
             }

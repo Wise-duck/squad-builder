@@ -21,7 +21,6 @@ data class HomeUiState(
     val adUnitId: String = "",
     val currentSortOption: TeamSortOption = TeamSortOption.LATEST,
     val teams: ImmutableList<Team> = persistentListOf(),
-    val teamToDelete: Team? = null,
     /** 아직 있는 팀의 기록일 때만 채운다. */
     val recentFormation: RecentFormation? = null,
     val isTeamCreateSheetVisible: Boolean = false,
@@ -76,16 +75,6 @@ sealed interface HomeUiEvent : CircuitUiEvent {
         val teamId: Int,
         val teamName: String,
     ) : HomeUiEvent
-
-    data class OnTeamDeleteClick(
-        val team: Team,
-    ) : HomeUiEvent
-
-    data class OnTeamDeleteConfirm(
-        val teamId: Int,
-    ) : HomeUiEvent
-
-    data object OnDismissTeamDeleteDialog : HomeUiEvent
 
     data object OnAddTeamClick : HomeUiEvent
 

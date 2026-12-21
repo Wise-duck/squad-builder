@@ -1,7 +1,10 @@
 package com.wiseduck.squadbuilder.feature.detail.team
 
+import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,21 +13,29 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
@@ -34,6 +45,7 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import com.wiseduck.squadbuilder.core.ui.component.AdBanner
 import com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState
+import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndicator
 import com.wiseduck.squadbuilder.core.ui.team.TeamKitIcon
 import com.wiseduck.squadbuilder.feature.detail.R
@@ -42,6 +54,7 @@ import com.wiseduck.squadbuilder.feature.detail.team.component.TeamDetailHeader
 import com.wiseduck.squadbuilder.feature.detail.team.mock.teamDetailUiStateMock
 import com.wiseduck.squadbuilder.feature.screens.TeamDetailScreen
 import dagger.hilt.android.components.ActivityRetainedComponent
+import com.wiseduck.squadbuilder.core.designsystem.R as DesignSystemR
 
 @CircuitInject(TeamDetailScreen::class, ActivityRetainedComponent::class)
 @Composable
@@ -49,12 +62,34 @@ fun TeamDetailUi(
     state: TeamDetailUiState,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    LaunchedEffect(state.isDeleteFailed) {
+        if (state.isDeleteFailed) {
+            Toast.makeText(context, R.string.team_detail_delete_failed, Toast.LENGTH_SHORT).show()
+            state.eventSink(TeamDetailEvent.OnDeleteErrorShown)
+        }
+    }
+
     SquadBuilderScaffold(
         modifier = modifier.fillMaxSize(),
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
-            TeamDetailHeader(onBackClick = { state.eventSink(TeamDetailEvent.OnBackButtonClick) })
-            TeamDetailContent(state = state, modifier = Modifier.weight(1f))
+            TeamDetailHeader(
+                onBackClick = { state.eventSink(TeamDetailEvent.OnBackButtonClick) },
+                onDeleteTeamClick = { state.eventSink(TeamDetailEvent.OnDeleteTeamClick) },
+            )
+            Box(modifier = Modifier.weight(1f)) {
+                TeamDetailContent(state = state, modifier = Modifier.fillMaxSize())
+                // 새 라인업은 스크롤해도 늘 닿는 오른쪽 아래 버튼으로 둔다. 선수가 없으면 라인업을 짤 수 없어서 숨긴다
+                if (state.playerCount != null && state.playerCount > 0) {
+                    NewLineupFab(
+                        onClick = { state.eventSink(TeamDetailEvent.OnNewLineupClick) },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(end = 16.dp, bottom = 16.dp),
+                    )
+                }
+            }
             AdBanner(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -67,6 +102,17 @@ fun TeamDetailUi(
             SquadBuilderLoadingIndicator()
         }
     }
+
+    if (state.isDeleteDialogVisible) {
+        SquadBuilderDialog(
+            onDismissRequest = { state.eventSink(TeamDetailEvent.OnDismissDeleteDialog) },
+            onConfirmRequest = { state.eventSink(TeamDetailEvent.OnDeleteTeamConfirm) },
+            dismissButtonText = stringResource(R.string.team_detail_delete_cancel),
+            confirmButtonText = stringResource(R.string.team_detail_delete_confirm),
+            title = stringResource(R.string.team_detail_delete_title),
+            description = stringResource(R.string.team_detail_delete_description, state.teamName),
+        )
+    }
 }
 
 @Composable
@@ -75,21 +121,19 @@ private fun TeamDetailContent(
     modifier: Modifier = Modifier,
 ) {
     val noPlayers = state.playerCount == 0
+    val screenX = SquadBuilderTheme.spacing.screenX
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        modifier = modifier,
+        // 아래 여백은 새 라인업 버튼에 마지막 줄이 가리지 않을 만큼
+        contentPadding = PaddingValues(start = screenX, end = screenX, bottom = 88.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "team", span = { GridItemSpan(2) }) { TeamSummary(state) }
         item(key = "actions", span = { GridItemSpan(2) }) {
-            Actions(
-                onNewLineupClick = { state.eventSink(TeamDetailEvent.OnNewLineupClick) },
-                onManagePlayersClick = { state.eventSink(TeamDetailEvent.OnManagePlayersClick) },
-                newLineupEnabled = !noPlayers,
-            )
+            Actions(onManagePlayersClick = { state.eventSink(TeamDetailEvent.OnManagePlayersClick) })
         }
 
         when {
@@ -119,9 +163,9 @@ private fun TeamDetailContent(
                 item(key = "section", span = { GridItemSpan(2) }) {
                     Text(
                         text = stringResource(R.string.team_detail_lineup_section, state.lineups.size),
-                        style = SquadBuilderTheme.typography.body1SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(top = 8.dp),
+                        style = SquadBuilderTheme.typography.title16Bold,
+                        color = SquadColorTokens.TextPrimary,
+                        modifier = Modifier.padding(top = 4.dp),
                     )
                 }
                 items(items = state.lineups, key = { it.formationId }) { lineup ->
@@ -137,13 +181,16 @@ private fun TeamDetailContent(
 
 @Composable
 private fun TeamSummary(state: TeamDetailUiState) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TeamKitIcon(teamId = state.teamId, teamName = state.teamName, size = 56.dp)
+    Row(
+        modifier = Modifier.padding(top = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TeamKitIcon(teamId = state.teamId, teamName = state.teamName, size = 60.dp)
         Column(modifier = Modifier.padding(start = 14.dp)) {
             Text(
                 text = state.teamName,
-                style = SquadBuilderTheme.typography.heading1Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = SquadBuilderTheme.typography.headline21Bold,
+                color = SquadColorTokens.TextPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -159,33 +206,47 @@ private fun TeamSummary(state: TeamDetailUiState) {
 }
 
 @Composable
-private fun Actions(
-    onNewLineupClick: () -> Unit,
-    onManagePlayersClick: () -> Unit,
-    newLineupEnabled: Boolean,
+private fun Actions(onManagePlayersClick: () -> Unit) {
+    Button(
+        onClick = onManagePlayersClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(40.dp),
+        shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
+        colors = ButtonDefaults.buttonColors(containerColor = SquadColorTokens.Surface2, contentColor = SquadColorTokens.TextPrimary),
+    ) {
+        Text(stringResource(R.string.team_detail_manage_players), style = SquadBuilderTheme.typography.label14Bold)
+    }
+}
+
+/** 흰색 알약 모양 "＋ 새 라인업" 버튼. */
+@Composable
+private fun NewLineupFab(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
-            onClick = onNewLineupClick,
-            enabled = newLineupEnabled,
-            modifier = Modifier
-                .weight(1f)
-                .height(46.dp),
-            shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-        ) {
-            Text(stringResource(R.string.team_detail_new_lineup), style = SquadBuilderTheme.typography.label1SemiBold)
-        }
-        Button(
-            onClick = onManagePlayersClick,
-            modifier = Modifier
-                .weight(1f)
-                .height(46.dp),
-            shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
-            colors = ButtonDefaults.buttonColors(containerColor = SquadColorTokens.Surface2, contentColor = Color.White),
-        ) {
-            Text(stringResource(R.string.team_detail_manage_players), style = SquadBuilderTheme.typography.label1SemiBold)
-        }
+    Row(
+        modifier = modifier
+            .height(46.dp)
+            .shadow(elevation = 10.dp, shape = CircleShape)
+            .clip(CircleShape)
+            .background(Color.White)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 14.dp, end = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(
+            painter = painterResource(DesignSystemR.drawable.ic_add),
+            contentDescription = null,
+            modifier = Modifier.size(12.dp),
+            tint = Color.Black,
+        )
+        Text(
+            text = stringResource(R.string.team_detail_new_lineup),
+            style = SquadBuilderTheme.typography.label14Bold,
+            color = Color.Black,
+        )
     }
 }
 
