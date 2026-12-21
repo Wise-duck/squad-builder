@@ -1,6 +1,12 @@
 package com.wiseduck.squadbuilder.feature.edit.player.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import com.wiseduck.squadbuilder.core.designsystem.component.pill.SquadPill
+import com.wiseduck.squadbuilder.core.ui.R as CoreUiR
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,45 +54,56 @@ fun PlayerFilterBar(
         value = searchQuery,
         onValueChange = onSearchQueryChange,
         singleLine = true,
-        textStyle = SquadBuilderTheme.typography.body2Regular.copy(color = MaterialTheme.colorScheme.onSurface),
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+        textStyle = SquadBuilderTheme.typography.label1Medium.copy(color = SquadColorTokens.TextPrimary),
+        cursorBrush = SolidColor(SquadColorTokens.TextPrimary),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, top = 4.dp)
+            .height(38.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = 14.dp, vertical = 11.dp),
+            .background(SquadColorTokens.Surface1)
+            .padding(horizontal = 12.dp),
         decorationBox = { field ->
-            Box {
-                if (searchQuery.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.players_search_hint),
-                        style = SquadBuilderTheme.typography.body2Regular,
-                        color = SquadColorTokens.TextTertiary,
-                    )
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    painter = painterResource(CoreUiR.drawable.ic_search),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = SquadColorTokens.TextTertiary,
+                )
+                Box(modifier = Modifier.weight(1f)) {
+                    if (searchQuery.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.players_search_hint),
+                            style = SquadBuilderTheme.typography.label1Medium,
+                            color = SquadColorTokens.TextTertiary,
+                        )
+                    }
+                    field()
                 }
-                field()
             }
         },
     )
     val chips = listOf<Pair<String?, String>>(null to stringResource(R.string.players_filter_all, players.size)) +
         ROSTER_POSITIONS.map { pos -> pos to stringResource(R.string.players_filter_position, pos, players.count { it.position == pos }) }
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(
+            start = SquadBuilderTheme.spacing.screenX,
+            end = SquadBuilderTheme.spacing.screenX,
+            top = 12.dp,
+            bottom = 4.dp,
+        ),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         items(chips, key = { it.first ?: "all" }) { (position, label) ->
-            val selected = position == positionFilter
-            Text(
+            SquadPill(
                 text = label,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(if (selected) MaterialTheme.colorScheme.onSurface else SquadColorTokens.Surface2)
-                    .semantics { this.selected = selected }
-                    .clickable(role = Role.Tab) { onPositionFilterSelect(position) }
-                    .padding(horizontal = 12.dp, vertical = 7.dp),
-                style = SquadBuilderTheme.typography.label2SemiBold,
-                color = if (selected) MaterialTheme.colorScheme.background else SquadColorTokens.TextSecondary,
+                selected = position == positionFilter,
+                onClick = { onPositionFilterSelect(position) },
             )
         }
     }
@@ -120,7 +137,7 @@ fun PlayerList(
             item(key = "group-$position") {
                 Text(
                     text = groupLabel(position, groupPlayers.size),
-                    modifier = Modifier.padding(start = 20.dp, top = 14.dp, bottom = 4.dp),
+                    modifier = Modifier.padding(start = SquadBuilderTheme.spacing.screenX, top = 18.dp, bottom = 2.dp),
                     style = SquadBuilderTheme.typography.label2SemiBold,
                     color = SquadColorTokens.TextTertiary,
                 )
