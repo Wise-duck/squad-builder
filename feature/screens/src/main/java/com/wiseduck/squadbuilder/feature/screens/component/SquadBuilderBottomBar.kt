@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +29,9 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+
+// 디자인 탭바 82pt 중 홈 인디케이터 영역(22pt)을 뺀 높이. 인디케이터 영역은 navigationBarsPadding이 맡는다
+private val TabBarHeight = 60.dp
 
 @Composable
 fun SquadBuilderBottomBar(
@@ -55,7 +59,7 @@ fun SquadBuilderBottomBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(60.dp),
+                    .height(TabBarHeight),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 tabs.forEach { tab ->
@@ -97,16 +101,15 @@ private fun RowScope.BottomBarItem(
 
             Icon(
                 painter = painterResource(tab.iconResId),
-                contentDescription = "Bottom Tab Icon",
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
                 tint = color,
             )
-            Spacer(
-                modifier = Modifier.height(SquadBuilderTheme.spacing.spacing2),
-            )
+            Spacer(modifier = Modifier.height(3.dp))
             Text(
                 text = stringResource(tab.labelResId),
                 color = color,
-                style = SquadBuilderTheme.typography.caption1Regular,
+                style = SquadBuilderTheme.typography.caption105SemiBold,
             )
         }
     }

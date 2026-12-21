@@ -49,7 +49,7 @@ fun TeamRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(start = 20.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+            .padding(start = SquadBuilderTheme.spacing.screenX, end = 4.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TeamKitIcon(teamId = team.teamId, teamName = team.name)
@@ -60,7 +60,7 @@ fun TeamRow(
         ) {
             Text(
                 text = team.name,
-                style = SquadBuilderTheme.typography.body1SemiBold,
+                style = SquadBuilderTheme.typography.body15SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -71,7 +71,8 @@ fun TeamRow(
                 } else {
                     stringResource(R.string.home_team_created_at, team.createdAt.take(10).replace('-', '.'))
                 },
-                style = SquadBuilderTheme.typography.caption1Regular,
+                modifier = Modifier.padding(top = 2.dp),
+                style = SquadBuilderTheme.typography.caption125Regular,
                 color = SquadColorTokens.TextTertiary,
             )
         }

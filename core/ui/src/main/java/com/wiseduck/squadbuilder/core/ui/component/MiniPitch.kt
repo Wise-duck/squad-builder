@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
@@ -24,8 +25,9 @@ private const val SHIRT_WIDTH_RATIO = 0.11f
 fun MiniPitch(
     points: ImmutableList<PitchPoint>,
     modifier: Modifier = Modifier,
+    cornerRadius: Dp = SquadBuilderTheme.radius.md,
 ) {
-    SoccerField(modifier = modifier) {
+    SoccerField(modifier = modifier, cornerRadius = cornerRadius) {
         val shirt = maxWidth * SHIRT_WIDTH_RATIO
         points.forEach { point ->
             KitShirt(

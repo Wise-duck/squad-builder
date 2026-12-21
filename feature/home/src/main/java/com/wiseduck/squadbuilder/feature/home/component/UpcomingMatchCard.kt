@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -56,14 +58,14 @@ fun UpcomingMatchEmptyCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = SquadBuilderTheme.spacing.screenX)
             .clip(RoundedCornerShape(SquadBuilderTheme.radius.lg))
-            .background(MaterialTheme.colorScheme.surface)
+            .background(SquadColorTokens.Surface1)
             .padding(16.dp),
     ) {
         Text(
             text = stringResource(if (hasTeam) R.string.home_upcoming_empty_title else R.string.home_upcoming_no_team),
-            style = SquadBuilderTheme.typography.headline1SemiBold,
+            style = SquadBuilderTheme.typography.headline18Bold,
             color = MaterialTheme.colorScheme.onSurface,
         )
         if (hasTeam) {
@@ -79,13 +81,13 @@ fun UpcomingMatchEmptyCard(
             onClick = onCreateClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp),
+                .height(42.dp),
             shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
             colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
         ) {
             Text(
                 text = stringResource(if (hasTeam) R.string.home_upcoming_create else R.string.team_create_section_title),
-                style = SquadBuilderTheme.typography.label1SemiBold,
+                style = SquadBuilderTheme.typography.label14Bold,
             )
         }
         if (recentFormation != null) {
@@ -123,7 +125,7 @@ fun UpcomingMatchEmptyCard(
 }
 
 /**
- * 다가오는 경기 카드: D-day · 일시 · 상대 · 장소/팀 · 쿼터별 진행 막대 · 다음 할 일 버튼.
+ * 다가오는 경기 카드: D-day · 일시 · 상대 · 장소/팀 · 라인업 진행(다 짠 쿼터 수) · 다음 할 일 버튼.
  * 버튼은 아직 다 채우지 않은 첫 쿼터로 바로 보내서 "다음에 뭘 해야 하지?"를 없앤다.
  */
 @Composable
@@ -143,60 +145,50 @@ fun UpcomingMatchCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = SquadBuilderTheme.spacing.screenX)
             .clip(RoundedCornerShape(SquadBuilderTheme.radius.lg))
-            .background(MaterialTheme.colorScheme.surface)
+            .background(SquadColorTokens.Surface1)
             .padding(16.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = if (days == 0L) stringResource(R.string.home_upcoming_dday_today) else stringResource(R.string.home_upcoming_dday, days),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(SquadBuilderTheme.radius.sm))
-                    .background(if (days == 0L) MaterialTheme.colorScheme.primary else SquadColorTokens.AccentSoft)
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
-                style = SquadBuilderTheme.typography.label2SemiBold,
-                color = if (days == 0L) Color.White else SquadColorTokens.AccentText,
-            )
-            Spacer(modifier = Modifier.weight(1f))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            DdayTag(days = days)
             Text(
                 text = DateTimeFormatter.ofPattern(stringResource(R.string.home_upcoming_date_pattern), locale).format(dateTime),
-                style = SquadBuilderTheme.typography.label2SemiBold,
-                color = SquadColorTokens.TextTertiary,
+                style = SquadBuilderTheme.typography.label2Regular,
+                color = SquadColorTokens.TextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Text(
             text = match.opponent?.let { stringResource(R.string.home_upcoming_vs, it) } ?: match.formationName,
-            modifier = Modifier.padding(top = 10.dp),
-            style = SquadBuilderTheme.typography.headline1SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = 8.dp),
+            style = SquadBuilderTheme.typography.headline19Bold,
+            color = SquadColorTokens.TextPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = listOfNotNull(match.place, match.teamName).joinToString(" · "),
-            modifier = Modifier.padding(top = 2.dp),
-            style = SquadBuilderTheme.typography.label2Regular,
+            modifier = Modifier.padding(top = 3.dp),
+            style = SquadBuilderTheme.typography.caption125Regular,
             color = SquadColorTokens.TextTertiary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         if (counts != null) {
-            Row(
-                modifier = Modifier.padding(top = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                counts.forEachIndexed { index, count ->
-                    QuarterProgress(quarter = index + 1, count = count, modifier = Modifier.weight(1f))
-                }
-            }
+            HorizontalDivider(modifier = Modifier.padding(top = 14.dp), color = SquadColorTokens.Line)
+            LineupProgress(counts = counts, modifier = Modifier.padding(top = 14.dp))
         }
         Spacer(modifier = Modifier.height(14.dp))
         Button(
             onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp),
+                .height(42.dp),
             shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
             colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
         ) {
@@ -206,39 +198,63 @@ fun UpcomingMatchCard(
                 } else {
                     stringResource(R.string.home_upcoming_open)
                 },
-                style = SquadBuilderTheme.typography.label1SemiBold,
+                style = SquadBuilderTheme.typography.label14Bold,
             )
         }
     }
 }
 
 @Composable
-private fun QuarterProgress(
-    quarter: Int,
-    count: Int,
+private fun DdayTag(days: Long) {
+    val isToday = days == 0L
+    Text(
+        text = if (isToday) stringResource(R.string.home_upcoming_dday_today) else stringResource(R.string.home_upcoming_dday, days),
+        modifier = Modifier
+            .height(19.dp)
+            .clip(RoundedCornerShape(SquadBuilderTheme.radius.xs + 1.dp))
+            .background(if (isToday) SquadColorTokens.Accent else SquadColorTokens.AccentSoft)
+            .padding(horizontal = 6.dp)
+            .wrapContentHeight(Alignment.CenterVertically),
+        style = SquadBuilderTheme.typography.caption11Bold,
+        color = if (isToday) Color.White else SquadColorTokens.AccentText,
+    )
+}
+
+/**
+ * "라인업 ▮▮▮▯ 3/4쿼터". 11명을 다 채운 쿼터만 채운 칸으로 센다.
+ * 보드의 출전 바와 같은 4칸 모양이라 "쿼터 4개 중 몇 개"로 바로 읽힌다.
+ */
+@Composable
+private fun LineupProgress(
+    counts: List<Int>,
     modifier: Modifier = Modifier,
 ) {
-    val isComplete = count >= PLAYERS_PER_QUARTER
-    Column(modifier = modifier) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(4.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(SquadColorTokens.Surface3),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(count.coerceAtMost(PLAYERS_PER_QUARTER) / PLAYERS_PER_QUARTER.toFloat())
-                    .height(4.dp)
-                    .background(if (isComplete) SquadColorTokens.AccentText else MaterialTheme.colorScheme.onSurfaceVariant),
-            )
+    val done = counts.count { it >= PLAYERS_PER_QUARTER }
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.home_upcoming_lineup_label),
+            style = SquadBuilderTheme.typography.label2Regular,
+            color = SquadColorTokens.TextSecondary,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            counts.forEach { count ->
+                Box(
+                    modifier = Modifier
+                        .width(8.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(1.dp))
+                        .background(if (count >= PLAYERS_PER_QUARTER) SquadColorTokens.Accent else SquadColorTokens.Surface3),
+                )
+            }
         }
         Text(
-            text = stringResource(R.string.home_upcoming_quarter_progress, quarter, count),
-            modifier = Modifier.padding(top = 4.dp),
-            style = SquadBuilderTheme.typography.caption2Regular,
-            color = if (isComplete) SquadColorTokens.AccentText else SquadColorTokens.TextTertiary,
+            text = stringResource(R.string.home_upcoming_quarters_done, done, counts.size),
+            style = SquadBuilderTheme.typography.label2SemiBold,
+            color = SquadColorTokens.TextPrimary,
         )
     }
 }

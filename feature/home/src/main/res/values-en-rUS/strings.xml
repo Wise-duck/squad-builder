@@ -46,7 +46,8 @@ to build lineups for each quarter</string>
     <string name="home_upcoming_dday_today">D-DAY</string>
     <string name="home_upcoming_date_pattern">EEE, MMM d · HH:mm</string>
     <string name="home_upcoming_vs">vs %s</string>
-    <string name="home_upcoming_quarter_progress">Q%1$d %2$d/11</string>
+    <string name="home_upcoming_lineup_label">Lineup</string>
+    <string name="home_upcoming_quarters_done">%1$d/%2$d quarters</string>
     <string name="home_upcoming_next_quarter">Build Q%d lineup</string>
     <string name="home_upcoming_open">Open lineup</string>
     <string name="home_upcoming_no_team">Create a team first</string>

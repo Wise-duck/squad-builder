@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
@@ -33,12 +34,13 @@ private const val INSET_RATIO = 0.04f
 @Composable
 fun SoccerField(
     modifier: Modifier = Modifier,
+    cornerRadius: Dp = SquadBuilderTheme.radius.md,
     content: @Composable BoxWithConstraintsScope.() -> Unit = {},
 ) {
     BoxWithConstraints(
         modifier = modifier
             .aspectRatio(100f / 140f)
-            .clip(RoundedCornerShape(SquadBuilderTheme.radius.md)),
+            .clip(RoundedCornerShape(cornerRadius)),
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val stroke = Stroke(width = LineWidth.toPx())

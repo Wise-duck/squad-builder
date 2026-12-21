@@ -47,9 +47,9 @@ fun ContinueFormationCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = SquadBuilderTheme.spacing.screenX)
             .clip(RoundedCornerShape(SquadBuilderTheme.radius.lg))
-            .background(MaterialTheme.colorScheme.surface)
+            .background(SquadColorTokens.Surface1)
             .padding(16.dp),
     ) {
         Text(
@@ -60,7 +60,7 @@ fun ContinueFormationCard(
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = recentFormation.formationName,
-            style = SquadBuilderTheme.typography.headline1SemiBold,
+            style = SquadBuilderTheme.typography.headline19Bold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -75,11 +75,11 @@ fun ContinueFormationCard(
             onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp),
+                .height(42.dp),
             shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
             colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
         ) {
-            Text(text = stringResource(R.string.home_continue_button), style = SquadBuilderTheme.typography.label1SemiBold)
+            Text(text = stringResource(R.string.home_continue_button), style = SquadBuilderTheme.typography.label14Bold)
         }
     }
 }
