@@ -143,6 +143,14 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.pill.SquadPill(
     - role: STABLE (marked @Stable or @Immutable)
 
 @Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.tag.PositionTag(position: kotlin.String, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - position: STABLE (String is immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 public fun com.wiseduck.squadbuilder.core.designsystem.component.textfield.SquadBuilderTextField(value: kotlin.String, placeholder: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true

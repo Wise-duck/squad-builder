@@ -44,13 +44,14 @@ public fun com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState(title: k
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.ui.component.MiniPitch(points: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.PitchPoint>, modifier: androidx.compose.ui.Modifier, cornerRadius: androidx.compose.ui.unit.Dp): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.ui.component.MiniPitch(points: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.PitchPoint>, modifier: androidx.compose.ui.Modifier, cornerRadius: androidx.compose.ui.unit.Dp, numbers: kotlinx.collections.immutable.ImmutableList<kotlin.String>?): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - points: STABLE (known stable type)
     - modifier: STABLE (marked @Stable or @Immutable)
     - cornerRadius: STABLE (marked @Stable or @Immutable)
+    - numbers: STABLE (known stable type)
 
 @Composable
 public fun com.wiseduck.squadbuilder.core.ui.component.PlayerChip(position: kotlin.String, number: kotlin.String?, name: kotlin.String, modifier: androidx.compose.ui.Modifier, isEmpty: kotlin.Boolean, playedQuarters: kotlinx.collections.immutable.ImmutableSet<kotlin.Int>, kitColor: androidx.compose.ui.graphics.Color?, isPickTarget: kotlin.Boolean, isDragging: kotlin.Boolean): kotlin.Unit

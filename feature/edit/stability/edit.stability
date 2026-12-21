@@ -309,6 +309,28 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.component.RefereeFi
     - onRefereeNameChange: STABLE (function type)
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.edit.formation.component.SheetGrabber(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.edit.formation.component.StatText(marked: kotlin.String): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - marked: STABLE (String is immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.edit.formation.component.StatsRow(average: kotlin.Double, min: kotlin.Int, max: kotlin.Int): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - average: STABLE (primitive type)
+    - min: STABLE (primitive type)
+    - max: STABLE (primitive type)
+
+@Composable
 private fun com.wiseduck.squadbuilder.feature.edit.formation.component.StatusRow(player: com.wiseduck.squadbuilder.core.model.TeamPlayer, quarters: kotlin.collections.Set<kotlin.Int>, isLow: kotlin.Boolean): kotlin.Unit
   skippable: false
   restartable: true
@@ -346,6 +368,14 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.component.ToolButto
     - icon: STABLE (primitive type)
     - label: STABLE (primitive type)
     - onClick: STABLE (function type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.edit.formation.component.emphasizedStringResource(id: kotlin.Int, value: kotlin.String): kotlin.String
+  skippable: true
+  restartable: true
+  params:
+    - id: STABLE (primitive type)
+    - value: STABLE (String is immutable)
 
 @Composable
 private fun com.wiseduck.squadbuilder.feature.edit.formation.component.fieldColors(): androidx.compose.material3.TextFieldColors
@@ -391,16 +421,6 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.share.CardFrame(tea
     - footerEnd: STABLE (class with no mutable properties)
     - modifier: STABLE (marked @Stable or @Immutable)
     - body: STABLE (composable function type)
-
-@Composable
-private fun com.wiseduck.squadbuilder.feature.edit.formation.share.OptionChip(text: kotlin.String, selected: kotlin.Boolean, role: androidx.compose.ui.semantics.Role, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
-    - text: STABLE (String is immutable)
-    - selected: STABLE (primitive type)
-    - role: STABLE (marked @Stable or @Immutable)
-    - onClick: STABLE (function type)
 
 @Composable
 private fun com.wiseduck.squadbuilder.feature.edit.formation.share.Preview(content: com.wiseduck.squadbuilder.feature.edit.formation.share.ShareContent, cards: kotlin.collections.List<com.wiseduck.squadbuilder.feature.edit.formation.share.QuarterShareCard?>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
@@ -526,11 +546,10 @@ public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerFormShe
     - onDismissRequest: STABLE (function type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerHeader(playerCount: kotlin.Int, onBackClick: kotlin.Function0<kotlin.Unit>, onAddClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerHeader(onBackClick: kotlin.Function0<kotlin.Unit>, onAddClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - playerCount: STABLE (primitive type)
     - onBackClick: STABLE (function type)
     - onAddClick: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
