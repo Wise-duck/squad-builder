@@ -1,8 +1,10 @@
 package com.wiseduck.squadbuilder.feature.edit.formation.component
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -27,11 +29,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.wiseduck.squadbuilder.core.designsystem.component.tag.PositionTag
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
+import com.wiseduck.squadbuilder.core.designsystem.theme.SquadDimenTokens
 import com.wiseduck.squadbuilder.core.designsystem.theme.barlowCondensedFamily
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.feature.edit.R
@@ -42,6 +53,7 @@ import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
 
 private val CellShape = RoundedCornerShape(5.dp)
+private val CellSize = 22.dp
 
 /**
  * 선수별 쿼터 출전 표. 가장 적게 뛴 선수가 위로 오게 정렬하고, 교체 제안을 바로 적용할 수 있다.
@@ -68,28 +80,20 @@ fun QuarterStatusSheet(
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = SquadColorTokens.Surface1,
+        shape = RoundedCornerShape(topStart = SquadDimenTokens.RadiusSheet, topEnd = SquadDimenTokens.RadiusSheet),
+        dragHandle = { SheetGrabber() },
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            Text(
-                text = stringResource(R.string.quarter_status_title),
-                style = SquadBuilderTheme.typography.headline1SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(R.string.quarter_status_average, average),
-                style = SquadBuilderTheme.typography.label2Regular,
-                color = SquadColorTokens.TextTertiary,
-            )
+        Text(
+            text = stringResource(R.string.quarter_status_title),
+            style = SquadBuilderTheme.typography.headline18Bold,
+            color = SquadColorTokens.TextPrimary,
+            modifier = Modifier.padding(horizontal = SquadBuilderTheme.spacing.screenX),
+        )
+        if (rows.isNotEmpty()) {
+            StatsRow(average = average, min = minField, max = maxField)
         }
-
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(16.dp))
         SuggestionCard(suggestion = suggestion, onApply = onApplySuggestion)
         Spacer(modifier = Modifier.height(14.dp))
 
@@ -117,15 +121,45 @@ fun QuarterStatusSheet(
     }
 }
 
+/** "평균 2.4쿼터  최소 2  최대 4 ···· 필드 선수 기준". 숫자만 밝게 해서 한눈에 들어오게 한다. */
+@Composable
+private fun StatsRow(average: Double, min: Int, max: Int) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, top = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        StatText(emphasizedStringResource(R.string.quarter_status_stat_average, "%.1f".format(average)))
+        StatText(emphasizedStringResource(R.string.quarter_status_stat_min, min.toString()))
+        StatText(emphasizedStringResource(R.string.quarter_status_stat_max, max.toString()))
+        Spacer(modifier = Modifier.weight(1f))
+        Text(
+            text = stringResource(R.string.quarter_status_field_basis),
+            style = SquadBuilderTheme.typography.label2Regular,
+            color = SquadColorTokens.TextTertiary,
+        )
+    }
+}
+
+@Composable
+private fun StatText(marked: String) {
+    Text(
+        text = marked.emphasized(SquadColorTokens.TextPrimary),
+        style = SquadBuilderTheme.typography.label2Regular,
+        color = SquadColorTokens.TextTertiary,
+    )
+}
+
 @Composable
 private fun SuggestionCard(suggestion: BalanceSwap?, onApply: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = SquadBuilderTheme.spacing.screenX)
             .clip(RoundedCornerShape(SquadBuilderTheme.radius.md))
             .background(SquadColorTokens.AccentSoft)
-            .padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -133,41 +167,67 @@ private fun SuggestionCard(suggestion: BalanceSwap?, onApply: () -> Unit) {
             text = if (suggestion != null) {
                 stringResource(
                     R.string.quarter_status_suggestion,
-                    suggestion.quarter,
-                    suggestion.outPlayer.name,
-                    suggestion.inPlayer.name,
-                )
+                    emphasis(stringResource(R.string.quarter_status_quarter, suggestion.quarter)),
+                    emphasis(suggestion.outPlayer.name),
+                    emphasis(suggestion.inPlayer.name),
+                ).emphasized(SquadColorTokens.TextPrimary, FontWeight.SemiBold)
             } else {
-                stringResource(R.string.quarter_status_balanced)
+                AnnotatedString(stringResource(R.string.quarter_status_balanced))
             },
             modifier = Modifier.weight(1f),
-            style = SquadBuilderTheme.typography.label2Regular,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = SquadBuilderTheme.typography.label2Regular.copy(lineHeight = 20.sp),
+            color = SquadColorTokens.TextSecondary,
         )
         if (suggestion != null) {
             Button(
                 onClick = onApply,
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                contentPadding = ButtonDefaults.TextButtonContentPadding,
+                modifier = Modifier.height(32.dp),
+                shape = RoundedCornerShape(SquadBuilderTheme.radius.sm),
+                colors = ButtonDefaults.buttonColors(containerColor = SquadColorTokens.Accent, contentColor = Color.White),
+                contentPadding = PaddingValues(horizontal = 13.dp),
             ) {
                 Text(
                     text = stringResource(R.string.quarter_status_apply),
-                    style = SquadBuilderTheme.typography.label2SemiBold,
+                    style = SquadBuilderTheme.typography.label13Bold,
                 )
             }
         }
     }
 }
 
+// 문장 속 강조할 값 표시. 번역마다 어순이 달라서 값에 표시를 붙여 넘기고, 표시된 부분만 굵게 칠한다
+private const val EMPHASIS_START = '\u0001'
+private const val EMPHASIS_END = '\u0002'
+
+private fun emphasis(value: String): String = "$EMPHASIS_START$value$EMPHASIS_END"
+
+/** 숫자가 들어갈 자리는 "%s"로 받는 문구용: 값에 강조 표시를 붙인다. */
+@Composable
+private fun emphasizedStringResource(@StringRes id: Int, value: String): String = stringResource(id, emphasis(value))
+
+private fun String.emphasized(color: Color, weight: FontWeight = FontWeight.Bold): AnnotatedString = buildAnnotatedString {
+    var index = 0
+    while (index < length) {
+        val start = indexOf(EMPHASIS_START, index)
+        if (start < 0) {
+            append(substring(index))
+            break
+        }
+        append(substring(index, start))
+        val end = indexOf(EMPHASIS_END, start + 1).takeIf { it >= 0 } ?: length
+        withStyle(SpanStyle(color = color, fontWeight = weight)) { append(substring(start + 1, end)) }
+        index = end + 1
+    }
+}
+
 @Composable
 private fun TableHeader() {
     TableRow {
-        HeaderText(stringResource(R.string.quarter_status_col_number), Modifier.width(32.dp), TextAlign.Center)
+        HeaderText(stringResource(R.string.quarter_status_col_number), Modifier.width(30.dp), TextAlign.Center)
         HeaderText(stringResource(R.string.quarter_status_col_name), Modifier.weight(1f))
-        HeaderText(stringResource(R.string.quarter_status_col_position), Modifier.width(44.dp))
+        HeaderText(stringResource(R.string.quarter_status_col_position), Modifier.width(34.dp))
         for (quarter in 1..4) {
-            HeaderText(stringResource(R.string.formation_quarter_tab_label, quarter), Modifier.width(24.dp), TextAlign.Center)
+            HeaderText(stringResource(R.string.formation_quarter_tab_label, quarter), Modifier.width(CellSize), TextAlign.Center)
         }
     }
 }
@@ -177,7 +237,7 @@ private fun HeaderText(text: String, modifier: Modifier, align: TextAlign = Text
     Text(
         text = text,
         modifier = modifier,
-        style = SquadBuilderTheme.typography.caption2Regular,
+        style = SquadBuilderTheme.typography.caption2Regular.copy(fontWeight = FontWeight.SemiBold),
         color = SquadColorTokens.TextTertiary,
         textAlign = align,
     )
@@ -188,39 +248,37 @@ private fun StatusRow(player: TeamPlayer, quarters: Set<Int>, isLow: Boolean) {
     TableRow {
         Text(
             text = player.backNumber.toString(),
-            modifier = Modifier.width(32.dp),
-            style = SquadBuilderTheme.typography.numberBold.copy(fontFamily = barlowCondensedFamily),
+            modifier = Modifier.width(30.dp),
+            style = SquadBuilderTheme.typography.numberBold.copy(fontFamily = barlowCondensedFamily, fontSize = 17.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = player.name,
-                style = SquadBuilderTheme.typography.label1SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = SquadBuilderTheme.typography.label1SemiBold.copy(fontSize = 13.5.sp),
+                color = SquadColorTokens.TextPrimary,
                 maxLines = 1,
             )
             if (isLow) {
                 Text(
-                    text = " " + stringResource(R.string.quarter_status_low, quarters.size),
-                    style = SquadBuilderTheme.typography.caption2Regular,
+                    text = stringResource(R.string.quarter_status_low, quarters.size),
+                    modifier = Modifier.padding(start = 4.dp),
+                    style = SquadBuilderTheme.typography.caption2Regular.copy(fontWeight = FontWeight.SemiBold),
                     color = SquadColorTokens.PositionFw,
                 )
             }
         }
-        Text(
-            text = player.position,
-            modifier = Modifier.width(44.dp),
-            style = SquadBuilderTheme.typography.caption1Regular,
-            color = SquadColorTokens.TextTertiary,
-        )
+        Box(modifier = Modifier.width(34.dp)) {
+            PositionTag(position = player.position)
+        }
         for (quarter in 1..4) {
-            Box(modifier = Modifier.width(24.dp), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.width(CellSize), contentAlignment = Alignment.Center) {
                 Box(
                     modifier = Modifier
-                        .size(20.dp)
+                        .size(CellSize)
                         .clip(CellShape)
-                        .background(if (quarter in quarters) MaterialTheme.colorScheme.primary else SquadColorTokens.Surface2),
+                        .background(if (quarter in quarters) SquadColorTokens.Accent else SquadColorTokens.Surface2),
                 )
             }
         }
@@ -228,13 +286,24 @@ private fun StatusRow(player: TeamPlayer, quarters: Set<Int>, isLow: Boolean) {
 }
 
 @Composable
+private fun SheetGrabber() {
+    Box(
+        modifier = Modifier
+            .padding(top = 8.dp, bottom = 14.dp)
+            .size(width = 36.dp, height = 5.dp)
+            .clip(RoundedCornerShape(3.dp))
+            .background(SquadColorTokens.Surface3),
+    )
+}
+
+@Composable
 private fun TableRow(content: @Composable RowScope.() -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = SquadBuilderTheme.spacing.screenX, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         content = content,
     )
 }
