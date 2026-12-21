@@ -108,7 +108,7 @@ private fun LoginUiContent(
             colors = ButtonDefaults.buttonColors(containerColor = KakaoYellow, contentColor = KakaoLabel),
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_kakao),
+                painter = painterResource(com.wiseduck.squadbuilder.core.designsystem.R.drawable.ic_kakao),
                 contentDescription = null,
                 tint = KakaoLabel,
             )
