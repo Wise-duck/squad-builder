@@ -7,6 +7,13 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import com.wiseduck.squadbuilder.core.designsystem.component.pill.SquadPill
+import com.wiseduck.squadbuilder.core.ui.component.SquadTopBar
+import com.wiseduck.squadbuilder.core.designsystem.R as DesignSystemR
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,7 +72,7 @@ import com.wiseduck.squadbuilder.feature.edit.R
 enum class ShareTarget { GALLERY, KAKAO }
 
 private const val FRAMES_TO_WAIT_BEFORE_CAPTURE = 2
-private val KakaoYellow = Color(0xFFFEE500)
+private val KakaoYellow = SquadColorTokens.BrandKakao
 private val KakaoText = Color(0xFF191600)
 
 /**
@@ -120,48 +127,54 @@ fun ShareSheet(
             }
 
             Column(modifier = Modifier.fillMaxSize()) {
-                Box(modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                    IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.CenterStart).padding(start = 4.dp)) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_close),
-                            contentDescription = stringResource(R.string.share_close_description),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.share_title),
-                        modifier = Modifier.align(Alignment.Center),
-                        style = SquadBuilderTheme.typography.headline2SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
+                SquadTopBar(
+                    title = stringResource(R.string.share_title),
+                    navigationIcon = R.drawable.ic_close,
+                    navigationDescription = stringResource(R.string.share_close_description),
+                    onNavigationClick = onDismiss,
+                )
 
                 Preview(content = content, cards = cards, modifier = Modifier.weight(1f))
 
                 ShareOptions(selection = selection, onToggleQuarter = onToggleQuarter, onSelectAllQuarters = onSelectAllQuarters)
 
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     val enabled = selection.imageCount > 0 && exportTarget == null
                     Button(
                         onClick = onSaveClick,
                         enabled = enabled,
-                        modifier = Modifier.weight(1f).height(50.dp),
+                        modifier = Modifier.weight(1f).height(46.dp),
                         shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
                         colors = ButtonDefaults.buttonColors(containerColor = SquadColorTokens.Surface2, contentColor = Color.White),
                     ) {
-                        if (exportTarget == ShareTarget.GALLERY) Progress() else Text(stringResource(R.string.share_save))
+                        if (exportTarget == ShareTarget.GALLERY) {
+                            Progress()
+                        } else {
+                            Text(stringResource(R.string.share_save), style = SquadBuilderTheme.typography.label14Bold)
+                        }
                     }
                     Button(
                         onClick = { onExport(ShareTarget.KAKAO) },
                         enabled = enabled,
-                        modifier = Modifier.weight(1.4f).height(50.dp),
+                        modifier = Modifier.weight(1.4f).height(46.dp),
                         shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
                         colors = ButtonDefaults.buttonColors(containerColor = KakaoYellow, contentColor = KakaoText),
                     ) {
-                        if (exportTarget == ShareTarget.KAKAO) Progress(KakaoText) else Text(stringResource(R.string.share_kakao))
+                        if (exportTarget == ShareTarget.KAKAO) {
+                            Progress(KakaoText)
+                        } else {
+                            Icon(
+                                painter = painterResource(DesignSystemR.drawable.ic_kakao),
+                                contentDescription = null,
+                                modifier = Modifier.size(17.dp),
+                                tint = KakaoText,
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.share_kakao), style = SquadBuilderTheme.typography.label14Bold)
+                        }
                     }
                 }
             }
@@ -183,7 +196,11 @@ private fun Preview(content: ShareContent, cards: List<QuarterShareCard?>, modif
     }
     val pagerState = rememberPagerState { cards.size }
     Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        HorizontalPager(state = pagerState, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 16.dp)) { page ->
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp),
+        ) { page ->
             BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 // 카드는 항상 같은 크기로 그리고 화면에 맞게 축소만 한다(캡처 결과와 미리보기가 같도록)
                 val scale = minOf(maxWidth / ShareCardWidth, maxHeight / ShareCardHeight, 1f)
@@ -224,43 +241,29 @@ private fun ShareOptions(
     onSelectAllQuarters: () -> Unit,
 ) {
     val selectedQuarters = (selection as? ShareSelection.Quarters)?.quarters.orEmpty()
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.fillMaxWidth(),
+    // 쿼터 칩은 가운데 정렬. 화면이 좁아 넘치면 가로로 스크롤된다
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
-        items((1..4).toList()) { quarter ->
-            OptionChip(
+        (1..4).forEach { quarter ->
+            SquadPill(
                 text = stringResource(R.string.share_option_quarter, quarter),
                 selected = quarter in selectedQuarters,
                 role = Role.Checkbox,
                 onClick = { onToggleQuarter(quarter) },
             )
         }
-        item {
-            OptionChip(
-                text = stringResource(R.string.share_option_all),
-                selected = selection == ShareSelection.AllQuarters,
-                role = Role.RadioButton,
-                onClick = onSelectAllQuarters,
-            )
-        }
+        SquadPill(
+            text = stringResource(R.string.share_option_all),
+            selected = selection == ShareSelection.AllQuarters,
+            role = Role.RadioButton,
+            onClick = onSelectAllQuarters,
+        )
     }
-}
-
-@Composable
-private fun OptionChip(text: String, selected: Boolean, role: Role, onClick: () -> Unit) {
-    Text(
-        text = text,
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (selected) MaterialTheme.colorScheme.onSurface else SquadColorTokens.Surface2)
-            .semantics { this.selected = selected }
-            .clickable(role = role, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        style = SquadBuilderTheme.typography.label1SemiBold,
-        color = if (selected) MaterialTheme.colorScheme.background else SquadColorTokens.TextSecondary,
-    )
 }
 
 @Composable
