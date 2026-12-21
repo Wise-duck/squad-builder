@@ -1,5 +1,10 @@
 package com.wiseduck.squadbuilder.feature.edit.formation.component
 
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
@@ -7,13 +12,20 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.ui.component.PlayerChip
 import com.wiseduck.squadbuilder.core.ui.component.PlayerChipHeight
@@ -26,11 +38,15 @@ import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
+// 포메이션 전환·교체 때 칩 이동 (디자인 메모: dampingRatio 0.65, StiffnessMediumLow)
+private val PlacementSpring = spring<Dp>(dampingRatio = 0.65f, stiffness = Spring.StiffnessMediumLow)
+
 @Composable
 fun PlayerPlacementLayer(
     players: ImmutableList<Placement>,
     playedQuarters: ImmutableMap<Int, ImmutableSet<Int>>,
     scaleFactor: Float,
+    isPicking: Boolean,
     onPlayerDragStart: (Int) -> Unit,
     onPlayerDrag: (Int, Float, Float) -> Unit,
     onPlayerDragEnd: (Int, Float, Float) -> Unit,
@@ -48,18 +64,32 @@ fun PlayerPlacementLayer(
     val currentOnDrag by rememberUpdatedState(onPlayerDrag)
     val currentOnDragEnd by rememberUpdatedState(onPlayerDragEnd)
     val currentOnClick by rememberUpdatedState(onPlayerClick)
+    val haptic = LocalHapticFeedback.current
+    var draggingSlotId by remember { mutableStateOf<Int?>(null) }
 
     players.forEach { player ->
         key(player.slotId) {
             val calculatedX = (soccerFieldWidth * player.coordX) - (originalChipWidth / 2)
             val calculatedY = (soccerFieldHeight * player.coordY) - (originalChipHeight / 2)
 
-            val xOffset = calculatedX.coerceIn(0.dp, soccerFieldWidth - originalChipWidth)
-            val yOffset = calculatedY.coerceIn(0.dp, soccerFieldHeight - originalChipHeight)
+            val isDragging = draggingSlotId == player.slotId
+            // 드래그 중에는 손가락을 바로 따라가고, 교체·초기화·불러오기처럼 자리가 바뀔 때는 튕기듯 이동한다
+            val positionSpec: AnimationSpec<Dp> = if (isDragging) snap() else PlacementSpring
+            val xOffset by animateDpAsState(
+                targetValue = calculatedX.coerceIn(0.dp, soccerFieldWidth - originalChipWidth),
+                animationSpec = positionSpec,
+                label = "chip-x",
+            )
+            val yOffset by animateDpAsState(
+                targetValue = calculatedY.coerceIn(0.dp, soccerFieldHeight - originalChipHeight),
+                animationSpec = positionSpec,
+                label = "chip-y",
+            )
 
             Column(
                 modifier = Modifier
-                    .offset(x = xOffset, y = yOffset),
+                    .zIndex(if (isDragging) 1f else 0f)
+                    .offset { IntOffset(xOffset.roundToPx(), yOffset.roundToPx()) },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 PlayerChip(
@@ -69,14 +99,20 @@ fun PlayerPlacementLayer(
                             coroutineScope {
                                 launch {
                                     detectDragGestures(
-                                        onDragStart = { currentOnDragStart(player.slotId) },
+                                        onDragStart = {
+                                            draggingSlotId = player.slotId
+                                            currentOnDragStart(player.slotId)
+                                        },
                                         onDrag = { change, dragAmount ->
                                             change.consume()
                                             val deltaX = dragAmount.x / currentFieldWidth.toPx()
                                             val deltaY = dragAmount.y / currentFieldHeight.toPx()
                                             currentOnDrag(player.slotId, deltaX, deltaY)
                                         },
+                                        onDragCancel = { draggingSlotId = null },
                                         onDragEnd = {
+                                            draggingSlotId = null
+                                            haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
                                             val chipScale = currentScaleFactor
                                             val relativeChipWidth = (originalChipWidth.toPx() * chipScale) / currentFieldWidth.toPx()
                                             val relativeChipHeight = (originalChipHeight.toPx() * chipScale) / currentFieldHeight.toPx()
@@ -97,6 +133,8 @@ fun PlayerPlacementLayer(
                     number = player.playerId?.let { player.playerBackNumber },
                     name = player.playerName,
                     playedQuarters = player.playerId?.let { playedQuarters[it] } ?: persistentSetOf(),
+                    isPickTarget = isPicking,
+                    isDragging = isDragging,
                 )
             }
         }

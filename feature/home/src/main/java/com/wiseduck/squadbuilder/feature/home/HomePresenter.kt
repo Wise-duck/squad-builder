@@ -75,7 +75,6 @@ class HomePresenter @AssistedInject constructor(
         val isLoggedIn = loginState == LoginState.LOGGED_IN
         var currentSortOption by rememberRetained { mutableStateOf(TeamSortOption.LATEST) }
         var teams by rememberRetained { mutableStateOf(persistentListOf<Team>()) }
-        var teamToDelete by rememberRetained { mutableStateOf<Team?>(null) }
         var isTeamCreateSheetVisible by rememberRetained { mutableStateOf(false) }
         val storedRecentFormation by recentFormationRepository.recentFormation.collectAsRetainedState(null)
         val recentShares by recentShareRepository.recentShares.collectAsRetainedState(emptyList())
@@ -183,19 +182,6 @@ class HomePresenter @AssistedInject constructor(
                 }
         }
 
-        fun deleteTeam(teamId: Int) {
-            scope.launch {
-                teamRepository.deleteTeam(teamId)
-                    .onSuccess {
-                        val updatedTeams = teams.filter { it.teamId != teamId }
-                        teams = updatedTeams.toPersistentList()
-                    }
-                    .onFailure { exception ->
-                        handleException(exception, onError = { sideEffect = HomeSideEffect.ShowToast(it) })
-                    }
-            }
-        }
-
         LaunchedEffect(isLoggedIn) {
             isLoading = true
             loadTeams()
@@ -249,21 +235,8 @@ class HomePresenter @AssistedInject constructor(
                     )
                 }
 
-                is HomeUiEvent.OnTeamDeleteClick -> {
-                    teamToDelete = event.team
-                }
-
-                is HomeUiEvent.OnTeamDeleteConfirm -> {
-                    teamToDelete = null
-                    deleteTeam(event.teamId)
-                }
-
                 is HomeUiEvent.OnTabSelect -> {
                     navigator.resetRoot(event.screen)
-                }
-
-                is HomeUiEvent.OnDismissTeamDeleteDialog -> {
-                    teamToDelete = null
                 }
 
                 HomeUiEvent.OnAddTeamClick -> {
@@ -348,7 +321,6 @@ class HomePresenter @AssistedInject constructor(
             adUnitId = admobBannerId,
             currentSortOption = currentSortOption,
             teams = teams,
-            teamToDelete = teamToDelete,
             recentFormation = recentFormation,
             isTeamCreateSheetVisible = isTeamCreateSheetVisible,
             featureFlags = featureFlags,

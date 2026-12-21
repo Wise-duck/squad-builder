@@ -19,4 +19,7 @@ data class SquadBuilderSpacing(
     val spacing10: Dp = 40.dp,
     val spacing12: Dp = 48.dp,
     val spacing16: Dp = 64.dp,
+
+    /** 화면 좌우 여백 (squad-design 토큰 space.screen-x) */
+    val screenX: Dp = SquadDimenTokens.SpaceScreenX,
 )

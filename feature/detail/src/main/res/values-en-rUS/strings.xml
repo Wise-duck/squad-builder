@@ -11,4 +11,11 @@
     <string name="team_detail_no_lineups_description">Saved lineups show up here\nas pitch thumbnails</string>
     <string name="team_detail_error">Couldn\'t load team info</string>
     <string name="team_detail_retry">Retry</string>
+    <string name="team_detail_more_description">More</string>
+    <string name="team_detail_delete">Delete team</string>
+    <string name="team_detail_delete_title">Delete this team?</string>
+    <string name="team_detail_delete_description">All players and lineups of \'%s\' will be deleted. This can\'t be undone.</string>
+    <string name="team_detail_delete_confirm">Delete</string>
+    <string name="team_detail_delete_cancel">Cancel</string>
+    <string name="team_detail_delete_failed">Couldn\'t delete the team</string>
 </resources>

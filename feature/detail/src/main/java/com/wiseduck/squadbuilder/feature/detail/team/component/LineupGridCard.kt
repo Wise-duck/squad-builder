@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,6 +16,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.PitchPoint
@@ -34,18 +36,24 @@ fun LineupGridCard(
             .clip(RoundedCornerShape(SquadBuilderTheme.radius.md))
             .clickable(role = Role.Button, onClick = onClick),
     ) {
-        MiniPitch(points = lineup.points, modifier = Modifier.fillMaxWidth())
+        MiniPitch(
+            points = lineup.points,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(190.dp),
+        )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = lineup.name,
-            style = SquadBuilderTheme.typography.label1SemiBold,
+            style = SquadBuilderTheme.typography.label2SemiBold.copy(fontSize = 13.5.sp),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = lineup.createdAt.take(10).replace('-', '.'),
-            style = SquadBuilderTheme.typography.caption1Regular,
+            modifier = Modifier.padding(top = 2.dp),
+            style = SquadBuilderTheme.typography.caption125Regular,
             color = SquadColorTokens.TextTertiary,
         )
     }

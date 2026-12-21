@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -21,7 +20,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
-import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.FeatureFlags
 import com.wiseduck.squadbuilder.core.model.RecentFormation
 import com.wiseduck.squadbuilder.core.model.RecentSharedLineup
@@ -60,7 +58,6 @@ fun TeamList(
     onRecentShareClick: (RecentSharedLineup) -> Unit,
     onSortOptionSelected: (TeamSortOption) -> Unit,
     onTeamClick: (Team) -> Unit,
-    onTeamDeleteClick: (Team) -> Unit,
     onCreateTeamClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -111,12 +108,12 @@ fun TeamList(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 20.dp, end = 12.dp, top = 20.dp),
+                            .padding(start = SquadBuilderTheme.spacing.screenX, end = 12.dp, top = 26.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
                             text = stringResource(R.string.home_team_section_title, teams.size),
-                            style = SquadBuilderTheme.typography.body1SemiBold,
+                            style = SquadBuilderTheme.typography.title16Bold,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f),
                         )
@@ -131,18 +128,13 @@ fun TeamList(
                         team = team,
                         summary = teamSummaries[team.teamId],
                         onClick = { onTeamClick(team) },
-                        onDeleteClick = { onTeamDeleteClick(team) },
-                    )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(start = 76.dp),
-                        color = SquadColorTokens.Line,
                     )
                 }
             }
 
             if (recentShares.isNotEmpty()) {
                 item(key = "shares-title") {
-                    SectionTitle(text = stringResource(R.string.home_recent_shares_title), topPadding = 24.dp)
+                    SectionTitle(text = stringResource(R.string.home_recent_shares_title), topPadding = 26.dp)
                 }
                 item(key = "shares") {
                     RecentSharesRow(shares = recentShares, onClick = onRecentShareClick)
@@ -154,11 +146,16 @@ fun TeamList(
 }
 
 @Composable
-private fun SectionTitle(text: String, topPadding: Dp = 8.dp) {
+private fun SectionTitle(text: String, topPadding: Dp = 12.dp) {
     Text(
         text = text,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = topPadding, bottom = 10.dp),
-        style = SquadBuilderTheme.typography.body1SemiBold,
+        modifier = Modifier.padding(
+            start = SquadBuilderTheme.spacing.screenX,
+            end = SquadBuilderTheme.spacing.screenX,
+            top = topPadding,
+            bottom = 12.dp,
+        ),
+        style = SquadBuilderTheme.typography.title16Bold,
         color = MaterialTheme.colorScheme.onSurface,
     )
 }

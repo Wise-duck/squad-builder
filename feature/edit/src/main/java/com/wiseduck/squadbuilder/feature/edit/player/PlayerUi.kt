@@ -64,7 +64,6 @@ private fun PlayerContent(
             .padding(innerPadding),
     ) {
         PlayerHeader(
-            playerCount = state.players.size,
             onBackClick = { state.eventSink(PlayerUiEvent.OnBackClick) },
             onAddClick = { state.eventSink(PlayerUiEvent.OnPlayerCreationClick) },
         )

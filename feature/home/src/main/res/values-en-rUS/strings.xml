@@ -17,16 +17,10 @@
     <string name="team_name_input_hint">Team name (e.g., FC Seoul)</string>
     <string name="team_limit_reached">You can only create up to 3 teams.</string>
 
-    <string name="delete_confirm_dialog_title">Confirm team deletion</string>
-    <string name="delete_confirm_dialog_description">Do you really want to delete the \'%s\' team\?</string>
-    <string name="confirm_button_label">YES</string>
-    <string name="cancel_button_label">NO</string>
     <!-- Home redesign -->
     <string name="home_add_team_description">Create team</string>
     <string name="home_team_section_title">Teams %d</string>
     <string name="home_team_created_at">Created %s</string>
-    <string name="home_team_more_description">Team menu</string>
-    <string name="home_team_delete">Delete team</string>
     <string name="home_empty_description">Create a team and add players
 to build lineups for each quarter</string>
     <string name="home_continue_title">Continue</string>
@@ -46,7 +40,8 @@ to build lineups for each quarter</string>
     <string name="home_upcoming_dday_today">D-DAY</string>
     <string name="home_upcoming_date_pattern">EEE, MMM d · HH:mm</string>
     <string name="home_upcoming_vs">vs %s</string>
-    <string name="home_upcoming_quarter_progress">Q%1$d %2$d/11</string>
+    <string name="home_upcoming_lineup_label">Lineup</string>
+    <string name="home_upcoming_quarters_done">%1$d/%2$d quarters</string>
     <string name="home_upcoming_next_quarter">Build Q%d lineup</string>
     <string name="home_upcoming_open">Open lineup</string>
     <string name="home_upcoming_no_team">Create a team first</string>

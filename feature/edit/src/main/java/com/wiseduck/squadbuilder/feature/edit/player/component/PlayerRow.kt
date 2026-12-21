@@ -1,13 +1,11 @@
 package com.wiseduck.squadbuilder.feature.edit.player.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
@@ -26,8 +24,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.wiseduck.squadbuilder.core.designsystem.PlayerPosition
 import com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt
+import com.wiseduck.squadbuilder.core.designsystem.component.tag.PositionTag
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
@@ -45,38 +43,30 @@ fun PlayerRow(
     modifier: Modifier = Modifier,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    val positionColor = PlayerPosition.getColor(player.position)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onEditClick)
-            .padding(start = 20.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = SquadBuilderTheme.spacing.screenX, end = 4.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         KitShirt(
             number = player.backNumber.toString(),
             isGoalkeeper = player.position == "GK",
-            modifier = Modifier.size(38.dp),
+            modifier = Modifier.size(36.dp),
         )
         Text(
             text = player.name,
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 12.dp),
-            style = SquadBuilderTheme.typography.body1SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = SquadBuilderTheme.typography.body15SemiBold,
+            color = SquadColorTokens.TextPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Text(
-            text = player.position,
-            modifier = Modifier
-                .background(positionColor.copy(alpha = 0.14f), RoundedCornerShape(5.dp))
-                .padding(horizontal = 6.dp, vertical = 1.dp),
-            style = SquadBuilderTheme.typography.caption1Regular,
-            color = positionColor,
-        )
+        PositionTag(position = player.position)
         val menuDescription = stringResource(R.string.players_more_description, player.name)
         Box {
             IconButton(

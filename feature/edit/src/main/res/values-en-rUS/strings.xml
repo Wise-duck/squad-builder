@@ -33,7 +33,6 @@
     <string name="formation_list_modal_title">Formation List</string>
     <string name="formation_list_modal_close_button">Close</string>
 
-    <string name="quarter_referee_label">Q%d Referee:</string>
     <string name="referee_input_placeholder">Enter Name</string>
 
     <string name="quarter_text_button">Q %d</string>
@@ -66,20 +65,27 @@
     <string name="formation_status_button_description">Quarter status</string>
     <string name="formation_quarter_tab_label">Q%d</string>
     <string name="formation_quarter_full">%d players</string>
-    <string name="formation_quarter_partial">%1$d/%2$d</string>
+    <string name="formation_quarter_in_progress">In progress</string>
+    <string name="formation_more_description">More</string>
+    <string name="formation_menu_list">Lineup list</string>
+    <string name="match_bar_referee">Referee</string>
+    <string name="match_bar_edit_description">Edit match info</string>
     <string name="formation_board_hint">Drag to move · Tap a bench player, then a pitch player to swap</string>
-    <string name="formation_board_hint_swap">Tap a spot on the pitch to put in %s</string>
+    <string name="formation_board_hint_swap">Tap the pitch player to swap with %s</string>
     <string name="formation_bench_title">Bench</string>
     <string name="formation_bench_count">%d</string>
     <string name="formation_bench_empty">Everyone is on the pitch</string>
-    <string name="formation_tool_list">List</string>
     <string name="formation_tool_reset">Reset</string>
     <string name="formation_tool_share">Share</string>
     <string name="formation_tool_save">Save</string>
     <string name="quarter_status_title">Quarter status</string>
-    <string name="quarter_status_average">Avg %1$.1f quarters</string>
-    <string name="quarter_status_suggestion">Put %3$s in for %2$s in Q%1$d to even out playing time</string>
+    <string name="quarter_status_suggestion">Put %3$s in for %2$s in %1$s to even out playing time</string>
     <string name="quarter_status_balanced">All field players are within one quarter of each other</string>
+    <string name="quarter_status_quarter">Q%d</string>
+    <string name="quarter_status_stat_average">Avg %s quarters</string>
+    <string name="quarter_status_stat_min">Min %s</string>
+    <string name="quarter_status_stat_max">Max %s</string>
+    <string name="quarter_status_field_basis">Field players</string>
     <string name="quarter_status_apply">Apply</string>
     <string name="quarter_status_applied">Put %2$s in for Q%1$d</string>
     <string name="quarter_status_col_number">No</string>

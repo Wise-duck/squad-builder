@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
+import com.wiseduck.squadbuilder.core.designsystem.theme.barlowCondensedDisplayFamily
 import com.wiseduck.squadbuilder.core.designsystem.theme.barlowCondensedFamily
 import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.core.model.PitchPoint
@@ -50,13 +51,19 @@ private val MutedColor = Color(0xFF7E7893)
 private val NameLabelBackground = Color.Black.copy(alpha = 0.55f)
 
 private val DisplayStyle = TextStyle(
-    fontFamily = barlowCondensedFamily,
-    fontWeight = FontWeight.Bold,
+    fontFamily = barlowCondensedDisplayFamily,
+    fontWeight = FontWeight.ExtraBold,
     fontStyle = FontStyle.Italic,
-    fontSize = 40.sp,
-    lineHeight = 40.sp,
+    fontSize = 38.sp,
+    lineHeight = 36.sp,
+    letterSpacing = 0.38.sp,
     color = Color.White,
 )
+
+// 카드 좌우 여백·명단 열 폭 (디자인 공유 카드 기준)
+private val CardPaddingX = 14.dp
+private val RosterWidth = 92.dp
+private val CardPitchRadius = 6.dp
 
 /**
  * 쿼터 공유 카드: 중계 화면 선발 라인업 그래픽 톤.
@@ -85,29 +92,29 @@ fun QuarterShareCardView(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = CardPaddingX),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(modifier = Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
                 SharePitch(players = card.players, shirtSize = 20.dp, showNames = true, modifier = Modifier.fillMaxHeight())
             }
             Column(
-                modifier = Modifier.width(100.dp).fillMaxHeight(),
-                verticalArrangement = Arrangement.SpaceEvenly,
+                modifier = Modifier.width(RosterWidth).fillMaxHeight().padding(vertical = 2.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 card.players.forEach { player ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = player.number,
-                            modifier = Modifier.width(20.dp),
-                            style = TextStyle(fontFamily = barlowCondensedFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp),
+                            modifier = Modifier.width(16.dp),
+                            style = TextStyle(fontFamily = barlowCondensedFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp),
                             color = SquadColorTokens.ShareLabel,
                             textAlign = TextAlign.End,
                         )
                         Text(
                             text = player.name,
                             modifier = Modifier.weight(1f).padding(start = 6.dp),
-                            fontSize = 11.sp,
+                            fontSize = 10.5.sp,
                             color = Color.White,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -136,7 +143,7 @@ fun AllQuartersShareCardView(
         footerEnd = null,
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = CardPaddingX),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             content.quarters.chunked(2).forEach { rowCards ->
@@ -183,13 +190,13 @@ private fun CardFrame(
             .background(SquadColorTokens.ShareBackground),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = CardPaddingX, end = CardPaddingX, top = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = teamName.uppercase(),
                 modifier = Modifier.weight(1f),
-                fontSize = 11.sp,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.6.sp,
                 color = SquadColorTokens.ShareLabel,
@@ -197,15 +204,21 @@ private fun CardFrame(
                 overflow = TextOverflow.Ellipsis,
             )
             if (dateLabel != null) {
-                Text(text = dateLabel, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.4.sp, color = Color.White)
+                Text(
+                    text = dateLabel,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.6.sp,
+                    color = SquadColorTokens.ShareLabel,
+                )
             } else {
                 Text(text = "squad builder", fontSize = 9.sp, color = MutedColor)
             }
         }
-        Text(text = title, modifier = Modifier.padding(start = 16.dp, top = 6.dp), style = DisplayStyle)
+        Text(text = title, modifier = Modifier.padding(start = CardPaddingX, top = 6.dp), style = DisplayStyle)
         Text(
             text = subtitle,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 10.dp),
+            modifier = Modifier.padding(start = CardPaddingX, end = CardPaddingX, top = 2.dp, bottom = 10.dp),
             fontSize = 11.sp,
             color = SubtitleColor,
             maxLines = 1,
@@ -218,7 +231,7 @@ private fun CardFrame(
                 .fillMaxWidth()
                 .height(32.dp)
                 .background(if (footerStart != null || footerEnd != null) SquadColorTokens.Accent else Color.Transparent)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = CardPaddingX),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -243,7 +256,7 @@ private fun SharePitch(
     showNames: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    SoccerField(modifier = modifier) {
+    SoccerField(modifier = modifier, cornerRadius = CardPitchRadius) {
         players.forEach { player ->
             Column(
                 modifier = Modifier

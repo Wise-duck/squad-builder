@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -37,6 +39,8 @@ import java.util.Locale
  * 최근 공유한 라인업 가로 목록. 공유할 때 저장한 썸네일 좌표로 그려서 추가 요청이 없다.
  * 단톡방에 올린 라인업을 경기 직전에 다시 여는 흐름을 한 번에 끝낸다.
  */
+private val ThumbnailRadius = 10.dp
+
 @Composable
 fun RecentSharesRow(
     shares: ImmutableList<RecentSharedLineup>,
@@ -44,28 +48,35 @@ fun RecentSharesRow(
 ) {
     val dateFormat = SimpleDateFormat("MM.dd", Locale.getDefault())
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(horizontal = SquadBuilderTheme.spacing.screenX),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(shares, key = { it.formationId }) { share ->
             Column(
                 modifier = Modifier
                     .width(128.dp)
-                    .clip(RoundedCornerShape(SquadBuilderTheme.radius.md))
+                    .clip(RoundedCornerShape(ThumbnailRadius))
                     .clickable(role = Role.Button) { onClick(share) },
             ) {
-                MiniPitch(points = share.points.toPersistentList(), modifier = Modifier.height(170.dp))
+                MiniPitch(
+                    points = share.points.toPersistentList(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(150.dp),
+                    cornerRadius = ThumbnailRadius,
+                )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = share.formationName,
-                    style = SquadBuilderTheme.typography.label1SemiBold,
+                    style = SquadBuilderTheme.typography.label2SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = stringResource(R.string.home_recent_share_caption, share.quarterCount, dateFormat.format(Date(share.sharedAtMillis))),
-                    style = SquadBuilderTheme.typography.caption1Regular,
+                    modifier = Modifier.padding(top = 2.dp),
+                    style = SquadBuilderTheme.typography.caption125Regular,
                     color = SquadColorTokens.TextTertiary,
                 )
             }

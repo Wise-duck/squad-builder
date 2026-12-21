@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.contentDescription
@@ -45,6 +46,8 @@ private val GoalkeeperKit by lazy {
 private val CuffShade = Color.Black.copy(alpha = 0.22f)
 private val CollarShade = Color.Black.copy(alpha = 0.30f)
 private const val COLLAR_STROKE = 1.6f
+private val ShadowColor = Color.Black.copy(alpha = 0.35f)
+private const val SHADOW_OFFSET_Y = 2.2f
 
 // 등번호 위치·크기 (viewBox 40 기준). 두 자리 번호는 한 단계 작게 해서 셔츠 폭 안에 들어가게 한다
 private const val NUMBER_CENTER_Y = 23.5f
@@ -53,6 +56,8 @@ private const val NUMBER_SIZE_TWO_DIGITS = 15f
 
 /**
  * 등번호가 적힌 유니폼 셔츠.
+ *
+ * [castShadow]가 true면 셔츠 아래에 그림자를 깐다. 피치 위 칩처럼 잔디 위에 올라간 셔츠에만 쓴다.
  *
  * 골키퍼는 긴팔 실루엣과 형광색을 함께 쓴다. 색만으로 구분하면 색각이상 사용자가 놓칠 수 있어서
  * 실루엣도 다르게 했다. 모양 원본은 squad-design 레포 assets/kit 폴더의 SVG.
@@ -64,6 +69,7 @@ fun KitShirt(
     isGoalkeeper: Boolean = false,
     kitColor: Color = if (isGoalkeeper) SquadColorTokens.KitGk else SquadColorTokens.KitField,
     numberColor: Color = if (isGoalkeeper) SquadColorTokens.KitGkNumber else SquadColorTokens.KitFieldNumber,
+    castShadow: Boolean = false,
 ) {
     val textMeasurer = rememberTextMeasurer()
     val numberStyle = SquadBuilderTheme.typography.numberBold
@@ -75,6 +81,10 @@ fun KitShirt(
     ) {
         val kit = if (isGoalkeeper) GoalkeeperKit else FieldKit
         drawInViewport {
+            if (castShadow) {
+                // 잔디 위에서 셔츠가 떠 보이도록 아래로 살짝 밀린 그림자 (디자인 drop-shadow 0 2px)
+                translate(top = SHADOW_OFFSET_Y) { drawPath(kit.body, ShadowColor) }
+            }
             drawPath(kit.body, kitColor)
             drawPath(kit.cuffs, CuffShade)
             drawPath(

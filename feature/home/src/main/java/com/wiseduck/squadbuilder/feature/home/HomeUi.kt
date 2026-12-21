@@ -5,12 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.wiseduck.squadbuilder.core.designsystem.DevicePreview
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
@@ -18,14 +15,12 @@ import com.wiseduck.squadbuilder.core.model.FeatureFlags
 import com.wiseduck.squadbuilder.core.model.Team
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import com.wiseduck.squadbuilder.core.ui.component.AdBanner
-import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndicator
 import com.wiseduck.squadbuilder.feature.home.component.GuestModeHomeUiContent
 import com.wiseduck.squadbuilder.feature.home.component.HomeHeader
 import com.wiseduck.squadbuilder.feature.home.component.TeamCreateSheet
 import com.wiseduck.squadbuilder.feature.home.component.TeamList
 import com.wiseduck.squadbuilder.feature.home.component.TeamPickerSheet
-import com.wiseduck.squadbuilder.feature.home.mock.fakeTeam
 import com.wiseduck.squadbuilder.feature.home.mock.homeUiStateMock
 import com.wiseduck.squadbuilder.feature.screens.HomeScreen
 import com.wiseduck.squadbuilder.feature.screens.component.SquadBuilderBottomBar
@@ -72,27 +67,6 @@ fun HomeUi(
                 state = state,
             )
         }
-
-        state.teamToDelete?.let {
-            SquadBuilderDialog(
-                onDismissRequest = { state.eventSink(HomeUiEvent.OnDismissTeamDeleteDialog) },
-                onConfirmRequest = {
-                    state.eventSink(HomeUiEvent.OnTeamDeleteConfirm(state.teamToDelete.teamId))
-                },
-                dismissButtonText = stringResource(R.string.cancel_button_label),
-                confirmButtonText = stringResource(R.string.confirm_button_label),
-                title = stringResource(R.string.delete_confirm_dialog_title),
-                content = {
-                    Text(
-                        text = stringResource(
-                            R.string.delete_confirm_dialog_description,
-                            state.teamToDelete.name,
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                },
-            )
-        }
     }
 }
 
@@ -130,7 +104,6 @@ private fun HomeContent(
                     onRecentShareClick = { state.eventSink(HomeUiEvent.OnRecentShareClick(it)) },
                     onSortOptionSelected = { state.eventSink(HomeUiEvent.OnSortOptionSelect(it)) },
                     onTeamClick = { state.eventSink(HomeUiEvent.OnTeamCardClick(it.teamId, it.name)) },
-                    onTeamDeleteClick = { state.eventSink(HomeUiEvent.OnTeamDeleteClick(it)) },
                     onCreateTeamClick = { state.eventSink(HomeUiEvent.OnAddTeamClick) },
                 )
                 AdBanner(
@@ -168,18 +141,6 @@ private fun HomeUiPreview() {
     SquadBuilderTheme {
         HomeUi(
             state = homeUiStateMock,
-        )
-    }
-}
-
-@DevicePreview
-@Composable
-private fun HomeUiDeleteDialogPreview() {
-    SquadBuilderTheme {
-        HomeUi(
-            state = homeUiStateMock.copy(
-                teamToDelete = fakeTeam,
-            ),
         )
     }
 }

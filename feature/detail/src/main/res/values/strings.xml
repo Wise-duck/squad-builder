@@ -11,4 +11,11 @@
     <string name="team_detail_no_lineups_description">쿼터별로 선수를 배치하고 저장하면\n여기에 썸네일로 모여요</string>
     <string name="team_detail_error">정보를 불러오지 못했어요</string>
     <string name="team_detail_retry">다시 시도</string>
+    <string name="team_detail_more_description">더보기</string>
+    <string name="team_detail_delete">팀 삭제</string>
+    <string name="team_detail_delete_title">팀을 삭제할까요?</string>
+    <string name="team_detail_delete_description">\'%s\' 팀의 선수와 라인업이 모두 지워지고 되돌릴 수 없어요.</string>
+    <string name="team_detail_delete_confirm">삭제</string>
+    <string name="team_detail_delete_cancel">취소</string>
+    <string name="team_detail_delete_failed">팀을 삭제하지 못했어요</string>
 </resources>

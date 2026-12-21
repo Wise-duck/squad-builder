@@ -1,20 +1,14 @@
 package com.wiseduck.squadbuilder.feature.home.component
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,23 +27,21 @@ import com.wiseduck.squadbuilder.feature.home.shortDateLabel
 import java.time.LocalDate
 
 /**
- * 팀 목록 한 줄. 삭제는 되돌릴 수 없어서 한 번에 눌리는 버튼 대신 ⋯ 메뉴 안에 둔다.
+ * 팀 목록 한 줄: 유니폼 아이콘 · 팀 이름 · 요약 · 최근 라인업 날짜.
+ * 팀 삭제는 되돌릴 수 없어서 팀 상세의 더보기 메뉴 안에 둔다.
  */
 @Composable
 fun TeamRow(
     team: Team,
     summary: TeamSummary?,
     onClick: () -> Unit,
-    onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var menuExpanded by remember { mutableStateOf(false) }
-
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(start = 20.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+            .padding(horizontal = SquadBuilderTheme.spacing.screenX, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TeamKitIcon(teamId = team.teamId, teamName = team.name)
@@ -60,7 +52,7 @@ fun TeamRow(
         ) {
             Text(
                 text = team.name,
-                style = SquadBuilderTheme.typography.body1SemiBold,
+                style = SquadBuilderTheme.typography.body15SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -71,7 +63,8 @@ fun TeamRow(
                 } else {
                     stringResource(R.string.home_team_created_at, team.createdAt.take(10).replace('-', '.'))
                 },
-                style = SquadBuilderTheme.typography.caption1Regular,
+                modifier = Modifier.padding(top = 2.dp),
+                style = SquadBuilderTheme.typography.caption125Regular,
                 color = SquadColorTokens.TextTertiary,
             )
         }
@@ -87,33 +80,6 @@ fun TeamRow(
                 color = SquadColorTokens.TextTertiary,
             )
         }
-        Box {
-            IconButton(onClick = { menuExpanded = true }) {
-                Text(
-                    text = "⋯",
-                    style = SquadBuilderTheme.typography.headline1SemiBold,
-                    color = SquadColorTokens.TextTertiary,
-                )
-            }
-            DropdownMenu(
-                expanded = menuExpanded,
-                onDismissRequest = { menuExpanded = false },
-                containerColor = SquadColorTokens.Surface2,
-            ) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            text = stringResource(R.string.home_team_delete),
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    },
-                    onClick = {
-                        menuExpanded = false
-                        onDeleteClick()
-                    },
-                )
-            }
-        }
     }
 }
 
@@ -122,9 +88,9 @@ fun TeamRow(
 private fun TeamRowPreview() {
     SquadBuilderTheme {
         Column {
-            TeamRow(team = Team(teamId = 1, name = "FC 와이즈덕", createdAt = "2024-03-02"), summary = null, onClick = {}, onDeleteClick = {})
-            TeamRow(team = Team(teamId = 2, name = "판교 조기축구회", createdAt = "2025-11-16"), summary = null, onClick = {}, onDeleteClick = {})
-            TeamRow(team = Team(teamId = 3, name = "Bianco United", createdAt = "2025-12-02"), summary = null, onClick = {}, onDeleteClick = {})
+            TeamRow(team = Team(teamId = 1, name = "FC 와이즈덕", createdAt = "2024-03-02"), summary = null, onClick = {})
+            TeamRow(team = Team(teamId = 2, name = "판교 조기축구회", createdAt = "2025-11-16"), summary = null, onClick = {})
+            TeamRow(team = Team(teamId = 3, name = "Bianco United", createdAt = "2025-12-02"), summary = null, onClick = {})
         }
     }
 }
