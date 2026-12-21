@@ -75,6 +75,13 @@ public fun com.wiseduck.squadbuilder.feature.home.component.ContinueFormationCar
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.home.component.DdayTag(days: kotlin.Long): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - days: STABLE (primitive type)
+
+@Composable
 public fun com.wiseduck.squadbuilder.feature.home.component.GuestModeHomeUiContent(adUnitId: kotlin.String, onLoginClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
@@ -95,12 +102,11 @@ public fun com.wiseduck.squadbuilder.feature.home.component.HomeHeader(modifier:
     - onNoticeClick: STABLE (function type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.home.component.QuarterProgress(quarter: kotlin.Int, count: kotlin.Int, modifier: androidx.compose.ui.Modifier): kotlin.Unit
-  skippable: true
+private fun com.wiseduck.squadbuilder.feature.home.component.LineupProgress(counts: kotlin.collections.List<kotlin.Int>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: false
   restartable: true
   params:
-    - quarter: STABLE (primitive type)
-    - count: STABLE (primitive type)
+    - counts: RUNTIME (requires runtime check)
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
