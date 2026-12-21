@@ -25,19 +25,20 @@ fun MatchInfo.normalized(): MatchInfo? =
         .takeUnless { it.isEmpty }
 
 /**
- * 보드 헤더 부제목용 한 줄 요약: "12/20 (일) 08:00 · vs 강남 유나이티드".
- * 장소는 길어서 헤더에는 넣지 않는다. 아무것도 없으면 null.
+ * 보드 경기 정보 줄: "12.20 (일) 08:00 · 탄천 풋살장".
+ * 상대 팀은 보통 라인업 이름(상단 제목)에 들어가 있어서, 날짜·장소가 모두 없을 때만 대신 보여준다.
+ * 아무것도 없으면 null.
  */
-fun matchSummary(
+fun matchBarLabel(
     info: MatchInfo?,
     zone: ZoneId = ZoneId.systemDefault(),
     locale: java.util.Locale = java.util.Locale.getDefault(),
 ): String? {
     if (info == null) return null
     val date = info.matchAtMillis?.let {
-        DateTimeFormatter.ofPattern("M/d (E) HH:mm", locale).format(Instant.ofEpochMilli(it).atZone(zone))
+        DateTimeFormatter.ofPattern("M.dd (E) HH:mm", locale).format(Instant.ofEpochMilli(it).atZone(zone))
     }
-    val opponent = info.opponent?.trim()?.takeIf { it.isNotEmpty() }?.let { "vs $it" }
     val place = info.place?.trim()?.takeIf { it.isNotEmpty() }
-    return listOfNotNull(date, opponent ?: place.takeIf { date == null }).joinToString(" · ").ifEmpty { null }
+    val opponent = info.opponent?.trim()?.takeIf { it.isNotEmpty() }?.let { "vs $it" }
+    return listOfNotNull(date, place).ifEmpty { listOfNotNull(opponent) }.joinToString(" · ").ifEmpty { null }
 }

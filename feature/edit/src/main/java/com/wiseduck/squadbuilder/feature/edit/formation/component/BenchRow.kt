@@ -27,8 +27,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
@@ -57,17 +59,22 @@ fun BenchRow(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            modifier = Modifier.padding(
+                start = SquadBuilderTheme.spacing.screenX,
+                end = SquadBuilderTheme.spacing.screenX,
+                top = 4.dp,
+                bottom = 8.dp,
+            ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = stringResource(R.string.formation_bench_title),
-                style = SquadBuilderTheme.typography.label2SemiBold,
+                style = SquadBuilderTheme.typography.label13Bold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = " " + stringResource(R.string.formation_bench_count, players.size),
-                style = SquadBuilderTheme.typography.label2Regular,
+                style = SquadBuilderTheme.typography.label13Medium,
                 color = SquadColorTokens.TextTertiary,
             )
         }
@@ -75,13 +82,13 @@ fun BenchRow(
         if (players.isEmpty()) {
             Text(
                 text = stringResource(R.string.formation_bench_empty),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier = Modifier.padding(horizontal = SquadBuilderTheme.spacing.screenX, vertical = 14.dp),
                 style = SquadBuilderTheme.typography.caption1Regular,
                 color = SquadColorTokens.TextTertiary,
             )
         } else {
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, bottom = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(players, key = { it.id }) { player ->
@@ -106,7 +113,7 @@ private fun BenchTile(
 ) {
     Row(
         modifier = Modifier
-            .height(52.dp)
+            .height(50.dp)
             .clip(TileShape)
             .background(if (selected) SquadColorTokens.AccentSoft else MaterialTheme.colorScheme.surface)
             .border(1.5.dp, if (selected) MaterialTheme.colorScheme.primary else Color.Transparent, TileShape)
@@ -119,12 +126,12 @@ private fun BenchTile(
         KitShirt(
             number = player.backNumber.toString(),
             isGoalkeeper = player.position == "GK",
-            modifier = Modifier.size(32.dp),
+            modifier = Modifier.size(30.dp),
         )
         Column {
             Text(
                 text = player.name,
-                style = SquadBuilderTheme.typography.label2SemiBold,
+                style = SquadBuilderTheme.typography.label2SemiBold.copy(lineHeight = 17.sp),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
             )
@@ -134,7 +141,7 @@ private fun BenchTile(
             ) {
                 Text(
                     text = player.position,
-                    style = SquadBuilderTheme.typography.caption2Regular,
+                    style = SquadBuilderTheme.typography.caption105SemiBold.copy(fontWeight = FontWeight.Medium),
                     color = SquadColorTokens.TextTertiary,
                 )
                 QuarterBar(playedQuarters = playedQuarters)

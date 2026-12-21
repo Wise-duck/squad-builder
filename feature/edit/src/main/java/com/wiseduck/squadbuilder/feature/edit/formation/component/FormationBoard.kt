@@ -15,6 +15,10 @@ import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentMapOf
 
+private val DesignPitchWidth = 304.dp
+private const val MIN_CHIP_SCALE = 0.85f
+private const val MAX_CHIP_SCALE = 1.25f
+
 @Composable
 fun FormationBoard(
     modifier: Modifier = Modifier,
@@ -24,13 +28,12 @@ fun FormationBoard(
     onPlayerDragStart: (Int) -> Unit,
     onPlayerDrag: (Int, Float, Float) -> Unit,
     onPlayerDragEnd: (Int, Float, Float) -> Unit,
+    isPicking: Boolean = false,
     background: @Composable (maxWidth: Dp, maxHeight: Dp) -> Unit = { _, _ -> SoccerField() },
 ) {
     BoxWithConstraints(modifier = modifier) {
-        val centerCircleRadius = maxWidth * 0.15f
-        val desiredShirtDiameter = centerCircleRadius * 0.9f
-        val originalShirtDiameter = 40.dp
-        val scaleFactor = (desiredShirtDiameter / originalShirtDiameter).coerceAtLeast(0.5f)
+        // 디자인 기준 피치 폭(304dp)에서 셔츠 34dp. 더 넓은 화면에서는 같은 비율로 키우되 너무 커지지 않게 막는다
+        val scaleFactor = (maxWidth / DesignPitchWidth).coerceIn(MIN_CHIP_SCALE, MAX_CHIP_SCALE)
 
         background(maxWidth, maxHeight)
 
@@ -38,6 +41,7 @@ fun FormationBoard(
             players = players,
             playedQuarters = playedQuarters,
             scaleFactor = scaleFactor,
+            isPicking = isPicking,
             onPlayerClick = onPlayerClick,
             onPlayerDragStart = onPlayerDragStart,
             onPlayerDrag = onPlayerDrag,

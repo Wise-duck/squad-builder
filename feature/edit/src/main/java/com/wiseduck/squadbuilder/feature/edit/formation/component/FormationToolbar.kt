@@ -30,12 +30,11 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.feature.edit.R
 
 /**
- * 하단 툴바. 위에 흩어져 있던 동작을 엄지가 닿는 아래로 모았다.
+ * 하단 툴바: 초기화 · 공유 · 저장. 자주 쓰는 동작만 엄지가 닿는 아래에 둔다(라인업 목록은 상단 더보기).
  * 채운 버튼은 저장 하나뿐이라 가장 중요한 동작이 바로 보인다.
  */
 @Composable
 fun FormationToolbar(
-    onListClick: () -> Unit,
     onResetClick: () -> Unit,
     onShareClick: () -> Unit,
     onSaveClick: () -> Unit,
@@ -44,19 +43,18 @@ fun FormationToolbar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        ToolButton(R.drawable.ic_drawer, R.string.formation_tool_list, onListClick)
         ToolButton(R.drawable.ic_reset, R.string.formation_tool_reset, onResetClick)
         ToolButton(R.drawable.ic_share, R.string.formation_tool_share, onShareClick)
         Button(
             onClick = onSaveClick,
             modifier = Modifier
                 .weight(1f)
-                .height(48.dp)
-                .padding(start = 6.dp),
+                .padding(start = 6.dp)
+                .height(46.dp),
             shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
@@ -65,7 +63,7 @@ fun FormationToolbar(
         ) {
             Text(
                 text = stringResource(R.string.formation_tool_save),
-                style = SquadBuilderTheme.typography.body1Bold,
+                style = SquadBuilderTheme.typography.body15Bold,
             )
         }
     }
@@ -79,12 +77,12 @@ private fun ToolButton(
 ) {
     Column(
         modifier = Modifier
-            .width(56.dp)
-            .height(48.dp)
+            .width(52.dp)
+            .height(44.dp)
             .clip(RoundedCornerShape(10.dp))
             .clickable(role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
     ) {
         Icon(
             painter = painterResource(icon),
@@ -94,7 +92,7 @@ private fun ToolButton(
         )
         Text(
             text = stringResource(label),
-            style = SquadBuilderTheme.typography.caption2Regular,
+            style = SquadBuilderTheme.typography.caption105SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -104,6 +102,6 @@ private fun ToolButton(
 @Composable
 private fun FormationToolbarPreview() {
     SquadBuilderTheme {
-        FormationToolbar(onListClick = {}, onResetClick = {}, onShareClick = {}, onSaveClick = {})
+        FormationToolbar(onResetClick = {}, onShareClick = {}, onSaveClick = {})
     }
 }

@@ -35,14 +35,14 @@ class MatchNamingTest {
     }
 
     @Test
-    fun `summary shows date and opponent, place only as fallback`() {
+    fun `match bar shows date and place, opponent only as fallback`() {
         val ko = java.util.Locale.KOREAN
         assertEquals(
-            "12/20 (일) 08:00 · vs 강남",
-            matchSummary(MatchInfo(matchAtMillis = matchAt, place = "탄천", opponent = "강남"), seoul, ko),
+            "12.20 (일) 08:00 · 탄천",
+            matchBarLabel(MatchInfo(matchAtMillis = matchAt, place = "탄천", opponent = "강남"), seoul, ko),
         )
-        assertEquals("12/20 (일) 08:00", matchSummary(MatchInfo(matchAtMillis = matchAt, place = "탄천"), seoul, ko))
-        assertEquals("탄천", matchSummary(MatchInfo(place = "탄천"), seoul, ko))
-        assertNull(matchSummary(null, seoul, ko))
+        assertEquals("12.20 (일) 08:00", matchBarLabel(MatchInfo(matchAtMillis = matchAt, opponent = "강남"), seoul, ko))
+        assertEquals("vs 강남", matchBarLabel(MatchInfo(opponent = "강남"), seoul, ko))
+        assertNull(matchBarLabel(null, seoul, ko))
     }
 }

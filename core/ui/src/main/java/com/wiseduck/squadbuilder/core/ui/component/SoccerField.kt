@@ -37,7 +37,7 @@ fun SoccerField(
 ) {
     BoxWithConstraints(
         modifier = modifier
-            .aspectRatio(68f / 105f)
+            .aspectRatio(100f / 140f)
             .clip(RoundedCornerShape(SquadBuilderTheme.radius.md)),
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
