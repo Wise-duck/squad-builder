@@ -10,6 +10,7 @@ import com.wiseduck.squadbuilder.core.data.api.repository.RemoteConfigRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.UserRepository
 import com.wiseduck.squadbuilder.feature.screens.NoticeScreen
 import com.wiseduck.squadbuilder.feature.screens.WebViewScreen
+import com.wiseduck.squadbuilder.feature.screens.WebViewType
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -42,7 +43,9 @@ class NoticePresenter @AssistedInject constructor(
             eventSink = { event ->
                 when (event) {
                     NoticeUiEvent.OnBackClick -> navigator.pop()
-                    is NoticeUiEvent.OnNoticeClick -> event.notice.url?.let { navigator.goTo(WebViewScreen(url = it)) }
+                    is NoticeUiEvent.OnNoticeClick -> event.notice.url?.let { url ->
+                        navigator.goTo(WebViewScreen(url = url, type = WebViewType.NOTICE_DETAIL))
+                    }
                 }
             },
         )

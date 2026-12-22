@@ -17,12 +17,15 @@ import com.slack.circuit.foundation.CircuitCompositionLocals
 import com.slack.circuit.foundation.NavigableCircuitContent
 import com.slack.circuit.foundation.rememberCircuitNavigator
 import com.slack.circuitx.gesturenavigation.GestureNavigationDecorationFactory
+import com.wiseduck.squadbuilder.core.common.analytics.AnalyticsService
 import com.wiseduck.squadbuilder.core.common.events.DialogSpec
 import com.wiseduck.squadbuilder.core.common.events.EventHandler
 import com.wiseduck.squadbuilder.core.common.events.SquadBuilderEvent
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog
 import com.wiseduck.squadbuilder.feature.screens.SplashScreen
+import com.wiseduck.squadbuilder.feature.screens.SquadBuilderScreen
+import com.wiseduck.squadbuilder.feature.screens.analyticsName
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -30,6 +33,9 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     @Inject
     lateinit var circuit: Circuit
+
+    @Inject
+    lateinit var analyticsService: AnalyticsService
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -44,6 +50,17 @@ class MainActivity : ComponentActivity() {
             SquadBuilderTheme {
                 val backStack = rememberSaveableBackStack(SplashScreen)
                 val navigator = rememberCircuitNavigator(backStack)
+
+                // 백스택 맨 위 화면이 바뀔 때마다(push, pop, 뒤로가기) screen_view를 남긴다
+                val topRecord = backStack.topRecord
+                LaunchedEffect(topRecord?.key) {
+                    (topRecord?.screen as? SquadBuilderScreen)?.let { screen ->
+                        analyticsService.logScreenView(
+                            screenName = screen.analyticsName,
+                            screenClass = screen::class.java.simpleName,
+                        )
+                    }
+                }
 
                 val dialogSpec = remember { mutableStateOf<DialogSpec?>(null) }
 

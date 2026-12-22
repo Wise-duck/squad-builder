@@ -21,6 +21,7 @@ import com.wiseduck.squadbuilder.feature.screens.HomeScreen
 import com.wiseduck.squadbuilder.feature.screens.LoginScreen
 import com.wiseduck.squadbuilder.feature.screens.ProfileScreen
 import com.wiseduck.squadbuilder.feature.screens.WebViewScreen
+import com.wiseduck.squadbuilder.feature.screens.WebViewType
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -127,7 +128,7 @@ class ProfilePresenter @AssistedInject constructor(
                 ProfileUiEvent.OnPrivacyPolicyButtonClick -> {
                     val webView = WebViewUrls.PRIVACY_POLICY
 
-                    navigator.goTo(WebViewScreen(url = webView.url))
+                    navigator.goTo(WebViewScreen(url = webView.url, type = WebViewType.PRIVACY_POLICY))
                 }
             }
         }
