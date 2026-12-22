@@ -14,29 +14,29 @@
 ## Skill Stacks
 ### Language
 
-- Kotlin
+- [Kotlin](https://kotlinlang.org/)
 
 ### Libraries
 
 - AndroidX
-    - Activity Compose
-    - Core
-    - DataStore
-    - Splash
+    - [Activity Compose](https://developer.android.com/jetpack/androidx/releases/activity)
+    - [Core](https://developer.android.com/jetpack/androidx/releases/core)
+    - [DataStore](https://developer.android.com/topic/libraries/architecture/datastore)
+    - [Splash](https://developer.android.com/develop/ui/views/launch/splash-screen)
 
-- Kotlin Libraries (Coroutine, Serialization)
-- Compose
-    - Material3
+- Kotlin Libraries ([Coroutine](https://github.com/Kotlin/kotlinx.coroutines), [Serialization](https://github.com/Kotlin/kotlinx.serialization))
+- [Compose](https://developer.android.com/compose)
+    - [Material3](https://developer.android.com/jetpack/androidx/releases/compose-material3)
 
-- Circuit
-- Dagger Hilt
-- Retrofit, OkHttp3
-- Firebase(Analytics, Crashlytics, Remote Config)
-- Kakao-Auth
+- [Circuit](https://github.com/slackhq/circuit)
+- [Dagger Hilt](https://dagger.dev/hilt/)
+- [Retrofit](https://github.com/square/retrofit), [OkHttp3](https://github.com/square/okhttp)
+- Firebase([Analytics](https://firebase.google.com/docs/analytics), [Crashlytics](https://firebase.google.com/docs/crashlytics), [Remote Config](https://firebase.google.com/docs/remote-config))
+- [Kakao-Auth](https://developers.kakao.com/docs/ko/kakaologin/android)
 
 ### Code Quality
-- Detekt
-- Ktlint
+- [Detekt](https://github.com/detekt/detekt)
+- [Ktlint](https://github.com/ktlint/ktlint)
 
 #### Stability
 - [Compose Stability Analyzer](https://github.com/skydoves/compose-stability-analyzer)
@@ -44,10 +44,10 @@
 
 ### Gradle Dependency
 
-- Gradle Version Catalog
+- [Gradle Version Catalog](https://docs.gradle.org/current/userguide/version_catalogs.html)
 
 ### Architecture
-- Android App Architecture
+- [Android App Architecture](https://developer.android.com/topic/architecture)
 - MVI
 
 ### Dependency Graph
