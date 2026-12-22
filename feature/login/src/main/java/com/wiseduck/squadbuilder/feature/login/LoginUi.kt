@@ -3,6 +3,7 @@ package com.wiseduck.squadbuilder.feature.login
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -65,6 +66,10 @@ private val PreviewFormation = persistentListOf(
     PitchPoint(0.25f, 0.5f), PitchPoint(0.5f, 0.55f), PitchPoint(0.75f, 0.5f),
     PitchPoint(0.17f, 0.24f), PitchPoint(0.5f, 0.18f), PitchPoint(0.83f, 0.24f),
 )
+
+// 시안(폭 340에서 296×250) 비율. 높이를 고정하면 넓은 화면에서 피치가 납작해지므로 비율로 맞춘다.
+private const val PREVIEW_PITCH_ASPECT_RATIO = 296f / 250f
+
 private val PreviewNumbers = persistentListOf("1", "2", "4", "5", "3", "8", "6", "10", "7", "9", "11")
 
 /**
@@ -93,7 +98,7 @@ private fun LoginUiContent(
             modifier = Modifier
                 .padding(top = 28.dp)
                 .fillMaxWidth()
-                .height(250.dp),
+                .aspectRatio(PREVIEW_PITCH_ASPECT_RATIO),
         )
         Spacer(modifier = Modifier.weight(1f))
         Button(
