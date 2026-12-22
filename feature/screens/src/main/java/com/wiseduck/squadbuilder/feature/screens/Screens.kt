@@ -3,35 +3,45 @@ package com.wiseduck.squadbuilder.feature.screens
 import com.slack.circuit.runtime.screen.Screen
 import kotlinx.parcelize.Parcelize
 
-@Parcelize
-data object SplashScreen : Screen
+/** 앱의 모든 화면. sealed라서 새 화면을 추가하면 [analyticsName]에서 컴파일 에러로 알려준다. */
+sealed interface SquadBuilderScreen : Screen
 
 @Parcelize
-data object OnboardingScreen : Screen
+data object SplashScreen : SquadBuilderScreen
 
 @Parcelize
-data object LoginScreen : Screen
+data object OnboardingScreen : SquadBuilderScreen
 
 @Parcelize
-data object HomeScreen : Screen
+data object LoginScreen : SquadBuilderScreen
 
 @Parcelize
-data object ProfileScreen : Screen
+data object HomeScreen : SquadBuilderScreen
+
+@Parcelize
+data object ProfileScreen : SquadBuilderScreen
 
 /** 홈 알림 아이콘에서 여는 공지 목록. */
 @Parcelize
-data object NoticeScreen : Screen
+data object NoticeScreen : SquadBuilderScreen
 
 @Parcelize
 data class WebViewScreen(
     val url: String,
-) : Screen
+    /** 어디서 연 웹뷰인지. 같은 웹뷰 화면이라도 화면 기록 이름을 나누는 데 쓴다. */
+    val type: WebViewType,
+) : SquadBuilderScreen
+
+enum class WebViewType(val analyticsName: String) {
+    PRIVACY_POLICY("privacy_policy"),
+    NOTICE_DETAIL("notice_detail"),
+}
 
 @Parcelize
 data class TeamDetailScreen(
     val teamId: Int,
     val teamName: String,
-) : Screen
+) : SquadBuilderScreen
 
 @Parcelize
 data class FormationScreen(
@@ -43,10 +53,28 @@ data class FormationScreen(
     val initialQuarter: Int? = null,
     /** true면 경기 정보 입력 시트를 바로 연다(홈의 "경기 일정 만들기"). */
     val openMatchInfo: Boolean = false,
-) : Screen
+) : SquadBuilderScreen
 
 @Parcelize
 data class PlayerScreen(
     val teamId: Int,
     val teamName: String,
-) : Screen
+) : SquadBuilderScreen
+
+/**
+ * Firebase screen_view에 남길 화면 이름. 클래스 이름은 난독화되면 바뀌므로 직접 정한다.
+ * 이미 쌓인 데이터와 이어지도록 한 번 정한 이름은 바꾸지 않는다.
+ */
+val SquadBuilderScreen.analyticsName: String
+    get() = when (this) {
+        SplashScreen -> "splash"
+        OnboardingScreen -> "onboarding"
+        LoginScreen -> "login"
+        HomeScreen -> "home"
+        ProfileScreen -> "profile"
+        NoticeScreen -> "notice"
+        is WebViewScreen -> type.analyticsName
+        is TeamDetailScreen -> "team_detail"
+        is FormationScreen -> "formation"
+        is PlayerScreen -> "player"
+    }
