@@ -31,15 +31,21 @@ private const val STRIPE_COUNT = 12
 private val LineWidth = 1.dp
 private const val INSET_RATIO = 0.04f
 
+/** 보드·공유 카드 피치의 기본 가로:세로 비율. */
+const val SOCCER_FIELD_ASPECT_RATIO = 100f / 140f
+
 @Composable
 fun SoccerField(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = SquadBuilderTheme.radius.md,
+    // null이면 비율을 강제하지 않고 받은 크기를 그대로 채운다. 폭·높이를 둘 다 정해 주는 썸네일용.
+    // 비율을 강제한 채 높이를 고정하면 피치가 자리보다 커져 위아래로 넘친다.
+    aspectRatio: Float? = SOCCER_FIELD_ASPECT_RATIO,
     content: @Composable BoxWithConstraintsScope.() -> Unit = {},
 ) {
     BoxWithConstraints(
         modifier = modifier
-            .aspectRatio(100f / 140f)
+            .then(if (aspectRatio != null) Modifier.aspectRatio(aspectRatio) else Modifier)
             .clip(RoundedCornerShape(cornerRadius)),
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
