@@ -82,12 +82,13 @@ private fun com.wiseduck.squadbuilder.core.ui.component.QuarterBars(playedQuarte
     - playedQuarters: STABLE (known stable type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.ui.component.SoccerField(modifier: androidx.compose.ui.Modifier, cornerRadius: androidx.compose.ui.unit.Dp, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.BoxWithConstraintsScope, kotlin.Unit>): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.ui.component.SoccerField(modifier: androidx.compose.ui.Modifier, cornerRadius: androidx.compose.ui.unit.Dp, aspectRatio: kotlin.Float?, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.BoxWithConstraintsScope, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - modifier: STABLE (marked @Stable or @Immutable)
     - cornerRadius: STABLE (marked @Stable or @Immutable)
+    - aspectRatio: STABLE (class with no mutable properties)
     - content: STABLE (composable function type)
 
 @Composable
