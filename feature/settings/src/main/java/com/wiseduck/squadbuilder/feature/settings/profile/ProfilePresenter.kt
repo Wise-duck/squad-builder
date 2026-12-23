@@ -13,6 +13,7 @@ import com.slack.circuit.retained.collectAsRetainedState
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.common.constants.WebViewUrls
+import com.wiseduck.squadbuilder.core.common.di.AdmobBannerId
 import com.wiseduck.squadbuilder.core.common.utils.handleException
 import com.wiseduck.squadbuilder.core.data.api.repository.AuthRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.UserRepository
@@ -32,6 +33,7 @@ class ProfilePresenter @AssistedInject constructor(
     @Assisted private val navigator: Navigator,
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
+    @AdmobBannerId private val admobBannerId: String,
 ) : Presenter<ProfileUiState> {
 
     @CircuitInject(ProfileScreen::class, ActivityRetainedComponent::class)
@@ -146,6 +148,7 @@ class ProfilePresenter @AssistedInject constructor(
             isLoading = isLoading,
             isLoggedIn = isLoggedIn,
             userName = userName,
+            adUnitId = admobBannerId,
             isLogoutDialogVisible = isLogoutDialogVisible,
             isWithdrawDialogVisible = isWithdrawDialogVisible,
             sideEffect = sideEffect,

@@ -10,6 +10,7 @@ data class ProfileUiState(
     val isLoading: Boolean,
     val isLoggedIn: Boolean = false,
     val userName: String? = null,
+    val adUnitId: String = "",
     val isLogoutDialogVisible: Boolean = false,
     val isWithdrawDialogVisible: Boolean = false,
     val sideEffect: ProfileSideEffect? = null,

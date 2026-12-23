@@ -40,6 +40,7 @@ import com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerProv
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
+import com.wiseduck.squadbuilder.core.ui.component.AdBanner
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndicator
 import com.wiseduck.squadbuilder.core.ui.component.SquadTopBarHeight
@@ -75,10 +76,22 @@ fun ProfileUi(
             )
         },
     ) { innerPadding ->
-        ProfileContent(
-            state = state,
-            modifier = Modifier.padding(innerPadding),
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+        ) {
+            ProfileContent(
+                state = state,
+                modifier = Modifier.weight(1f),
+            )
+            AdBanner(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(SquadBuilderTheme.spacing.spacing4),
+                adUnitId = state.adUnitId,
+            )
+        }
         if (state.isLoading) {
             SquadBuilderLoadingIndicator()
         }
@@ -121,7 +134,7 @@ private fun ProfileContent(
 
     Column(
         modifier = modifier
-            .fillMaxSize()
+            .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
     ) {
         Box(
