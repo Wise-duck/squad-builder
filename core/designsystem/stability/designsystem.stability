@@ -143,6 +143,31 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.pill.SquadPill(
     - role: STABLE (marked @Stable or @Immutable)
 
 @Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerBox(modifier: androidx.compose.ui.Modifier, shape: androidx.compose.ui.graphics.Shape, animate: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - shape: STABLE (marked @Stable or @Immutable)
+    - animate: STABLE (primitive type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerLine(style: androidx.compose.ui.text.TextStyle, modifier: androidx.compose.ui.Modifier, widthFraction: kotlin.Float): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - style: STABLE (marked @Stable or @Immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - widthFraction: STABLE (primitive type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerProvider(content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - content: STABLE (composable function type)
+
+@Composable
 public fun com.wiseduck.squadbuilder.core.designsystem.component.tag.PositionTag(position: kotlin.String, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true

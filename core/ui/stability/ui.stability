@@ -180,6 +180,16 @@ public fun com.wiseduck.squadbuilder.core.ui.component.SquadTopBarTextAction(tex
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.skeleton.ListRowSkeleton(leadingSize: androidx.compose.ui.unit.Dp, modifier: androidx.compose.ui.Modifier, showSubtitle: kotlin.Boolean, contentPadding: androidx.compose.foundation.layout.PaddingValues): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - leadingSize: STABLE (marked @Stable or @Immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - showSubtitle: STABLE (primitive type)
+    - contentPadding: STABLE (marked @Stable or @Immutable)
+
+@Composable
 public fun com.wiseduck.squadbuilder.core.ui.team.TeamKitIcon(teamId: kotlin.Int, teamName: kotlin.String, modifier: androidx.compose.ui.Modifier, size: androidx.compose.ui.unit.Dp): kotlin.Unit
   skippable: true
   restartable: true
