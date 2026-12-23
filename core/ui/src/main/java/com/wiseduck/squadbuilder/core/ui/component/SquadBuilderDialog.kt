@@ -126,7 +126,7 @@ private fun RowScope.DialogButton(
         shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
         colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
     ) {
-        Text(text = text, style = SquadBuilderTheme.typography.body15Bold)
+        Text(text = text, style = SquadBuilderTheme.typography.body15Bold, color = contentColor)
     }
 }
 
