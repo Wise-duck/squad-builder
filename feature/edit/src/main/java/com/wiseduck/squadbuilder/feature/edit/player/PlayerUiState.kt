@@ -11,6 +11,8 @@ import kotlinx.collections.immutable.persistentListOf
 
 data class PlayerUiState(
     val isLoading: Boolean = false,
+    /** 선수 목록을 처음 받기 전. 이때는 스켈레톤을 보여준다. */
+    val isInitialLoading: Boolean = false,
     val admobBannerId: String,
     val teamName: String,
     val currentEditingPlayerId: Int? = null,

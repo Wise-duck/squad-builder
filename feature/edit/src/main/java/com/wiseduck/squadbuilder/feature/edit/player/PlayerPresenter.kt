@@ -50,6 +50,7 @@ class PlayerPresenter @AssistedInject constructor(
         var isShowPlayerCreationSection by rememberRetained { mutableStateOf<Boolean>(false) }
         var currentEditingPlayerId by rememberRetained { mutableStateOf<Int?>(null) }
         var players by rememberRetained { mutableStateOf(persistentListOf<TeamPlayer>()) }
+        var isInitialLoading by rememberRetained { mutableStateOf(true) }
         var searchQuery by rememberRetained { mutableStateOf("") }
         var positionFilter by rememberRetained { mutableStateOf<String?>(null) }
         var playerToDelete by rememberRetained { mutableStateOf<TeamPlayer?>(null) }
@@ -62,6 +63,7 @@ class PlayerPresenter @AssistedInject constructor(
                 .onFailure { exception ->
                     handleException(exception, onError = { sideEffect = PlayerSideEffect.ShowToast(it) })
                 }
+            isInitialLoading = false
         }
 
         suspend fun createPlayer(teamId: Int, name: String, position: String, backNumber: Int) {
@@ -184,6 +186,7 @@ class PlayerPresenter @AssistedInject constructor(
 
         return PlayerUiState(
             isLoading = isLoading,
+            isInitialLoading = isInitialLoading,
             players = players,
             searchQuery = searchQuery,
             positionFilter = positionFilter,
