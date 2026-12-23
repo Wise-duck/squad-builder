@@ -91,11 +91,13 @@ class HomePresenter @AssistedInject constructor(
         suspend fun loadUpcomingMatch(candidates: List<UpcomingCandidate>) {
             val zone = ZoneId.systemDefault()
             val picked = pickUpcomingMatch(candidates, LocalDate.now(zone), zone)
-            upcomingMatch = picked
-            if (picked == null) return
-            formationRepository.getFormationDetail(picked.formationId).onSuccess { detail ->
-                upcomingMatch = picked.copy(assignedCounts = assignedCountsByQuarter(detail.placements).toPersistentList())
+            if (picked == null) {
+                upcomingMatch = null
+                return
             }
+            val counts = formationRepository.getFormationDetail(picked.formationId).getOrNull()
+                ?.let { detail -> assignedCountsByQuarter(detail.placements).toPersistentList() }
+            upcomingMatch = picked.copy(assignedCounts = counts)
         }
 
         // 팀 행 부가 정보: 팀은 최대 3개라 팀별 선수·라인업 목록을 동시에 불러와도 요청이 많지 않다
