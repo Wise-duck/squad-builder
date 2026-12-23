@@ -9,7 +9,7 @@ import com.wiseduck.squadbuilder.core.common.utils.UiText
 data class ProfileUiState(
     val isLoading: Boolean,
     val isLoggedIn: Boolean = false,
-    val userName: String,
+    val userName: String? = null,
     val isLogoutDialogVisible: Boolean = false,
     val isWithdrawDialogVisible: Boolean = false,
     val sideEffect: ProfileSideEffect? = null,

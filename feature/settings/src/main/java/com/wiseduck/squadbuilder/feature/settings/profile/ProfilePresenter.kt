@@ -47,7 +47,7 @@ class ProfilePresenter @AssistedInject constructor(
         var isLoading by remember { mutableStateOf(false) }
         val loginState by authRepository.loginState.collectAsRetainedState(LoginState.NOT_YET)
         val isLoggedIn = loginState == LoginState.LOGGED_IN
-        var userName by remember { mutableStateOf("익명") }
+        var userName by remember { mutableStateOf<String?>(null) }
         var isLogoutDialogVisible by remember { mutableStateOf(false) }
         var isWithdrawDialogVisible by remember { mutableStateOf(false) }
 
@@ -138,6 +138,7 @@ class ProfilePresenter @AssistedInject constructor(
                 userName = userRepository.getUserName()
             } catch (e: Exception) {
                 Log.e("ProfilePresenter", "유저 이름 로드 실패", e)
+                userName = "익명"
             }
         }
 
