@@ -75,6 +75,7 @@ class HomePresenter @AssistedInject constructor(
         val isLoggedIn = loginState == LoginState.LOGGED_IN
         var currentSortOption by rememberRetained { mutableStateOf(TeamSortOption.LATEST) }
         var teams by rememberRetained { mutableStateOf(persistentListOf<Team>()) }
+        var teamsLoadedForLogin by rememberRetained { mutableStateOf<Boolean?>(null) }
         var isTeamCreateSheetVisible by rememberRetained { mutableStateOf(false) }
         val storedRecentFormation by recentFormationRepository.recentFormation.collectAsRetainedState(null)
         val recentShares by recentShareRepository.recentShares.collectAsRetainedState(emptyList())
@@ -145,8 +146,10 @@ class HomePresenter @AssistedInject constructor(
 
         fun loadTeams() {
             scope.launch {
-                if (!isLoggedIn) {
+                val forLogin = isLoggedIn
+                if (!forLogin) {
                     teams = persistentListOf()
+                    teamsLoadedForLogin = false
                     isLoading = false
                     isRefreshing = false
                     return@launch
@@ -155,9 +158,16 @@ class HomePresenter @AssistedInject constructor(
                 teamRepository.getTeams()
                     .onSuccess { teamModels ->
                         teams = sortTeams(teamModels, currentSortOption)
-                        launch { loadTeamSummaries(teamModels) }
+                        launch {
+                            try {
+                                loadTeamSummaries(teamModels)
+                            } finally {
+                                teamsLoadedForLogin = forLogin
+                            }
+                        }
                     }
                     .onFailure { exception ->
+                        teamsLoadedForLogin = forLogin
                         handleException(exception, onError = { sideEffect = HomeSideEffect.ShowToast(it) })
                     }
                 isLoading = false
@@ -316,6 +326,7 @@ class HomePresenter @AssistedInject constructor(
 
         return HomeUiState(
             isLoading = isLoading,
+            isInitialLoading = isLoggedIn && teamsLoadedForLogin != true,
             isRefreshing = isRefreshing,
             isLoggedIn = isLoggedIn,
             adUnitId = admobBannerId,

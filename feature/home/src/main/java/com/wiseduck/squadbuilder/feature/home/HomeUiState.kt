@@ -16,6 +16,8 @@ import kotlinx.collections.immutable.persistentMapOf
 
 data class HomeUiState(
     val isLoading: Boolean = false,
+    /** 처음 들어와 팀 목록과 팀 요약을 아직 받지 못한 상태. 이때는 스켈레톤을 보여준다. */
+    val isInitialLoading: Boolean = false,
     val isRefreshing: Boolean = false,
     val isLoggedIn: Boolean = false,
     val adUnitId: String = "",
