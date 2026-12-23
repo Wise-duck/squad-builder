@@ -111,6 +111,7 @@ fun TeamDetailUi(
             confirmButtonText = stringResource(R.string.team_detail_delete_confirm),
             title = stringResource(R.string.team_detail_delete_title),
             description = stringResource(R.string.team_detail_delete_description, state.teamName),
+            isDestructive = true,
         )
     }
 }

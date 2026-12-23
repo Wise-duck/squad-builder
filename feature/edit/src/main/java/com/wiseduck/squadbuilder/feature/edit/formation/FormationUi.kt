@@ -10,7 +10,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -167,12 +166,8 @@ fun FormationUi(
             confirmButtonText = stringResource(R.string.dialog_delete_text_button),
             dismissButtonText = stringResource(R.string.dialog_cancel_text_button),
             title = stringResource(R.string.formation_delete_confirm_dialog_title),
-            content = {
-                Text(
-                    text = stringResource(R.string.formation_delete_confirm_dialog_description),
-                    color = Color.White,
-                )
-            },
+            description = stringResource(R.string.formation_delete_confirm_dialog_description),
+            isDestructive = true,
         )
     }
 
@@ -212,12 +207,7 @@ fun FormationUi(
             confirmButtonText = stringResource(R.string.dialog_confirm_text_button),
             dismissButtonText = stringResource(R.string.dialog_cancel_text_button),
             title = stringResource(R.string.formation_reset_confirm_dialog_title),
-            content = {
-                Text(
-                    text = stringResource(R.string.formation_reset_confirm_dialog_description),
-                    color = Color.White,
-                )
-            },
+            description = stringResource(R.string.formation_reset_confirm_dialog_description),
         )
     }
 

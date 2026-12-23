@@ -115,6 +115,7 @@ fun ProfileUi(
             confirmButtonText = stringResource(R.string.withdraw_button),
             title = stringResource(R.string.profile_withdraw_title),
             description = stringResource(R.string.profile_withdraw_description),
+            isDestructive = true,
         )
     }
 }
