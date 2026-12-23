@@ -33,6 +33,16 @@ private fun com.wiseduck.squadbuilder.core.ui.component.AdBannerPreview(): kotli
   params:
 
 @Composable
+private fun com.wiseduck.squadbuilder.core.ui.component.DialogButton(text: kotlin.String, containerColor: androidx.compose.ui.graphics.Color, contentColor: androidx.compose.ui.graphics.Color, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - containerColor: STABLE (marked @Stable or @Immutable)
+    - contentColor: STABLE (marked @Stable or @Immutable)
+    - onClick: STABLE (function type)
+
+@Composable
 public fun com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState(title: kotlin.String, description: kotlin.String, buttonText: kotlin.String?, onButtonClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
@@ -92,7 +102,7 @@ public fun com.wiseduck.squadbuilder.core.ui.component.SoccerField(modifier: and
     - content: STABLE (composable function type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog(modifier: androidx.compose.ui.Modifier, onDismissRequest: kotlin.Function0<kotlin.Unit>, onConfirmRequest: kotlin.Function0<kotlin.Unit>, dismissButtonText: kotlin.String?, confirmButtonText: kotlin.String, title: kotlin.String?, description: kotlin.String?, properties: androidx.compose.ui.window.DialogProperties): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog(modifier: androidx.compose.ui.Modifier, onDismissRequest: kotlin.Function0<kotlin.Unit>, onConfirmRequest: kotlin.Function0<kotlin.Unit>, dismissButtonText: kotlin.String?, confirmButtonText: kotlin.String, title: kotlin.String?, description: kotlin.String?, isDestructive: kotlin.Boolean, properties: androidx.compose.ui.window.DialogProperties): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -103,10 +113,11 @@ public fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog(modifi
     - confirmButtonText: STABLE (String is immutable)
     - title: STABLE (class with no mutable properties)
     - description: STABLE (class with no mutable properties)
+    - isDestructive: STABLE (primitive type)
     - properties: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog(modifier: androidx.compose.ui.Modifier, onDismissRequest: kotlin.Function0<kotlin.Unit>, onConfirmRequest: kotlin.Function0<kotlin.Unit>, dismissButtonText: kotlin.String?, confirmButtonText: kotlin.String, title: kotlin.String?, content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, properties: androidx.compose.ui.window.DialogProperties): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog(modifier: androidx.compose.ui.Modifier, onDismissRequest: kotlin.Function0<kotlin.Unit>, onConfirmRequest: kotlin.Function0<kotlin.Unit>, dismissButtonText: kotlin.String?, confirmButtonText: kotlin.String, title: kotlin.String?, isDestructive: kotlin.Boolean, content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, properties: androidx.compose.ui.window.DialogProperties): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -116,11 +127,24 @@ public fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog(modifi
     - dismissButtonText: STABLE (class with no mutable properties)
     - confirmButtonText: STABLE (String is immutable)
     - title: STABLE (class with no mutable properties)
+    - isDestructive: STABLE (primitive type)
     - content: STABLE (composable function type)
     - properties: STABLE (marked @Stable or @Immutable)
 
 @Composable
+private fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialogDestructivePreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
 private fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialogPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialogSingleButtonPreview(): kotlin.Unit
   skippable: true
   restartable: true
   params:
