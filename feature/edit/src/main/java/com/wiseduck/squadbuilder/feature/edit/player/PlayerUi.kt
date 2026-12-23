@@ -141,6 +141,7 @@ private fun PlayerContent(
             confirmButtonText = stringResource(R.string.players_delete_confirm),
             title = stringResource(R.string.players_delete_title),
             description = stringResource(R.string.players_delete_description, player.backNumber, player.name),
+            isDestructive = true,
         )
     }
 }

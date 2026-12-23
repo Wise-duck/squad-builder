@@ -13,6 +13,7 @@ import com.slack.circuit.retained.collectAsRetainedState
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.common.constants.WebViewUrls
+import com.wiseduck.squadbuilder.core.common.di.AdmobBannerId
 import com.wiseduck.squadbuilder.core.common.utils.handleException
 import com.wiseduck.squadbuilder.core.data.api.repository.AuthRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.UserRepository
@@ -32,6 +33,7 @@ class ProfilePresenter @AssistedInject constructor(
     @Assisted private val navigator: Navigator,
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
+    @AdmobBannerId private val admobBannerId: String,
 ) : Presenter<ProfileUiState> {
 
     @CircuitInject(ProfileScreen::class, ActivityRetainedComponent::class)
@@ -47,7 +49,7 @@ class ProfilePresenter @AssistedInject constructor(
         var isLoading by remember { mutableStateOf(false) }
         val loginState by authRepository.loginState.collectAsRetainedState(LoginState.NOT_YET)
         val isLoggedIn = loginState == LoginState.LOGGED_IN
-        var userName by remember { mutableStateOf("익명") }
+        var userName by remember { mutableStateOf<String?>(null) }
         var isLogoutDialogVisible by remember { mutableStateOf(false) }
         var isWithdrawDialogVisible by remember { mutableStateOf(false) }
 
@@ -138,6 +140,7 @@ class ProfilePresenter @AssistedInject constructor(
                 userName = userRepository.getUserName()
             } catch (e: Exception) {
                 Log.e("ProfilePresenter", "유저 이름 로드 실패", e)
+                userName = "익명"
             }
         }
 
@@ -145,6 +148,7 @@ class ProfilePresenter @AssistedInject constructor(
             isLoading = isLoading,
             isLoggedIn = isLoggedIn,
             userName = userName,
+            adUnitId = admobBannerId,
             isLogoutDialogVisible = isLogoutDialogVisible,
             isWithdrawDialogVisible = isWithdrawDialogVisible,
             sideEffect = sideEffect,

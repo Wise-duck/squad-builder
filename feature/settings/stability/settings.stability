@@ -5,6 +5,14 @@
 //   ./gradlew :settings:stabilityDump
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.settings.profile.GuestLoginCard(onLoginClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - onLoginClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 public fun com.wiseduck.squadbuilder.feature.settings.profile.HandleProfileSideEffect(state: com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiState, eventSink: kotlin.Function1<com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiEvent, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
@@ -18,6 +26,14 @@ private fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileContent(st
   restartable: true
   params:
     - state: STABLE (class with no mutable properties)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileHeader(userName: kotlin.String?, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - userName: STABLE (class with no mutable properties)
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
@@ -41,6 +57,12 @@ private fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiGuestPre
   params:
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiNameLoadingPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
 private fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiPreview(): kotlin.Unit
   skippable: true
   restartable: true
@@ -54,6 +76,12 @@ private fun com.wiseduck.squadbuilder.feature.settings.profile.SectionTitle(text
     - text: STABLE (String is immutable)
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.settings.profile.SettingsDivider(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
 private fun com.wiseduck.squadbuilder.feature.settings.profile.SettingsGroup(content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
@@ -61,12 +89,12 @@ private fun com.wiseduck.squadbuilder.feature.settings.profile.SettingsGroup(con
     - content: STABLE (composable function type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.settings.profile.SettingsRow(title: kotlin.String, trailing: kotlin.String?, titleColor: androidx.compose.ui.graphics.Color, onClick: kotlin.Function0<kotlin.Unit>?): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.settings.profile.SettingsRow(title: kotlin.String, titleColor: androidx.compose.ui.graphics.Color, onClick: kotlin.Function0<kotlin.Unit>?, trailing: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - title: STABLE (String is immutable)
-    - trailing: STABLE (class with no mutable properties)
     - titleColor: STABLE (marked @Stable or @Immutable)
     - onClick: STABLE (function type)
+    - trailing: STABLE (composable function type)
 
