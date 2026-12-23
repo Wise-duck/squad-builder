@@ -83,6 +83,7 @@ data class SquadBuilderTypography(
     val headline21Bold: TextStyle = style(21, 28, -0.42f, FontWeight.Bold),
     val headline19Bold: TextStyle = style(19, 26, -0.38f, FontWeight.Bold),
     val headline18Bold: TextStyle = style(18, 24, -0.18f, FontWeight.Bold),
+    val headline17Bold: TextStyle = style(17, 24, -0.51f, FontWeight.Bold),
     val title16Bold: TextStyle = style(16, 22, -0.16f, FontWeight.Bold),
     val title16SemiBold: TextStyle = style(16, 22, -0.16f, FontWeight.SemiBold),
     val body15Bold: TextStyle = style(15, 20, -0.15f, FontWeight.Bold),

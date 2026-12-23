@@ -33,6 +33,9 @@ object SquadColorTokens {
     /** accent 16% — 태그, 추천 카드 배경 */
     val AccentSoft = Color(0x299B5CFF)
 
+    /** 계정 탈퇴처럼 되돌릴 수 없는 동작의 텍스트 */
+    val Danger = Color(0xFFFF6B5E)
+
     /** 필드 선수 기본 유니폼. 팀별 kitColor로 대체됨 */
     val KitField = Color(0xFF8E4DFF)
 
