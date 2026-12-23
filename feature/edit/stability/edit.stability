@@ -567,6 +567,13 @@ public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerList(pl
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
+internal fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerListSkeleton(modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerRow(player: com.wiseduck.squadbuilder.core.model.TeamPlayer, onEditClick: kotlin.Function0<kotlin.Unit>, onDeleteClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true

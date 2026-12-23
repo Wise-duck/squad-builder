@@ -96,6 +96,14 @@ public fun com.wiseduck.squadbuilder.feature.home.component.HomeHeader(modifier:
     - onNoticeClick: STABLE (function type)
 
 @Composable
+internal fun com.wiseduck.squadbuilder.feature.home.component.HomeSkeleton(showTopCard: kotlin.Boolean, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - showTopCard: STABLE (primitive type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 private fun com.wiseduck.squadbuilder.feature.home.component.LineupProgress(counts: kotlin.collections.List<kotlin.Int>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: false
   restartable: true
@@ -198,6 +206,12 @@ public fun com.wiseduck.squadbuilder.feature.home.component.UpcomingMatchCard(ma
     - modifier: STABLE (marked @Stable or @Immutable)
     - today: UNSTABLE (has mutable properties or unstable members)
     - zone: RUNTIME (requires runtime check)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.component.UpcomingMatchCardSkeleton(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
 
 @Composable
 public fun com.wiseduck.squadbuilder.feature.home.component.UpcomingMatchEmptyCard(hasTeam: kotlin.Boolean, recentFormation: com.wiseduck.squadbuilder.core.model.RecentFormation?, onCreateClick: kotlin.Function0<kotlin.Unit>, onRecentClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit

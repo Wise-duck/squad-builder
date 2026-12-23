@@ -23,6 +23,7 @@ import com.wiseduck.squadbuilder.feature.edit.player.component.PlayerFilterBar
 import com.wiseduck.squadbuilder.feature.edit.player.component.PlayerFormSheet
 import com.wiseduck.squadbuilder.feature.edit.player.component.PlayerHeader
 import com.wiseduck.squadbuilder.feature.edit.player.component.PlayerList
+import com.wiseduck.squadbuilder.feature.edit.player.component.PlayerListSkeleton
 import com.wiseduck.squadbuilder.feature.edit.player.mock.fakePlayerUiStateMock
 import com.wiseduck.squadbuilder.feature.screens.PlayerScreen
 import dagger.hilt.android.components.ActivityRetainedComponent
@@ -68,7 +69,9 @@ private fun PlayerContent(
             onAddClick = { state.eventSink(PlayerUiEvent.OnPlayerCreationClick) },
         )
 
-        if (state.players.isEmpty() && !state.isLoading) {
+        if (state.isInitialLoading) {
+            PlayerListSkeleton(modifier = Modifier.weight(1f))
+        } else if (state.players.isEmpty() && !state.isLoading) {
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 MascotEmptyState(
                     title = stringResource(R.string.players_empty_title),

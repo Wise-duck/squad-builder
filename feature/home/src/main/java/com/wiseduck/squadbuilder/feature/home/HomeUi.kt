@@ -18,6 +18,7 @@ import com.wiseduck.squadbuilder.core.ui.component.AdBanner
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndicator
 import com.wiseduck.squadbuilder.feature.home.component.GuestModeHomeUiContent
 import com.wiseduck.squadbuilder.feature.home.component.HomeHeader
+import com.wiseduck.squadbuilder.feature.home.component.HomeSkeleton
 import com.wiseduck.squadbuilder.feature.home.component.TeamCreateSheet
 import com.wiseduck.squadbuilder.feature.home.component.TeamList
 import com.wiseduck.squadbuilder.feature.home.component.TeamPickerSheet
@@ -86,26 +87,33 @@ private fun HomeContent(
             )
         } else {
             Column(modifier = Modifier.fillMaxSize()) {
-                TeamList(
-                    modifier = Modifier.weight(1f),
-                    teams = state.teams,
-                    teamSummaries = state.teamSummaries,
-                    featureFlags = state.featureFlags,
-                    recentFormation = state.recentFormation,
-                    recentShares = state.recentShares,
-                    upcomingMatch = state.upcomingMatch,
-                    nowMillis = nowMillis,
-                    currentSortOption = state.currentSortOption,
-                    isRefreshing = state.isRefreshing,
-                    onRefresh = { state.eventSink(HomeUiEvent.OnRefresh) },
-                    onContinueClick = { state.eventSink(HomeUiEvent.OnContinueRecentFormationClick) },
-                    onCreateMatchClick = { state.eventSink(HomeUiEvent.OnCreateMatchClick) },
-                    onUpcomingMatchClick = { state.eventSink(HomeUiEvent.OnUpcomingMatchClick) },
-                    onRecentShareClick = { state.eventSink(HomeUiEvent.OnRecentShareClick(it)) },
-                    onSortOptionSelected = { state.eventSink(HomeUiEvent.OnSortOptionSelect(it)) },
-                    onTeamClick = { state.eventSink(HomeUiEvent.OnTeamCardClick(it.teamId, it.name)) },
-                    onCreateTeamClick = { state.eventSink(HomeUiEvent.OnAddTeamClick) },
-                )
+                if (state.isInitialLoading) {
+                    HomeSkeleton(
+                        showTopCard = state.featureFlags.matchSchedule,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    TeamList(
+                        modifier = Modifier.weight(1f),
+                        teams = state.teams,
+                        teamSummaries = state.teamSummaries,
+                        featureFlags = state.featureFlags,
+                        recentFormation = state.recentFormation,
+                        recentShares = state.recentShares,
+                        upcomingMatch = state.upcomingMatch,
+                        nowMillis = nowMillis,
+                        currentSortOption = state.currentSortOption,
+                        isRefreshing = state.isRefreshing,
+                        onRefresh = { state.eventSink(HomeUiEvent.OnRefresh) },
+                        onContinueClick = { state.eventSink(HomeUiEvent.OnContinueRecentFormationClick) },
+                        onCreateMatchClick = { state.eventSink(HomeUiEvent.OnCreateMatchClick) },
+                        onUpcomingMatchClick = { state.eventSink(HomeUiEvent.OnUpcomingMatchClick) },
+                        onRecentShareClick = { state.eventSink(HomeUiEvent.OnRecentShareClick(it)) },
+                        onSortOptionSelected = { state.eventSink(HomeUiEvent.OnSortOptionSelect(it)) },
+                        onTeamClick = { state.eventSink(HomeUiEvent.OnTeamCardClick(it.teamId, it.name)) },
+                        onCreateTeamClick = { state.eventSink(HomeUiEvent.OnAddTeamClick) },
+                    )
+                }
                 AdBanner(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -113,7 +121,7 @@ private fun HomeContent(
                     adUnitId = state.adUnitId,
                 )
             }
-            if (state.isLoading) {
+            if (state.isLoading && !state.isInitialLoading) {
                 SquadBuilderLoadingIndicator()
             }
         }
