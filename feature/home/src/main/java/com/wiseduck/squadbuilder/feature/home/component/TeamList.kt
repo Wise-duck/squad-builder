@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -16,7 +18,9 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
@@ -26,7 +30,6 @@ import com.wiseduck.squadbuilder.core.model.RecentSharedLineup
 import com.wiseduck.squadbuilder.core.model.Team
 import com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState
 import com.wiseduck.squadbuilder.feature.home.R
-import com.wiseduck.squadbuilder.feature.home.TeamSortOption
 import com.wiseduck.squadbuilder.feature.home.TeamSummary
 import com.wiseduck.squadbuilder.feature.home.UpcomingMatch
 import kotlinx.collections.immutable.ImmutableList
@@ -49,14 +52,12 @@ fun TeamList(
     recentShares: ImmutableList<RecentSharedLineup>,
     upcomingMatch: UpcomingMatch?,
     nowMillis: Long,
-    currentSortOption: TeamSortOption,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
     onContinueClick: () -> Unit,
     onCreateMatchClick: () -> Unit,
     onUpcomingMatchClick: () -> Unit,
     onRecentShareClick: (RecentSharedLineup) -> Unit,
-    onSortOptionSelected: (TeamSortOption) -> Unit,
     onTeamClick: (Team) -> Unit,
     onCreateTeamClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -105,23 +106,7 @@ fun TeamList(
                 }
             } else {
                 item(key = "teams-title") {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = SquadBuilderTheme.spacing.screenX, end = 12.dp, top = 26.dp, bottom = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.home_team_section_title, teams.size),
-                            style = SquadBuilderTheme.typography.title16Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f),
-                        )
-                        TeamSortDropdown(
-                            currentSortOption = currentSortOption,
-                            onSortOptionSelected = onSortOptionSelected,
-                        )
-                    }
+                    TeamsTitle(onAddClick = onCreateTeamClick)
                 }
                 items(items = teams, key = { it.teamId }) { team ->
                     TeamRow(
@@ -146,6 +131,30 @@ fun TeamList(
 }
 
 @Composable
+private fun TeamsTitle(onAddClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = SquadBuilderTheme.spacing.screenX, end = 4.dp, top = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.home_team_section_title),
+            modifier = Modifier.weight(1f),
+            style = SquadBuilderTheme.typography.title16Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        IconButton(onClick = onAddClick) {
+            Icon(
+                painter = painterResource(com.wiseduck.squadbuilder.core.designsystem.R.drawable.ic_add),
+                contentDescription = stringResource(R.string.home_add_team_description),
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+@Composable
 private fun SectionTitle(text: String, topPadding: Dp = 12.dp) {
     Text(
         text = text,
@@ -158,4 +167,12 @@ private fun SectionTitle(text: String, topPadding: Dp = 12.dp) {
         style = SquadBuilderTheme.typography.title16Bold,
         color = MaterialTheme.colorScheme.onSurface,
     )
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun TeamsTitlePreview() {
+    SquadBuilderTheme {
+        TeamsTitle(onAddClick = {})
+    }
 }

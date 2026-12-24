@@ -1,7 +1,6 @@
 package com.wiseduck.squadbuilder.feature.home.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,15 +42,16 @@ internal fun HomeSkeleton(
                 )
                 UpcomingMatchCardSkeleton()
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = SquadBuilderTheme.spacing.screenX, end = 12.dp, top = 26.dp, bottom = 4.dp)
-                    .height(40.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                ShimmerLine(style = SquadBuilderTheme.typography.title16Bold, widthFraction = 0.25f)
-            }
+            ShimmerLine(
+                style = SquadBuilderTheme.typography.title16Bold,
+                modifier = Modifier.padding(
+                    start = SquadBuilderTheme.spacing.screenX,
+                    end = SquadBuilderTheme.spacing.screenX,
+                    top = 26.dp,
+                    bottom = 12.dp,
+                ),
+                widthFraction = 0.25f,
+            )
             repeat(SKELETON_TEAM_COUNT) {
                 ListRowSkeleton(leadingSize = 44.dp)
             }

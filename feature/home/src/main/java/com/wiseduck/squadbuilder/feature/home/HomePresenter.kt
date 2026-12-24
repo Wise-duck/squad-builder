@@ -34,7 +34,6 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.components.ActivityRetainedComponent
-import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentList
@@ -73,7 +72,6 @@ class HomePresenter @AssistedInject constructor(
         var isRefreshing by remember { mutableStateOf(false) }
         val loginState by authRepository.loginState.collectAsRetainedState(LoginState.NOT_YET)
         val isLoggedIn = loginState == LoginState.LOGGED_IN
-        var currentSortOption by rememberRetained { mutableStateOf(TeamSortOption.LATEST) }
         var teams by rememberRetained { mutableStateOf(persistentListOf<Team>()) }
         var teamsLoadedForLogin by rememberRetained { mutableStateOf<Boolean?>(null) }
         var isTeamCreateSheetVisible by rememberRetained { mutableStateOf(false) }
@@ -133,19 +131,6 @@ class HomePresenter @AssistedInject constructor(
             navigator.goTo(FormationScreen(teamId = team.teamId, teamName = team.name, openMatchInfo = featureFlags.matchSchedule))
         }
 
-        fun sortTeams(
-            teams: List<Team>,
-            sortOption: TeamSortOption,
-        ): PersistentList<Team> {
-            val sortedList =
-                when (sortOption) {
-                    TeamSortOption.LATEST -> teams.sortedByDescending { it.createdAt }
-                    TeamSortOption.NAME -> teams.sortedBy { it.name }
-                }
-
-            return sortedList.toPersistentList()
-        }
-
         fun loadTeams() {
             scope.launch {
                 val forLogin = isLoggedIn
@@ -159,7 +144,7 @@ class HomePresenter @AssistedInject constructor(
 
                 teamRepository.getTeams()
                     .onSuccess { teamModels ->
-                        teams = sortTeams(teamModels, currentSortOption)
+                        teams = teamModels.sortedByDescending { it.createdAt }.toPersistentList()
                         launch {
                             try {
                                 loadTeamSummaries(teamModels)
@@ -182,7 +167,7 @@ class HomePresenter @AssistedInject constructor(
                 .onSuccess { teamModel ->
                     teamRepository.getTeams()
                         .onSuccess { updatedTeamList ->
-                            teams = sortTeams(updatedTeamList, currentSortOption)
+                            teams = updatedTeamList.sortedByDescending { it.createdAt }.toPersistentList()
                             loadTeamSummaries(updatedTeamList)
                         }
                         .onFailure { exception ->
@@ -203,13 +188,6 @@ class HomePresenter @AssistedInject constructor(
             when (event) {
                 HomeUiEvent.InitSideEffect -> {
                     sideEffect = null
-                }
-
-                is HomeUiEvent.OnSortOptionSelect -> {
-                    if (currentSortOption != event.sortOption) {
-                        currentSortOption = event.sortOption
-                        teams = sortTeams(teams, currentSortOption)
-                    }
                 }
 
                 HomeUiEvent.OnRefresh -> {
@@ -332,7 +310,6 @@ class HomePresenter @AssistedInject constructor(
             isRefreshing = isRefreshing,
             isLoggedIn = isLoggedIn,
             adUnitId = admobBannerId,
-            currentSortOption = currentSortOption,
             teams = teams,
             recentFormation = recentFormation,
             isTeamCreateSheetVisible = isTeamCreateSheetVisible,

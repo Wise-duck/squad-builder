@@ -59,9 +59,7 @@ fun HomeUi(
                 .padding(innerPadding),
         ) {
             HomeHeader(
-                showAddButton = state.isLoggedIn,
                 hasUnreadNotice = state.hasUnreadNotice,
-                onAddClick = { state.eventSink(HomeUiEvent.OnAddTeamClick) },
                 onNoticeClick = { state.eventSink(HomeUiEvent.OnNoticeClick) },
             )
             HomeContent(
@@ -102,14 +100,12 @@ private fun HomeContent(
                         recentShares = state.recentShares,
                         upcomingMatch = state.upcomingMatch,
                         nowMillis = nowMillis,
-                        currentSortOption = state.currentSortOption,
                         isRefreshing = state.isRefreshing,
                         onRefresh = { state.eventSink(HomeUiEvent.OnRefresh) },
                         onContinueClick = { state.eventSink(HomeUiEvent.OnContinueRecentFormationClick) },
                         onCreateMatchClick = { state.eventSink(HomeUiEvent.OnCreateMatchClick) },
                         onUpcomingMatchClick = { state.eventSink(HomeUiEvent.OnUpcomingMatchClick) },
                         onRecentShareClick = { state.eventSink(HomeUiEvent.OnRecentShareClick(it)) },
-                        onSortOptionSelected = { state.eventSink(HomeUiEvent.OnSortOptionSelect(it)) },
                         onTeamClick = { state.eventSink(HomeUiEvent.OnTeamCardClick(it.teamId, it.name)) },
                         onCreateTeamClick = { state.eventSink(HomeUiEvent.OnAddTeamClick) },
                     )
