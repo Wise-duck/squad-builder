@@ -2,8 +2,12 @@ package com.wiseduck.squadbuilder.feature.home.notice
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.data.api.repository.RemoteConfigRepository
@@ -16,6 +20,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.components.ActivityRetainedComponent
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.flow.first
 
 class NoticePresenter @AssistedInject constructor(
     @Assisted private val navigator: Navigator,
@@ -33,13 +38,21 @@ class NoticePresenter @AssistedInject constructor(
     override fun present(): NoticeUiState {
         val notices = remember { remoteConfigRepository.getNotices().toPersistentList() }
 
-        // 목록을 열면 모두 읽은 것으로 보고 홈 알림 아이콘의 점을 끈다
-        LaunchedEffect(notices) {
+        var seenNoticeId by rememberRetained { mutableStateOf<Int?>(null) }
+
+        LaunchedEffect(Unit) {
+            if (seenNoticeId == null) seenNoticeId = userRepository.lastSeenNoticeId.first()
             notices.maxOfOrNull { it.id }?.let { userRepository.setLastSeenNoticeId(it) }
         }
 
+        val (newNotices, pastNotices) = remember(notices, seenNoticeId) {
+            notices.partition { it.id > (seenNoticeId ?: Int.MAX_VALUE) }
+        }
+
         return NoticeUiState(
-            notices = notices,
+            isLoading = seenNoticeId == null,
+            newNotices = newNotices.toPersistentList(),
+            pastNotices = pastNotices.toPersistentList(),
             eventSink = { event ->
                 when (event) {
                     NoticeUiEvent.OnBackClick -> navigator.pop()

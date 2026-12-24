@@ -1,6 +1,7 @@
 package com.wiseduck.squadbuilder.core.data.impl.remoteconfig
 
 import com.wiseduck.squadbuilder.core.model.Notice
+import com.wiseduck.squadbuilder.core.model.NoticeType
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -15,7 +16,16 @@ internal fun parseNotices(raw: String): List<Notice> =
         .getOrDefault(emptyList())
         .filter { it.title.isNotBlank() }
         .sortedByDescending { it.id }
-        .map { Notice(id = it.id, title = it.title, body = it.body, date = it.date, url = it.url?.takeIf(String::isNotBlank)) }
+        .map {
+            Notice(
+                id = it.id,
+                title = it.title,
+                body = it.body,
+                date = it.date,
+                url = it.url?.takeIf(String::isNotBlank),
+                type = if (it.type == "update") NoticeType.UPDATE else NoticeType.NOTICE,
+            )
+        }
 
 @Serializable
 private data class NoticeEntry(
@@ -24,6 +34,7 @@ private data class NoticeEntry(
     val body: String = "",
     val date: String = "",
     val url: String? = null,
+    val type: String? = null,
 )
 
 private val json = Json { ignoreUnknownKeys = true }

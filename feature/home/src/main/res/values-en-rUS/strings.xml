@@ -57,4 +57,9 @@ to build lineups for each quarter</string>
     <string name="notice_title">Notifications</string>
     <string name="notice_empty_title">No new notifications</string>
     <string name="notice_empty_description">Updates and announcements show up here</string>
+    <string name="notice_section_new">New</string>
+    <string name="notice_section_past">Earlier</string>
+    <string name="notice_detail">View details</string>
+    <string name="notice_date_pattern">MMM d</string>
+    <string name="notice_date_pattern_with_year">MMM d, yyyy</string>
 </resources>

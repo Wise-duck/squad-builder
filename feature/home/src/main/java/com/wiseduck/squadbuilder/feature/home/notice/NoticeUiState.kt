@@ -7,7 +7,9 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 data class NoticeUiState(
-    val notices: ImmutableList<Notice> = persistentListOf(),
+    val isLoading: Boolean = false,
+    val newNotices: ImmutableList<Notice> = persistentListOf(),
+    val pastNotices: ImmutableList<Notice> = persistentListOf(),
     val eventSink: (NoticeUiEvent) -> Unit,
 ) : CircuitUiState
 

@@ -225,17 +225,47 @@ public fun com.wiseduck.squadbuilder.feature.home.component.UpcomingMatchEmptyCa
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.NewDot(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeIcon(type: com.wiseduck.squadbuilder.core.model.NoticeType): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - type: STABLE (class with no mutable properties)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeList(newNotices: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.Notice>, pastNotices: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.Notice>, onNoticeClick: kotlin.Function1<com.wiseduck.squadbuilder.core.model.Notice, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - newNotices: STABLE (known stable type)
+    - pastNotices: STABLE (known stable type)
+    - onNoticeClick: STABLE (function type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeMeta(notice: com.wiseduck.squadbuilder.core.model.Notice): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - notice: STABLE (marked @Stable or @Immutable)
+
+@Composable
 public fun com.wiseduck.squadbuilder.feature.home.notice.NoticePresenter.present(): com.wiseduck.squadbuilder.feature.home.notice.NoticeUiState
   skippable: true
   restartable: true
   params:
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeRow(notice: com.wiseduck.squadbuilder.core.model.Notice, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeRow(notice: com.wiseduck.squadbuilder.core.model.Notice, isNew: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - notice: STABLE (marked @Stable or @Immutable)
+    - isNew: STABLE (primitive type)
     - onClick: STABLE (function type)
 
 @Composable
@@ -245,6 +275,12 @@ public fun com.wiseduck.squadbuilder.feature.home.notice.NoticeUi(state: com.wis
   params:
     - state: STABLE (class with no mutable properties)
     - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeUiAllSeenPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
 
 @Composable
 private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeUiEmptyPreview(): kotlin.Unit
@@ -257,4 +293,11 @@ private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeUiPreview(): kot
   skippable: true
   restartable: true
   params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.SectionHeader(text: kotlin.String): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
 
