@@ -28,7 +28,7 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 
 /** 로고 크기 단계. 홈 상단은 작게, 시작 화면은 크게 쓴다. */
 enum class SquadLogoSize(val mascot: Int, val text: Int, val gap: Int) {
-    Small(mascot = 30, text = 17, gap = 6),
+    Small(mascot = 37, text = 21, gap = 7),
     Large(mascot = 40, text = 22, gap = 8),
 }
 

@@ -38,6 +38,7 @@ fun HomeHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .padding(bottom = 8.dp)
             .height(SquadTopBarHeight)
             .padding(start = SquadBuilderTheme.spacing.screenX, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
