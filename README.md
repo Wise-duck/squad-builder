@@ -77,5 +77,5 @@
 |Design|
 |:---:|
 |[@hyusik.design](https://www.instagram.com/hyusik.design/)|
-|<img width="144" src="https://scontent-icn2-1.cdninstagram.com/v/t51.2885-19/475348482_2141655122966981_7215952192477918698_n.jpg?stp=dst-jpg_s320x320_tt6&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLmRqYW5nby4xMDgwLmMyIn0&_nc_ht=scontent-icn2-1.cdninstagram.com&_nc_cat=105&_nc_oc=Q6cZ2QGSQQlD0KXUoAuIDj-343qyl6bw14rqXHUPb6HlMk3SJFInsvk3eTlku_vAz8a44wo&_nc_ohc=8RDyUPGz_yQQ7kNvwEl5Xrt&_nc_gid=4znsyDOfnpSRz9D2KiQqcg&edm=AOQ1c0wBAAAA&ccb=7-5&oh=00_AfjfTFKHHKwjWW-5mUeq-FJWi-9R49-tph0ID8N2TzFqwQ&oe=692987C0&_nc_sid=8b3546">|
+|<img width="144" src="https://scontent-ssn1-1.cdninstagram.com/v/t51.82787-19/892724844_17940614388389077_7599278596624579864_n.jpg?_nc_cat=106&_nc_map=urlgen_bucketless&ig_cache_key=GGzmNTXVFKzL5Lw-ABh9CfWeD3ZpbmNDAQAB0j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=qrZY2p3GBhYQ7kNvwGhM5p_&_nc_oc=AdruVPpGYnns5dv9gvFIE4kqeX4DuBidJZQOmIkOv3yyBKKNccM0hWbCsNT0hjrFW1c&_nc_zt=24&_nc_ht=scontent-ssn1-1.cdninstagram.com&_nc_gid=K-PvzUpLb335Sl85sQUfaw&_nc_ss=7a7a8&_nc_ct=FQQlChUKLDwVAhUCAAAA&oh=00_AQUvQw3dRHKyP9Zk2ouF3ZxzOzZlNUwxhoLYeCMEm2qk-A&oe=6B325609">|
 |온보딩 캐릭터 제작|
