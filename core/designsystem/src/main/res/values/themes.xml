@@ -3,7 +3,7 @@
     <style name="Theme.SquadBuilder" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@android:color/black</item>
     </style>
-    <style name="Theme.App.Starting" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.App.Starting" parent="Theme.SquadBuilder">
         <item name="android:windowIsTranslucent">true</item>
     </style>
 </resources>

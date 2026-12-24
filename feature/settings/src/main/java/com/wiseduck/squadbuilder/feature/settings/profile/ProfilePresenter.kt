@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.retained.collectAsRetainedState
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.common.constants.WebViewUrls
@@ -49,7 +50,7 @@ class ProfilePresenter @AssistedInject constructor(
         var isLoading by remember { mutableStateOf(false) }
         val loginState by authRepository.loginState.collectAsRetainedState(LoginState.NOT_YET)
         val isLoggedIn = loginState == LoginState.LOGGED_IN
-        var userName by remember { mutableStateOf<String?>(null) }
+        var userName by rememberRetained { mutableStateOf<String?>(null) }
         var isLogoutDialogVisible by remember { mutableStateOf(false) }
         var isWithdrawDialogVisible by remember { mutableStateOf(false) }
 
@@ -84,7 +85,7 @@ class ProfilePresenter @AssistedInject constructor(
                             .onSuccess {
                                 isLoading = false
                                 userRepository.setUsername("")
-                                navigator.resetRoot(HomeScreen)
+                                navigator.resetRoot(HomeScreen, Navigator.StateOptions(clear = true))
                             }
                             .onFailure { exception ->
                                 isLoading = false
@@ -108,7 +109,7 @@ class ProfilePresenter @AssistedInject constructor(
                                 // 로그아웃과 같이 사용자 정보를 지우고 홈으로 보낸다(기존에는 성공해도 화면에 그대로 남았다)
                                 isLoading = false
                                 userRepository.setUsername("")
-                                navigator.resetRoot(HomeScreen)
+                                navigator.resetRoot(HomeScreen, Navigator.StateOptions(clear = true))
                             }
                             .onFailure { exception ->
                                 isLoading = false
@@ -124,7 +125,7 @@ class ProfilePresenter @AssistedInject constructor(
                 }
 
                 is ProfileUiEvent.OnTabSelect -> {
-                    navigator.resetRoot(event.screen)
+                    navigator.resetRoot(event.screen, Navigator.StateOptions.SaveAndRestore)
                 }
 
                 ProfileUiEvent.OnPrivacyPolicyButtonClick -> {
