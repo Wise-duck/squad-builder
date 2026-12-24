@@ -112,7 +112,7 @@
     <string name="players_sheet_name">Name</string>
     <string name="players_sheet_name_hint">e.g. Son Heung-min</string>
     <string name="players_sheet_position">Position</string>
-    <string name="players_sheet_duplicate">#%1$d %2$s already uses this number. You can still save.</string>
+    <string name="players_sheet_duplicate">#%1$d %2$s already uses this number.</string>
     <string name="players_sheet_submit_add">Add</string>
     <string name="players_sheet_submit_edit">Save</string>
     <string name="players_delete_title">Delete player</string>

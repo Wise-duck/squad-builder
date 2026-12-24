@@ -26,15 +26,13 @@ import com.wiseduck.squadbuilder.core.ui.component.SquadTopBarHeight
 import com.wiseduck.squadbuilder.feature.home.R
 
 /**
- * 홈 상단: 보라 셔츠 + "squad" 로고, 오른쪽에 새 팀(+)과 알림.
+ * 홈 상단: 캐릭터 + "squad builder" 로고, 오른쪽에 알림.
  * 알림 아이콘의 점은 읽지 않은 공지가 있다는 뜻이다.
  */
 @Composable
 fun HomeHeader(
     modifier: Modifier = Modifier,
-    showAddButton: Boolean = true,
     hasUnreadNotice: Boolean = false,
-    onAddClick: () -> Unit = {},
     onNoticeClick: () -> Unit = {},
 ) {
     Row(
@@ -46,15 +44,6 @@ fun HomeHeader(
     ) {
         SquadLogo()
         Spacer(modifier = Modifier.weight(1f))
-        if (showAddButton) {
-            IconButton(onClick = onAddClick) {
-                Icon(
-                    painter = painterResource(com.wiseduck.squadbuilder.core.designsystem.R.drawable.ic_add),
-                    contentDescription = stringResource(R.string.home_add_team_description),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-        }
         IconButton(onClick = onNoticeClick) {
             Box {
                 Icon(

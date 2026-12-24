@@ -92,7 +92,7 @@ class FormationPresenter @AssistedInject constructor(
         var isResetConfirmDialogVisible by rememberRetained { mutableStateOf(false) }
         var isPlayerQuarterStatusVisible by rememberRetained { mutableStateOf(false) }
         var isShareSheetVisible by rememberRetained { mutableStateOf(false) }
-        var shareSelection by rememberRetained { mutableStateOf<ShareSelection>(ShareSelection.Quarters(persistentSetOf(1))) }
+        var shareSelection by rememberRetained { mutableStateOf<ShareSelection>(ShareSelection.Quarters(persistentSetOf(1, 2, 3, 4))) }
         var shareExportTarget by remember { mutableStateOf<ShareTarget?>(null) }
 
         val teamId = screen.teamId
@@ -304,8 +304,7 @@ class FormationPresenter @AssistedInject constructor(
                 }
 
                 is FormationUiEvent.OnFormationShareClick -> {
-                    // 처음에는 지금 보고 있던 쿼터 하나만 켠 상태로 연다
-                    shareSelection = ShareSelection.Quarters(persistentSetOf(currentQuarter))
+                    shareSelection = ShareSelection.Quarters(persistentSetOf(1, 2, 3, 4))
                     isShareSheetVisible = true
                 }
 

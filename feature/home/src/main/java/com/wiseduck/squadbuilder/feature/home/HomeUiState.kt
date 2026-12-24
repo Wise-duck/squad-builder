@@ -21,7 +21,6 @@ data class HomeUiState(
     val isRefreshing: Boolean = false,
     val isLoggedIn: Boolean = false,
     val adUnitId: String = "",
-    val currentSortOption: TeamSortOption = TeamSortOption.LATEST,
     val teams: ImmutableList<Team> = persistentListOf(),
     /** 아직 있는 팀의 기록일 때만 채운다. */
     val recentFormation: RecentFormation? = null,
@@ -55,11 +54,6 @@ sealed interface HomeSideEffect {
     ) : HomeSideEffect
 }
 
-enum class TeamSortOption {
-    LATEST,
-    NAME,
-}
-
 sealed interface HomeUiEvent : CircuitUiEvent {
     data object InitSideEffect : HomeUiEvent
 
@@ -67,10 +61,6 @@ sealed interface HomeUiEvent : CircuitUiEvent {
 
     data class OnTeamCreateButtonClick(
         val teamName: String,
-    ) : HomeUiEvent
-
-    data class OnSortOptionSelect(
-        val sortOption: TeamSortOption,
     ) : HomeUiEvent
 
     data class OnTeamCardClick(

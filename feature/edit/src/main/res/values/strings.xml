@@ -111,7 +111,7 @@
     <string name="players_sheet_name">이름</string>
     <string name="players_sheet_name_hint">예: 손흥민</string>
     <string name="players_sheet_position">포지션</string>
-    <string name="players_sheet_duplicate">이미 %1$d번 %2$s 선수가 있어요. 그대로 저장할 수 있어요.</string>
+    <string name="players_sheet_duplicate">이미 %1$d번 %2$s 선수가 있어요.</string>
     <string name="players_sheet_submit_add">추가</string>
     <string name="players_sheet_submit_edit">저장</string>
     <string name="players_delete_title">선수 삭제</string>

@@ -9,10 +9,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -30,7 +35,6 @@ import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
-// 디자인 탭바 82pt 중 홈 인디케이터 영역(22pt)을 뺀 높이. 인디케이터 영역은 navigationBarsPadding이 맡는다
 private val TabBarHeight = 60.dp
 
 @Composable
@@ -59,8 +63,9 @@ fun SquadBuilderBottomBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(TabBarHeight),
-                verticalAlignment = Alignment.CenterVertically,
+                    .height(TabBarHeight)
+                    .padding(horizontal = SquadBuilderTheme.spacing.screenX, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 tabs.forEach { tab ->
                     BottomBarItem(
@@ -82,36 +87,33 @@ private fun RowScope.BottomBarItem(
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
-    Box(
+    val color = if (isSelected) MaterialTheme.colorScheme.onSurface else SquadColorTokens.TextTertiary
+
+    Row(
         modifier = Modifier
             .weight(1f)
+            .fillMaxHeight()
+            .clip(CircleShape)
+            .background(if (isSelected) SquadColorTokens.Surface2 else Color.Transparent)
             .clickable(
                 onClick = onClick,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
             ),
-        contentAlignment = Alignment.Center,
+        horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            // 선택된 탭은 흰색, 나머지는 흐린 회색. 보라 강조색은 화면 안의 주요 동작에만 쓴다.
-            val color = if (isSelected) MaterialTheme.colorScheme.onSurface else SquadColorTokens.TextTertiary
-
-            Icon(
-                painter = painterResource(tab.iconResId),
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-                tint = color,
-            )
-            Spacer(modifier = Modifier.height(3.dp))
-            Text(
-                text = stringResource(tab.labelResId),
-                color = color,
-                style = SquadBuilderTheme.typography.caption105SemiBold,
-            )
-        }
+        Icon(
+            painter = painterResource(if (isSelected) tab.selectedIconResId else tab.iconResId),
+            contentDescription = null,
+            modifier = Modifier.size(21.dp),
+            tint = color,
+        )
+        Text(
+            text = stringResource(tab.labelResId),
+            color = color,
+            style = SquadBuilderTheme.typography.label1SemiBold,
+        )
     }
 }
 
