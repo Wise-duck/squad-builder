@@ -64,7 +64,7 @@ public fun com.wiseduck.squadbuilder.core.ui.component.MiniPitch(points: kotlinx
     - numbers: STABLE (known stable type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.ui.component.PlayerChip(position: kotlin.String, number: kotlin.String?, name: kotlin.String, modifier: androidx.compose.ui.Modifier, isEmpty: kotlin.Boolean, playedQuarters: kotlinx.collections.immutable.ImmutableSet<kotlin.Int>, kitColor: androidx.compose.ui.graphics.Color?, isPickTarget: kotlin.Boolean, isDragging: kotlin.Boolean): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.ui.component.PlayerChip(position: kotlin.String, number: kotlin.String?, name: kotlin.String, modifier: androidx.compose.ui.Modifier, isEmpty: kotlin.Boolean, playedQuarters: kotlinx.collections.immutable.ImmutableSet<kotlin.Int>, kitColor: androidx.compose.ui.graphics.Color?, isSelected: kotlin.Boolean, isDragging: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -75,7 +75,7 @@ public fun com.wiseduck.squadbuilder.core.ui.component.PlayerChip(position: kotl
     - isEmpty: STABLE (primitive type)
     - playedQuarters: STABLE (known stable type)
     - kitColor: STABLE (marked @Stable or @Immutable)
-    - isPickTarget: STABLE (primitive type)
+    - isSelected: STABLE (primitive type)
     - isDragging: STABLE (primitive type)
 
 @Composable
