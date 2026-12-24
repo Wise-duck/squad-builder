@@ -52,6 +52,10 @@
 
     <string name="success_toast_message">Success</string>
 
+    <string name="formation_leave_dialog_title">You have unsaved changes</string>
+    <string name="formation_leave_dialog_description">If you leave now, your changes will be lost.</string>
+    <string name="formation_leave_dialog_leave">Leave</string>
+    <string name="formation_leave_dialog_save">Save</string>
     <string name="formation_reset_confirm_dialog_title">Reset Formation</string>
     <string name="formation_reset_confirm_dialog_description">Are you sure you want to reset this formation?</string>
 

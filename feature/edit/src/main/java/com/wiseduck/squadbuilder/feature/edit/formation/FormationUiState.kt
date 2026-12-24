@@ -59,6 +59,8 @@ data class FormationUiState(
     val currentFormationId: Int? = null,
     val currentFormationName: String = "",
     val isSaveDialogVisible: Boolean = false,
+    val hasUnsavedChanges: Boolean = false,
+    val isLeaveDialogVisible: Boolean = false,
     val availablePlayers: ImmutableList<TeamPlayer> = persistentListOf(),
     val deleteConfirmationState: DeleteConfirmationState = DeleteConfirmationState(),
     val sideEffect: FormationSideEffect? = null,
@@ -90,6 +92,9 @@ sealed interface FormationUiEvent : CircuitUiEvent {
     data object InitSideEffect : FormationUiEvent
 
     data object OnBackClick : FormationUiEvent
+    data object OnLeaveWithoutSaving : FormationUiEvent
+    data object OnSaveBeforeLeaving : FormationUiEvent
+    data object OnDismissLeaveDialog : FormationUiEvent
     data object OnFormationListClick : FormationUiEvent
     data object OnFormationResetClick : FormationUiEvent
     data object OnFormationSaveClick : FormationUiEvent
