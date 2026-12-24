@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.wiseduck.squadbuilder.core.designsystem.theme.MainBg
 import com.wiseduck.squadbuilder.core.designsystem.theme.Neutral800
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
+import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.designsystem.theme.White
 import com.wiseduck.squadbuilder.core.ui.R
 
@@ -45,7 +46,7 @@ fun WebViewHeader(
                 Icon(
                     painter = painterResource(R.drawable.ic_back),
                     contentDescription = "Back Icon",
-                    tint = White,
+                    tint = SquadColorTokens.TextSecondary,
                 )
             }
             Spacer(
