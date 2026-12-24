@@ -33,8 +33,8 @@ data class WebViewScreen(
 ) : SquadBuilderScreen
 
 enum class WebViewType(val analyticsName: String) {
-    PRIVACY_POLICY("privacy_policy"),
-    NOTICE_DETAIL("notice_detail"),
+    PRIVACY_POLICY(AnalyticsScreens.PRIVACY_POLICY),
+    NOTICE_DETAIL(AnalyticsScreens.NOTICE_DETAIL),
 }
 
 @Parcelize
@@ -67,14 +67,14 @@ data class PlayerScreen(
  */
 val SquadBuilderScreen.analyticsName: String
     get() = when (this) {
-        SplashScreen -> "splash"
-        OnboardingScreen -> "onboarding"
-        LoginScreen -> "login"
-        HomeScreen -> "home"
-        ProfileScreen -> "profile"
-        NoticeScreen -> "notice"
+        SplashScreen -> AnalyticsScreens.SPLASH
+        OnboardingScreen -> AnalyticsScreens.ONBOARDING
+        LoginScreen -> AnalyticsScreens.LOGIN
+        HomeScreen -> AnalyticsScreens.HOME
+        ProfileScreen -> AnalyticsScreens.PROFILE
+        NoticeScreen -> AnalyticsScreens.NOTICE
         is WebViewScreen -> type.analyticsName
-        is TeamDetailScreen -> "team_detail"
-        is FormationScreen -> "formation"
-        is PlayerScreen -> "player"
+        is TeamDetailScreen -> AnalyticsScreens.TEAM_DETAIL
+        is FormationScreen -> AnalyticsScreens.FORMATION
+        is PlayerScreen -> AnalyticsScreens.PLAYER
     }
