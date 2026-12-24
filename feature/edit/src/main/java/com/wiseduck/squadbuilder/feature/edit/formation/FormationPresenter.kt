@@ -13,6 +13,7 @@ import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
+import com.wiseduck.squadbuilder.core.common.analytics.AnalyticsEvents
 import com.wiseduck.squadbuilder.core.common.analytics.AnalyticsService
 import com.wiseduck.squadbuilder.core.common.utils.UiText
 import com.wiseduck.squadbuilder.core.common.utils.handleException
@@ -78,11 +79,6 @@ class FormationPresenter @AssistedInject constructor(
             screen: FormationScreen,
             navigator: Navigator,
         ): FormationPresenter
-    }
-
-    private companion object {
-        const val FORMATION_SHARE_SUCCESS = "formation_share_success"
-        const val TOTAL_IMAGES = "total_images"
     }
 
     @Composable
@@ -330,7 +326,10 @@ class FormationPresenter @AssistedInject constructor(
                     if (event.filePaths.isEmpty()) {
                         sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.multiple_share_capture_error))
                     } else {
-                        analyticsService.logEvent(FORMATION_SHARE_SUCCESS, params = mapOf(TOTAL_IMAGES to event.filePaths.size))
+                        analyticsService.logEvent(
+                            AnalyticsEvents.FormationShareSuccess.NAME,
+                            params = mapOf(AnalyticsEvents.FormationShareSuccess.TOTAL_IMAGES to event.filePaths.size),
+                        )
                         // 저장된 라인업만 홈의 "최근 공유한 라인업"에 남긴다(다시 열 수 있어야 하므로)
                         val formationId = currentFormationId
                         if (formationId != null) {
