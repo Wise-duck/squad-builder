@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,12 +38,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
@@ -51,6 +54,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -61,12 +65,19 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.ui.component.SquadTopBar
 import com.wiseduck.squadbuilder.feature.edit.R
+import kotlinx.coroutines.launch
+import kotlin.math.absoluteValue
 import com.wiseduck.squadbuilder.core.designsystem.R as DesignSystemR
 
 /** 내보내기 대상: 갤러리 저장 또는 카카오톡 공유. */
 enum class ShareTarget { GALLERY, KAKAO }
 
 private const val FRAMES_TO_WAIT_BEFORE_CAPTURE = 2
+private const val NEIGHBOR_SCALE = 0.9f
+private const val NEIGHBOR_ALPHA = 0.5f
+private val SingleSidePadding = 18.dp
+private val PeekSidePadding = 34.dp
+private val CardSpacing = 10.dp
 private val KakaoYellow = SquadColorTokens.BrandKakao
 private val KakaoText = Color(0xFF191600)
 
@@ -129,7 +140,7 @@ fun ShareSheet(
                     onNavigationClick = onDismiss,
                 )
 
-                Preview(content = content, cards = cards, modifier = Modifier.weight(1f))
+                SharePreview(content = content, cards = cards, modifier = Modifier.weight(1f))
 
                 ShareOptions(selection = selection, onToggleQuarter = onToggleQuarter, onSelectAllQuarters = onSelectAllQuarters)
 
@@ -178,7 +189,7 @@ fun ShareSheet(
 }
 
 @Composable
-private fun Preview(content: ShareContent, cards: List<QuarterShareCard?>, modifier: Modifier = Modifier) {
+private fun SharePreview(content: ShareContent, cards: List<QuarterShareCard?>, modifier: Modifier = Modifier) {
     if (cards.isEmpty()) {
         Box(modifier = modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
             Text(
@@ -190,25 +201,49 @@ private fun Preview(content: ShareContent, cards: List<QuarterShareCard?>, modif
         return
     }
     val pagerState = rememberPagerState { cards.size }
+    val scope = rememberCoroutineScope()
+    val sidePadding = if (cards.size > 1) PeekSidePadding else SingleSidePadding
     Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp),
-        ) { page ->
-            BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                // 카드는 항상 같은 크기로 그리고 화면에 맞게 축소만 한다(캡처 결과와 미리보기가 같도록)
-                val scale = minOf(maxWidth / ShareCardWidth, maxHeight / ShareCardHeight, 1f)
-                Box(modifier = Modifier.size(ShareCardWidth * scale, ShareCardHeight * scale).clip(RoundedCornerShape(14.dp))) {
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp)) {
+            val cardScale = minOf((maxWidth - sidePadding * 2) / ShareCardWidth, maxHeight / ShareCardHeight, 1f)
+            val cardWidth = ShareCardWidth * cardScale
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = (maxWidth - cardWidth) / 2),
+                pageSpacing = CardSpacing,
+            ) { page ->
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Box(
                         modifier = Modifier
-                            .requiredSize(ShareCardWidth, ShareCardHeight)
+                            .size(cardWidth, ShareCardHeight * cardScale)
                             .graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                            },
+                                val offset = (page - pagerState.currentPage - pagerState.currentPageOffsetFraction).coerceIn(-1f, 1f)
+                                val distance = offset.absoluteValue
+                                scaleX = 1f - (1f - NEIGHBOR_SCALE) * distance
+                                scaleY = scaleX
+                                alpha = 1f - (1f - NEIGHBOR_ALPHA) * distance
+                                transformOrigin = TransformOrigin(if (offset > 0f) 0f else 1f, 0.5f)
+                            }
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable(
+                                interactionSource = null,
+                                indication = null,
+                                enabled = page != pagerState.currentPage,
+                                onClick = { scope.launch { pagerState.animateScrollToPage(page) } },
+                            ),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        CardFor(content = content, card = cards[page])
+                        Box(
+                            modifier = Modifier
+                                .requiredSize(ShareCardWidth, ShareCardHeight)
+                                .graphicsLayer {
+                                    scaleX = cardScale
+                                    scaleY = cardScale
+                                },
+                        ) {
+                            CardFor(content = content, card = cards[page])
+                        }
                     }
                 }
             }
@@ -291,5 +326,22 @@ private fun CaptureLayer(
             runCatching { layer.toImageBitmap().saveToDisk(context, names[index]) }.getOrNull()
         }
         onCaptured(paths)
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 520, showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun SharePreviewSinglePreview() {
+    SquadBuilderTheme {
+        SharePreview(content = previewContent, cards = previewContent.quarters)
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 520, showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun SharePreviewMultiplePreview() {
+    SquadBuilderTheme {
+        val first = previewContent.quarters.first()
+        SharePreview(content = previewContent, cards = listOf(first, first.copy(quarter = 2), first.copy(quarter = 3)))
     }
 }

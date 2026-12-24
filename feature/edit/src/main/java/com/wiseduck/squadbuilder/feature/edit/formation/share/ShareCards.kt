@@ -287,7 +287,7 @@ private fun SharePitch(
     }
 }
 
-private val previewContent = ShareContent(
+internal val previewContent = ShareContent(
     teamName = "FC 와이즈덕",
     formationName = "12/20 vs 강남 유나이티드",
     quarters = persistentListOf(

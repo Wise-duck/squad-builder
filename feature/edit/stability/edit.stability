@@ -421,15 +421,6 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.share.CardFrame(tea
     - body: STABLE (composable function type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.edit.formation.share.Preview(content: com.wiseduck.squadbuilder.feature.edit.formation.share.ShareContent, cards: kotlin.collections.List<com.wiseduck.squadbuilder.feature.edit.formation.share.QuarterShareCard?>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
-  skippable: false
-  restartable: true
-  params:
-    - content: STABLE (marked @Stable or @Immutable)
-    - cards: RUNTIME (requires runtime check)
-    - modifier: STABLE (marked @Stable or @Immutable)
-
-@Composable
 private fun com.wiseduck.squadbuilder.feature.edit.formation.share.Progress(color: androidx.compose.ui.graphics.Color): kotlin.Unit
   skippable: true
   restartable: true
@@ -462,6 +453,15 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.share.SharePitch(pl
     - players: STABLE (known stable type)
     - shirtSize: STABLE (marked @Stable or @Immutable)
     - showNames: STABLE (primitive type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.edit.formation.share.SharePreview(content: com.wiseduck.squadbuilder.feature.edit.formation.share.ShareContent, cards: kotlin.collections.List<com.wiseduck.squadbuilder.feature.edit.formation.share.QuarterShareCard?>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: false
+  restartable: true
+  params:
+    - content: STABLE (marked @Stable or @Immutable)
+    - cards: RUNTIME (requires runtime check)
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
