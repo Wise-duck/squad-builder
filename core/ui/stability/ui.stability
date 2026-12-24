@@ -163,6 +163,34 @@ private fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndic
   params:
 
 @Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadDropdownMenu(expanded: kotlin.Boolean, onDismissRequest: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - expanded: STABLE (primitive type)
+    - onDismissRequest: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - content: STABLE (composable function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadDropdownMenuDivider(modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadDropdownMenuItem(text: kotlin.String, icon: kotlin.Int, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, isDestructive: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - icon: STABLE (primitive type)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - isDestructive: STABLE (primitive type)
+
+@Composable
 public fun com.wiseduck.squadbuilder.core.ui.component.SquadTopBar(modifier: androidx.compose.ui.Modifier, title: kotlin.String?, subtitle: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, navigationIcon: kotlin.Int?, navigationDescription: kotlin.String, onNavigationClick: kotlin.Function0<kotlin.Unit>, titleSideInset: androidx.compose.ui.unit.Dp, actions: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.RowScope, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
