@@ -53,7 +53,7 @@ private const val MAX_BACK_NUMBER_DIGITS = 2
 
 /**
  * 선수 추가·수정 공용 바텀시트. 추가와 수정이 같은 시트라 사용법이 하나다.
- * 같은 등번호가 있으면 경고만 하고 저장은 허용한다(조기축구에서는 게스트가 같은 번호를 입기도 한다).
+ * 같은 등번호가 있으면 미리 알려준다.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
