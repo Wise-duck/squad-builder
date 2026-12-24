@@ -15,7 +15,7 @@ import com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerLine
 import com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerProvider
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 
-private const val SKELETON_ROW_COUNT = 2
+private const val SKELETON_ROW_COUNT = 1
 private const val SKELETON_COLUMN_COUNT = 2
 
 @Composable
