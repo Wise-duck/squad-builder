@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,8 +54,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -78,6 +82,10 @@ private const val NEIGHBOR_ALPHA = 0.5f
 private val SingleSidePadding = 18.dp
 private val PeekSidePadding = 34.dp
 private val CardSpacing = 10.dp
+private val PageDotSize = 5.dp
+private val PageDotSpacing = 4.dp
+private val PageDotsTopGap = 14.dp
+private val PageDotsAreaHeight = PageDotsTopGap + PageDotSize
 private val KakaoYellow = SquadColorTokens.BrandKakao
 private val KakaoText = Color(0xFF191600)
 
@@ -140,9 +148,11 @@ fun ShareSheet(
                     onNavigationClick = onDismiss,
                 )
 
-                SharePreview(content = content, cards = cards, modifier = Modifier.weight(1f))
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                    SharePreview(content = content, cards = cards, modifier = Modifier.weight(1f, fill = false))
 
-                ShareOptions(selection = selection, onToggleQuarter = onToggleQuarter, onSelectAllQuarters = onSelectAllQuarters)
+                    ShareOptions(selection = selection, onToggleQuarter = onToggleQuarter, onSelectAllQuarters = onSelectAllQuarters)
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 24.dp),
@@ -190,70 +200,111 @@ fun ShareSheet(
 
 @Composable
 private fun SharePreview(content: ShareContent, cards: List<QuarterShareCard?>, modifier: Modifier = Modifier) {
-    if (cards.isEmpty()) {
-        Box(modifier = modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-            Text(
-                text = stringResource(R.string.share_hint_quarters),
-                style = SquadBuilderTheme.typography.label1Medium,
-                color = SquadColorTokens.TextTertiary,
-            )
+    BoxWithConstraints(modifier = modifier.fillMaxWidth().padding(top = 8.dp)) {
+        val availableWidth = maxWidth
+        val maxCardHeight = maxHeight - PageDotsAreaHeight
+        val singleCardScale = shareCardScale(availableWidth - SingleSidePadding * 2, maxCardHeight)
+        Box(
+            modifier = Modifier.fillMaxWidth().height(ShareCardHeight * singleCardScale + PageDotsAreaHeight),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            when (cards.size) {
+                0 -> Text(
+                    text = stringResource(R.string.share_hint_quarters),
+                    modifier = Modifier.align(Alignment.Center),
+                    style = SquadBuilderTheme.typography.label1Medium,
+                    color = SquadColorTokens.TextTertiary,
+                )
+
+                else -> ShareCardPager(
+                    content = content,
+                    cards = cards,
+                    availableWidth = availableWidth,
+                    cardScale = if (cards.size > 1) shareCardScale(availableWidth - PeekSidePadding * 2, maxCardHeight) else singleCardScale,
+                )
+            }
         }
-        return
     }
+}
+
+private fun shareCardScale(maxWidth: Dp, maxHeight: Dp): Float =
+    minOf(maxWidth / ShareCardWidth, maxHeight / ShareCardHeight, 1f)
+
+@Composable
+private fun ShareCardPager(
+    content: ShareContent,
+    cards: List<QuarterShareCard?>,
+    availableWidth: Dp,
+    cardScale: Float,
+) {
     val pagerState = rememberPagerState { cards.size }
     val scope = rememberCoroutineScope()
-    val sidePadding = if (cards.size > 1) PeekSidePadding else SingleSidePadding
-    Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp)) {
-            val cardScale = minOf((maxWidth - sidePadding * 2) / ShareCardWidth, maxHeight / ShareCardHeight, 1f)
-            val cardWidth = ShareCardWidth * cardScale
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = (maxWidth - cardWidth) / 2),
-                pageSpacing = CardSpacing,
-            ) { page ->
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Box(
-                        modifier = Modifier
-                            .size(cardWidth, ShareCardHeight * cardScale)
-                            .graphicsLayer {
-                                val offset = (page - pagerState.currentPage - pagerState.currentPageOffsetFraction).coerceIn(-1f, 1f)
-                                val distance = offset.absoluteValue
-                                scaleX = 1f - (1f - NEIGHBOR_SCALE) * distance
-                                scaleY = scaleX
-                                alpha = 1f - (1f - NEIGHBOR_ALPHA) * distance
-                                transformOrigin = TransformOrigin(if (offset > 0f) 0f else 1f, 0.5f)
-                            }
-                            .clip(RoundedCornerShape(14.dp))
-                            .clickable(
-                                interactionSource = null,
-                                indication = null,
-                                enabled = page != pagerState.currentPage,
-                                onClick = { scope.launch { pagerState.animateScrollToPage(page) } },
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .requiredSize(ShareCardWidth, ShareCardHeight)
-                                .graphicsLayer {
-                                    scaleX = cardScale
-                                    scaleY = cardScale
-                                },
-                        ) {
-                            CardFor(content = content, card = cards[page])
-                        }
+    val cardWidth = ShareCardWidth * cardScale
+    val cardHeight = ShareCardHeight * cardScale
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxWidth().height(cardHeight),
+            contentPadding = PaddingValues(horizontal = (availableWidth - cardWidth) / 2),
+            pageSpacing = CardSpacing,
+        ) { page ->
+            Box(
+                modifier = Modifier
+                    .size(cardWidth, cardHeight)
+                    .graphicsLayer {
+                        val offset = (page - pagerState.currentPage - pagerState.currentPageOffsetFraction).coerceIn(-1f, 1f)
+                        val distance = offset.absoluteValue
+                        scaleX = 1f - (1f - NEIGHBOR_SCALE) * distance
+                        scaleY = scaleX
+                        alpha = 1f - (1f - NEIGHBOR_ALPHA) * distance
+                        transformOrigin = TransformOrigin(if (offset > 0f) 0f else 1f, 0.5f)
                     }
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable(
+                        interactionSource = null,
+                        indication = null,
+                        enabled = page != pagerState.currentPage,
+                        onClick = { scope.launch { pagerState.animateScrollToPage(page) } },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .requiredSize(ShareCardWidth, ShareCardHeight)
+                        .graphicsLayer {
+                            scaleX = cardScale
+                            scaleY = cardScale
+                        },
+                ) {
+                    CardFor(content = content, card = cards[page])
                 }
             }
         }
         if (cards.size > 1) {
-            Text(
-                text = stringResource(R.string.share_page_indicator, pagerState.currentPage + 1, cards.size),
-                modifier = Modifier.padding(top = 8.dp),
-                style = SquadBuilderTheme.typography.caption1Regular,
-                color = SquadColorTokens.TextTertiary,
+            PageDots(
+                pageCount = cards.size,
+                currentPage = pagerState.currentPage,
+                modifier = Modifier.padding(top = PageDotsTopGap),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PageDots(pageCount: Int, currentPage: Int, modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.share_page_indicator, currentPage + 1, pageCount)
+    Row(
+        modifier = modifier.semantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(PageDotSpacing),
+    ) {
+        repeat(pageCount) { page ->
+            Box(
+                modifier = Modifier
+                    .size(PageDotSize)
+                    .background(
+                        color = if (page == currentPage) SquadColorTokens.Accent else SquadColorTokens.TextTertiary,
+                        shape = CircleShape,
+                    ),
             )
         }
     }
@@ -276,7 +327,7 @@ private fun ShareOptions(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 16.dp),
+            .padding(start = 18.dp, end = 18.dp, top = 24.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
         for (quarter in 1..4) {
@@ -343,5 +394,13 @@ private fun SharePreviewMultiplePreview() {
     SquadBuilderTheme {
         val first = previewContent.quarters.first()
         SharePreview(content = previewContent, cards = listOf(first, first.copy(quarter = 2), first.copy(quarter = 3)))
+    }
+}
+
+@Preview(widthDp = 360, showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun PageDotsPreview() {
+    SquadBuilderTheme {
+        PageDots(pageCount = 4, currentPage = 1, modifier = Modifier.padding(16.dp))
     }
 }
