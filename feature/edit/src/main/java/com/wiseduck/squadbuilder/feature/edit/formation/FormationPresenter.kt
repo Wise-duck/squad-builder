@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.res.stringResource
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.retained.rememberRetained
@@ -26,15 +27,16 @@ import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
 import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.core.model.Placement
-import com.wiseduck.squadbuilder.core.model.PlacementSaveModel
 import com.wiseduck.squadbuilder.core.model.RecentSharedLineup
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.feature.edit.R
+import com.wiseduck.squadbuilder.feature.edit.formation.data.LineupSnapshot
 import com.wiseduck.squadbuilder.feature.edit.formation.data.asEmptySlot
 import com.wiseduck.squadbuilder.feature.edit.formation.data.assignedCountByQuarter
 import com.wiseduck.squadbuilder.feature.edit.formation.data.benchFor
 import com.wiseduck.squadbuilder.feature.edit.formation.data.createDefaultPlayers
 import com.wiseduck.squadbuilder.feature.edit.formation.data.getPositionForCoordinates
+import com.wiseduck.squadbuilder.feature.edit.formation.data.lineupSnapshot
 import com.wiseduck.squadbuilder.feature.edit.formation.data.mergeWithDefaultSlots
 import com.wiseduck.squadbuilder.feature.edit.formation.data.nextSlotToFill
 import com.wiseduck.squadbuilder.feature.edit.formation.data.normalized
@@ -42,6 +44,7 @@ import com.wiseduck.squadbuilder.feature.edit.formation.data.playedQuartersByPla
 import com.wiseduck.squadbuilder.feature.edit.formation.data.suggestBalanceSwap
 import com.wiseduck.squadbuilder.feature.edit.formation.data.suggestLineupName
 import com.wiseduck.squadbuilder.feature.edit.formation.data.thumbnailPoints
+import com.wiseduck.squadbuilder.feature.edit.formation.data.toSaveModels
 import com.wiseduck.squadbuilder.feature.edit.formation.data.withPlayerInSlot
 import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSelection
 import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareTarget
@@ -62,6 +65,7 @@ import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentMap
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class FormationPresenter @AssistedInject constructor(
@@ -121,6 +125,9 @@ class FormationPresenter @AssistedInject constructor(
         var currentFormationId by rememberRetained { mutableStateOf<Int?>(null) }
         var currentFormationName by rememberRetained { mutableStateOf("") }
         val formationDefaultName = stringResource(R.string.formation_default_name)
+        var savedSnapshot by rememberRetained { mutableStateOf(LineupSnapshot()) }
+        var isLeaveDialogVisible by rememberRetained { mutableStateOf(false) }
+        var isLeavingAfterSave by rememberRetained { mutableStateOf(false) }
 
         var draggedPlayerInitialPosition by remember { mutableStateOf<Placement?>(null) }
         var deleteConfirmationState by rememberRetained { mutableStateOf(DeleteConfirmationState()) }
@@ -147,6 +154,13 @@ class FormationPresenter @AssistedInject constructor(
             }
         }
 
+        fun currentSnapshot(): LineupSnapshot = lineupSnapshot(
+            placementsByQuarter = allPlacements.put(currentQuarter, players),
+            referees = allReferees,
+            name = currentFormationName,
+            matchInfo = matchInfo.takeIf { isMatchScheduleEnabled },
+        )
+
         fun resetFormation() {
             allPlacements = persistentMapOf(
                 1 to createDefaultPlayers(1).toPersistentList(),
@@ -161,6 +175,7 @@ class FormationPresenter @AssistedInject constructor(
             matchInfo = null
             isMatchInfoEdited = false
             isResetConfirmDialogVisible = false
+            savedSnapshot = currentSnapshot()
         }
 
         suspend fun getFormationList() {
@@ -175,15 +190,6 @@ class FormationPresenter @AssistedInject constructor(
         }
 
         fun buildFormationSaveRequest(formationDefaultName: String): FormationSaveModel {
-            val placements =
-                allPlacements.flatMap { (quarter, players) ->
-                    players.mapNotNull { placement ->
-                        placement.playerId?.let { playerId ->
-                            PlacementSaveModel(playerId, quarter, (placement.coordX * 1000).toInt(), (placement.coordY * 1000).toInt())
-                        }
-                    }
-                }
-
             val refereesMap = allReferees.mapKeys { (quarter, _) ->
                 quarter.toString()
             }
@@ -191,7 +197,7 @@ class FormationPresenter @AssistedInject constructor(
             return FormationSaveModel(
                 teamId = teamId,
                 name = currentFormationName.trim().ifBlank { suggestLineupName(matchInfo) ?: formationDefaultName },
-                placements = placements,
+                placements = allPlacements.toSaveModels(),
                 referees = refereesMap,
                 matchInfo = matchInfo?.normalized().takeIf { isMatchScheduleEnabled },
                 clearMatch = isMatchScheduleEnabled && isMatchInfoEdited,
@@ -199,8 +205,10 @@ class FormationPresenter @AssistedInject constructor(
         }
 
         suspend fun createFormation(request: FormationSaveModel) {
+            val saving = currentSnapshot().copy(name = request.name)
             formationRepository.createFormation(request)
                 .onSuccess { createdId ->
+                    savedSnapshot = saving
                     sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.success_toast_message))
                     // 방금 만든 포메이션을 현재 포메이션으로 잡아서, 다시 저장하면 새로 만들지 않고 수정되게 한다
                     currentFormationId = createdId
@@ -216,8 +224,10 @@ class FormationPresenter @AssistedInject constructor(
 
         suspend fun updateFormation(request: FormationSaveModel) {
             val formationId = currentFormationId!!
+            val saving = currentSnapshot().copy(name = request.name)
             formationRepository.updateFormation(formationId, request)
                 .onSuccess {
+                    savedSnapshot = saving
                     sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.success_toast_message))
                     currentFormationName = request.name
                     isMatchInfoEdited = false
@@ -238,6 +248,7 @@ class FormationPresenter @AssistedInject constructor(
                     if (currentFormationId == formationId) {
                         currentFormationId = null
                         currentFormationName = ""
+                        savedSnapshot = LineupSnapshot()
                     }
                 }
                 .onFailure { exception ->
@@ -270,6 +281,7 @@ class FormationPresenter @AssistedInject constructor(
                     matchInfo = formationDetail.matchInfo
                     isMatchInfoEdited = false
                     isListModalVisible = false
+                    savedSnapshot = currentSnapshot()
                     recentFormationRepository.record(teamId, teamName, formationDetail.formationId, formationDetail.name)
                 }
                 .onFailure { exception ->
@@ -282,6 +294,16 @@ class FormationPresenter @AssistedInject constructor(
             val initialFormationId = screen.initialFormationId
             if (initialFormationId != null && currentFormationId == null) {
                 changeFormation(initialFormationId)
+            }
+        }
+
+        fun openSaveSheet() {
+            val isCurrentQuarterFullyAssigned = players.size == 11 && players.all { it.playerId != null }
+            if (isCurrentQuarterFullyAssigned) {
+                isSaveDialogVisible = true
+            } else {
+                isLeavingAfterSave = false
+                sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.formation_save_alert))
             }
         }
 
@@ -306,7 +328,22 @@ class FormationPresenter @AssistedInject constructor(
                 }
 
                 FormationUiEvent.OnBackClick -> {
+                    if (currentSnapshot() == savedSnapshot) navigator.pop() else isLeaveDialogVisible = true
+                }
+
+                FormationUiEvent.OnLeaveWithoutSaving -> {
+                    isLeaveDialogVisible = false
                     navigator.pop()
+                }
+
+                FormationUiEvent.OnSaveBeforeLeaving -> {
+                    isLeaveDialogVisible = false
+                    isLeavingAfterSave = true
+                    openSaveSheet()
+                }
+
+                FormationUiEvent.OnDismissLeaveDialog -> {
+                    isLeaveDialogVisible = false
                 }
 
                 FormationUiEvent.OnFormationResetClick -> {
@@ -380,15 +417,7 @@ class FormationPresenter @AssistedInject constructor(
                 }
 
                 FormationUiEvent.OnFormationSaveClick -> {
-                    val isCurrentQuarterFullyAssigned =
-                        players.size == 11 &&
-                            players.all { it.playerId != null }
-
-                    if (isCurrentQuarterFullyAssigned) {
-                        isSaveDialogVisible = true
-                    } else {
-                        sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.formation_save_alert))
-                    }
+                    openSaveSheet()
                 }
 
                 FormationUiEvent.OnRegisterPlayersClick -> {
@@ -601,6 +630,12 @@ class FormationPresenter @AssistedInject constructor(
                         } finally {
                             isLoading = false
                         }
+                        val canLeave = isLeavingAfterSave && currentSnapshot() == savedSnapshot
+                        isLeavingAfterSave = false
+                        if (canLeave) {
+                            snapshotFlow { sideEffect }.first { it == null }
+                            navigator.pop()
+                        }
                     }
                 }
 
@@ -618,6 +653,7 @@ class FormationPresenter @AssistedInject constructor(
 
                 FormationUiEvent.OnDismissFormationSaveDialog -> {
                     isSaveDialogVisible = false
+                    isLeavingAfterSave = false
                 }
             }
         }
@@ -676,6 +712,8 @@ class FormationPresenter @AssistedInject constructor(
             currentFormationId = currentFormationId,
             currentFormationName = currentFormationName,
             isSaveDialogVisible = isSaveDialogVisible,
+            hasUnsavedChanges = currentSnapshot() != savedSnapshot,
+            isLeaveDialogVisible = isLeaveDialogVisible,
             availablePlayers = benchPlayers,
             deleteConfirmationState = deleteConfirmationState,
             isMatchScheduleEnabled = isMatchScheduleEnabled,

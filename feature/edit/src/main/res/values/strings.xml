@@ -53,6 +53,10 @@
 
     <string name="success_toast_message">성공</string>
 
+    <string name="formation_leave_dialog_title">저장하지 않은 변경사항이 있어요</string>
+    <string name="formation_leave_dialog_description">지금 나가면 바꾼 내용이 사라져요.</string>
+    <string name="formation_leave_dialog_leave">나가기</string>
+    <string name="formation_leave_dialog_save">저장하기</string>
     <string name="formation_reset_confirm_dialog_title">포메이션 초기화</string>
     <string name="formation_reset_confirm_dialog_description">정말로 포메이션을 초기화하시겠습니까?</string>
     <!-- 포메이션 보드 리디자인 -->
@@ -148,9 +152,18 @@
     <string name="match_opponent_placeholder">예: 강남 유나이티드</string>
     <string name="match_place">장소</string>
     <string name="match_place_placeholder">예: 탄천 풋살장</string>
-    <string name="match_clear">경기 일정 지우기</string>
-    <string name="match_picker_confirm">확인</string>
-    <string name="match_picker_cancel">취소</string>
+    <string name="match_picker_clear">지우기</string>
+    <string name="match_picker_title">경기 날짜와 시간</string>
+    <string name="match_picker_back">경기 정보로 돌아가기</string>
+    <string name="match_picker_unset">선택</string>
+    <string name="match_picker_this_saturday">이번 토요일</string>
+    <string name="match_picker_this_sunday">이번 일요일</string>
+    <string name="match_picker_next_saturday">다음 토요일</string>
+    <string name="match_picker_next_sunday">다음 일요일</string>
+    <string name="match_picker_previous_month">이전 달</string>
+    <string name="match_picker_next_month">다음 달</string>
+    <string name="match_picker_am">오전</string>
+    <string name="match_picker_pm">오후</string>
     <string name="match_sheet_title">경기 정보</string>
     <string name="match_sheet_description">라인업을 저장할 때 함께 저장돼요</string>
     <string name="match_sheet_done">완료</string>

@@ -1,5 +1,6 @@
 package com.wiseduck.squadbuilder.feature.edit.formation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
+import com.wiseduck.squadbuilder.core.designsystem.ComponentPreview
 import com.wiseduck.squadbuilder.core.designsystem.DevicePreview
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
@@ -50,6 +52,7 @@ fun FormationUi(
     modifier: Modifier = Modifier,
 ) {
     HandleFormationSideEffect(state = state)
+    BackHandler(enabled = state.hasUnsavedChanges) { state.eventSink(FormationUiEvent.OnBackClick) }
 
     SquadBuilderScaffold(
         modifier = modifier.fillMaxSize(),
@@ -164,6 +167,14 @@ fun FormationUi(
         )
     }
 
+    if (state.isLeaveDialogVisible) {
+        LeaveDialog(
+            onSaveClick = { state.eventSink(FormationUiEvent.OnSaveBeforeLeaving) },
+            onLeaveClick = { state.eventSink(FormationUiEvent.OnLeaveWithoutSaving) },
+            onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissLeaveDialog) },
+        )
+    }
+
     if (state.isSaveDialogVisible) {
         FormationSaveSheet(
             name = state.currentFormationName,
@@ -217,6 +228,23 @@ fun FormationUi(
             onDismiss = { state.eventSink(FormationUiEvent.OnDismissShareSheet) },
         )
     }
+}
+
+@Composable
+private fun LeaveDialog(
+    onSaveClick: () -> Unit,
+    onLeaveClick: () -> Unit,
+    onDismissRequest: () -> Unit,
+) {
+    SquadBuilderDialog(
+        onConfirmRequest = onSaveClick,
+        onDismissRequest = onDismissRequest,
+        onDismissButtonClick = onLeaveClick,
+        confirmButtonText = stringResource(R.string.formation_leave_dialog_save),
+        dismissButtonText = stringResource(R.string.formation_leave_dialog_leave),
+        title = stringResource(R.string.formation_leave_dialog_title),
+        description = stringResource(R.string.formation_leave_dialog_description),
+    )
 }
 
 @Composable
@@ -289,5 +317,13 @@ private fun FormationUiFilledSlotSelectedPreview() {
                 selectedSlotId = slotId,
             ),
         )
+    }
+}
+
+@ComponentPreview
+@Composable
+private fun LeaveDialogPreview() {
+    SquadBuilderTheme {
+        LeaveDialog(onSaveClick = {}, onLeaveClick = {}, onDismissRequest = {})
     }
 }

@@ -33,6 +33,7 @@ fun SquadBuilderDialog(
     description: String? = null,
     isDestructive: Boolean = false,
     properties: DialogProperties = DialogProperties(),
+    onDismissButtonClick: () -> Unit = onDismissRequest,
 ) {
     SquadBuilderDialog(
         modifier = modifier,
@@ -52,6 +53,7 @@ fun SquadBuilderDialog(
             }
         },
         properties = properties,
+        onDismissButtonClick = onDismissButtonClick,
     )
 }
 
@@ -66,6 +68,7 @@ fun SquadBuilderDialog(
     isDestructive: Boolean = false,
     content: @Composable (() -> Unit)? = null,
     properties: DialogProperties = DialogProperties(),
+    onDismissButtonClick: () -> Unit = onDismissRequest,
 ) {
     Dialog(
         onDismissRequest = { onDismissRequest() },
@@ -97,7 +100,7 @@ fun SquadBuilderDialog(
                         text = it,
                         containerColor = SquadColorTokens.Surface3,
                         contentColor = SquadColorTokens.TextPrimary,
-                        onClick = onDismissRequest,
+                        onClick = onDismissButtonClick,
                     )
                 }
                 DialogButton(
