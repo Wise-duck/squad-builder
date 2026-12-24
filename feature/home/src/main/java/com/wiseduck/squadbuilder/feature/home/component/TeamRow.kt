@@ -34,13 +34,13 @@ import java.time.LocalDate
 fun TeamRow(
     team: Team,
     summary: TeamSummary?,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(enabled = onClick != null, onClick = { onClick?.invoke() })
             .padding(horizontal = SquadBuilderTheme.spacing.screenX, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -50,7 +50,7 @@ fun SquadLogo(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(size.gap.dp),
     ) {
-        LogoMascot(height = size.mascot.dp)
+        SquadMascot(height = size.mascot.dp)
         LogoWordmark(fontSize = size.text)
     }
 }
@@ -62,7 +62,7 @@ fun SquadSplashLogo(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        LogoMascot(height = 190.dp)
+        SquadMascot(height = 190.dp)
         LogoWordmark(fontSize = 34)
     }
 }
@@ -81,10 +81,13 @@ private fun LogoWordmark(fontSize: Int) {
 }
 
 @Composable
-private fun LogoMascot(height: Dp) {
+fun SquadMascot(
+    height: Dp,
+    modifier: Modifier = Modifier,
+) {
     val scale = height / MASCOT_HEIGHT
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(width = scale * MASCOT_WIDTH, height = height)
             .clipToBounds(),
     ) {

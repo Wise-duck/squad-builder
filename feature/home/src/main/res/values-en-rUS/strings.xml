@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_screen_header_title">My teams</string>
 
-    <string name="guest_mode_team_list_empty">Log in to create teams\nand save lineups for each quarter</string>
-    <string name="login_text_button">Login</string>
+    <string name="guest_home_title">Match this week?\nStart with the lineup</string>
+    <string name="guest_home_description">Log in to create teams and save lineups</string>
+    <string name="guest_sample_label">Example</string>
+    <string name="guest_sample_team">FC Wiseduck</string>
+    <string name="guest_sample_opponent">Gangnam United</string>
+    <string name="guest_sample_place">Tancheon futsal court</string>
+    <string name="login_text_button">Log in to get started</string>
 
     <string name="logged_in_team_list_empty">Create your first team</string>
 

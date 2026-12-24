@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="profile_screen_header_title">내 정보</string>
 
     <string name="profile_card_title">계정 정보</string>
     <string name="profile_card_name_label">이름</string>
@@ -21,9 +20,9 @@
     <string name="profile_section_info">정보</string>
     <string name="profile_section_account">계정</string>
     <string name="profile_app_version">앱 버전</string>
-    <string name="profile_guest_title">로그인하면 팀을 만들 수 있어요</string>
-    <string name="profile_guest_description">팀과 선수를 등록하고\n쿼터별 라인업을 저장해 보세요</string>
-    <string name="profile_guest_button">로그인하기</string>
+    <string name="profile_guest_title">로그인해 주세요</string>
+    <string name="profile_guest_description">팀과 라인업을 저장할 수 있어요</string>
+    <string name="profile_guest_button">로그인</string>
     <string name="profile_logout_title">로그아웃</string>
     <string name="profile_logout_description">로그아웃할까요?</string>
     <string name="profile_withdraw_title">계정 탈퇴</string>

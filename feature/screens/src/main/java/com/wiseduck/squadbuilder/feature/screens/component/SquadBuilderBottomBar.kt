@@ -23,12 +23,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wiseduck.squadbuilder.core.designsystem.DevicePreview
+import com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadMascot
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
@@ -36,6 +38,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
 private val TabBarHeight = 60.dp
+private const val UNSELECTED_MASCOT_ALPHA = 0.4f
 
 @Composable
 fun SquadBuilderBottomBar(
@@ -103,12 +106,20 @@ private fun RowScope.BottomBarItem(
         horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            painter = painterResource(if (isSelected) tab.selectedIconResId else tab.iconResId),
-            contentDescription = null,
-            modifier = Modifier.size(21.dp),
-            tint = color,
-        )
+        val iconResId = if (isSelected) tab.selectedIconResId else tab.iconResId
+        if (iconResId != null) {
+            Icon(
+                painter = painterResource(iconResId),
+                contentDescription = null,
+                modifier = Modifier.size(21.dp),
+                tint = color,
+            )
+        } else {
+            SquadMascot(
+                height = 28.dp,
+                modifier = Modifier.alpha(if (isSelected) 1f else UNSELECTED_MASCOT_ALPHA),
+            )
+        }
         Text(
             text = stringResource(tab.labelResId),
             color = color,

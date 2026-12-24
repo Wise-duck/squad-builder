@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_screen_header_title">내 팀</string>
 
-    <string name="guest_mode_team_list_empty">로그인하면 팀을 만들고\n쿼터별 라인업을 저장할 수 있어요</string>
-    <string name="login_text_button">로그인하러 가기</string>
+    <string name="guest_home_title">이번 주 경기,\n라인업부터 짜볼까요?</string>
+    <string name="guest_home_description">로그인하면 팀을 만들고 라인업을 저장할 수 있어요</string>
+    <string name="guest_sample_label">예시</string>
+    <string name="guest_sample_team">FC 와이즈덕</string>
+    <string name="guest_sample_opponent">강남 유나이티드</string>
+    <string name="guest_sample_place">탄천 풋살장</string>
+    <string name="login_text_button">로그인하고 시작하기</string>
 
     <string name="logged_in_team_list_empty">첫 팀을 만들어 보세요</string>
 
