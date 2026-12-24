@@ -11,4 +11,7 @@ data class Notice(
     /** 표시용 날짜 (예: 2026.12.19). */
     val date: String,
     val url: String? = null,
+    val type: NoticeType = NoticeType.NOTICE,
 )
+
+enum class NoticeType { UPDATE, NOTICE }

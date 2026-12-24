@@ -57,4 +57,9 @@
     <string name="notice_title">알림</string>
     <string name="notice_empty_title">새 알림이 없어요</string>
     <string name="notice_empty_description">업데이트 소식과 공지를 여기서 알려드려요</string>
+    <string name="notice_section_new">새 소식</string>
+    <string name="notice_section_past">지난 소식</string>
+    <string name="notice_detail">자세히 보기</string>
+    <string name="notice_date_pattern">M월 d일</string>
+    <string name="notice_date_pattern_with_year">yyyy년 M월 d일</string>
 </resources>
