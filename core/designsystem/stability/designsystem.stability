@@ -124,12 +124,33 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt(nu
     - castShadow: STABLE (primitive type)
 
 @Composable
+private fun com.wiseduck.squadbuilder.core.designsystem.component.logo.LogoMascot(height: androidx.compose.ui.unit.Dp): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - height: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.core.designsystem.component.logo.LogoWordmark(fontSize: kotlin.Int): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - fontSize: STABLE (primitive type)
+
+@Composable
 public fun com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadLogo(modifier: androidx.compose.ui.Modifier, size: com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadLogoSize): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - modifier: STABLE (marked @Stable or @Immutable)
     - size: STABLE (class with no mutable properties)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadSplashLogo(modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
 public fun com.wiseduck.squadbuilder.core.designsystem.component.pill.SquadPill(text: kotlin.String, selected: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, role: androidx.compose.ui.semantics.Role): kotlin.Unit
