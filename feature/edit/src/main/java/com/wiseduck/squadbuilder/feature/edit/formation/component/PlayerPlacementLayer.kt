@@ -35,8 +35,6 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 
 // 포메이션 전환·교체 때 칩 이동 (디자인 메모: dampingRatio 0.65, StiffnessMediumLow)
 private val PlacementSpring = spring<Dp>(dampingRatio = 0.65f, stiffness = Spring.StiffnessMediumLow)
@@ -96,36 +94,32 @@ fun PlayerPlacementLayer(
                     modifier = Modifier
                         .scale(scaleFactor)
                         .pointerInput(player.slotId) {
-                            coroutineScope {
-                                launch {
-                                    detectDragGestures(
-                                        onDragStart = {
-                                            draggingSlotId = player.slotId
-                                            currentOnDragStart(player.slotId)
-                                        },
-                                        onDrag = { change, dragAmount ->
-                                            change.consume()
-                                            val deltaX = dragAmount.x / currentFieldWidth.toPx()
-                                            val deltaY = dragAmount.y / currentFieldHeight.toPx()
-                                            currentOnDrag(player.slotId, deltaX, deltaY)
-                                        },
-                                        onDragCancel = { draggingSlotId = null },
-                                        onDragEnd = {
-                                            draggingSlotId = null
-                                            haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                            val chipScale = currentScaleFactor
-                                            val relativeChipWidth = (originalChipWidth.toPx() * chipScale) / currentFieldWidth.toPx()
-                                            val relativeChipHeight = (originalChipHeight.toPx() * chipScale) / currentFieldHeight.toPx()
-                                            currentOnDragEnd(player.slotId, relativeChipWidth, relativeChipHeight)
-                                        },
-                                    )
-                                }
-                                launch {
-                                    detectTapGestures(
-                                        onTap = { currentOnClick(player.slotId) },
-                                    )
-                                }
-                            }
+                            detectTapGestures(
+                                onTap = { currentOnClick(player.slotId) },
+                            )
+                        }
+                        .pointerInput(player.slotId) {
+                            detectDragGestures(
+                                onDragStart = {
+                                    draggingSlotId = player.slotId
+                                    currentOnDragStart(player.slotId)
+                                },
+                                onDrag = { change, dragAmount ->
+                                    change.consume()
+                                    val deltaX = dragAmount.x / currentFieldWidth.toPx()
+                                    val deltaY = dragAmount.y / currentFieldHeight.toPx()
+                                    currentOnDrag(player.slotId, deltaX, deltaY)
+                                },
+                                onDragCancel = { draggingSlotId = null },
+                                onDragEnd = {
+                                    draggingSlotId = null
+                                    haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                                    val chipScale = currentScaleFactor
+                                    val relativeChipWidth = (originalChipWidth.toPx() * chipScale) / currentFieldWidth.toPx()
+                                    val relativeChipHeight = (originalChipHeight.toPx() * chipScale) / currentFieldHeight.toPx()
+                                    currentOnDragEnd(player.slotId, relativeChipWidth, relativeChipHeight)
+                                },
+                            )
                         },
                     // 저장된 playerPosition은 예전 좌표 기준일 수 있어서, 지금 서 있는 위치로 자리를 판단한다.
                     // 골키퍼 셔츠는 골문 앞에 선 선수가 입는다.
