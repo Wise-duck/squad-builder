@@ -131,7 +131,7 @@
     <string name="share_card_quarter_label">%dQ</string>
     <string name="share_option_quarter">%dQ</string>
     <string name="share_option_all">4쿼터 모아보기</string>
-    <string name="share_page_indicator">%1$d / %2$d</string>
+    <string name="share_page_indicator">%2$d장 중 %1$d번째</string>
     <string name="share_hint_quarters">공유할 쿼터를 켜 주세요. 켠 쿼터마다 한 장씩 공유돼요.</string>
     <string name="share_save">이미지 저장</string>
     <string name="share_kakao">카카오톡 공유</string>

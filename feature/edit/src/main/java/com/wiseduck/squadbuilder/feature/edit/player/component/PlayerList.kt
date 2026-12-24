@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
@@ -21,6 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +43,8 @@ import com.wiseduck.squadbuilder.feature.edit.player.groupByRosterPosition
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import com.wiseduck.squadbuilder.core.ui.R as CoreUiR
+
+private val TopFadeHeight = 12.dp
 
 @Composable
 fun PlayerSearchField(
@@ -101,7 +108,7 @@ fun PlayerFilterChips(
             start = SquadBuilderTheme.spacing.screenX,
             end = SquadBuilderTheme.spacing.screenX,
             top = 12.dp,
-            bottom = 4.dp,
+            bottom = 12.dp,
         ),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -138,12 +145,22 @@ fun PlayerList(
         return
     }
 
-    LazyColumn(modifier = modifier.fillMaxSize()) {
-        groups.forEach { (position, groupPlayers) ->
+    val listState = rememberLazyListState()
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .topFade(listState),
+        state = listState,
+    ) {
+        groups.forEachIndexed { index, (position, groupPlayers) ->
             item(key = "group-$position") {
                 Text(
                     text = groupLabel(position, groupPlayers.size),
-                    modifier = Modifier.padding(start = SquadBuilderTheme.spacing.screenX, top = 18.dp, bottom = 2.dp),
+                    modifier = Modifier.padding(
+                        start = SquadBuilderTheme.spacing.screenX,
+                        top = if (index == 0) 10.dp else 18.dp,
+                        bottom = 2.dp,
+                    ),
                     style = SquadBuilderTheme.typography.label2SemiBold,
                     color = SquadColorTokens.TextTertiary,
                 )
@@ -158,6 +175,17 @@ fun PlayerList(
         }
         item(key = "bottom") { Box(modifier = Modifier.height(24.dp)) }
     }
+}
+
+private fun Modifier.topFade(listState: LazyListState): Modifier = drawWithContent {
+    drawContent()
+    val fadeHeight = TopFadeHeight.toPx()
+    val scrolled = if (listState.firstVisibleItemIndex > 0) fadeHeight else listState.firstVisibleItemScrollOffset.toFloat()
+    drawRect(
+        brush = Brush.verticalGradient(colors = listOf(SquadColorTokens.Bg, Color.Transparent), endY = fadeHeight),
+        size = size.copy(height = fadeHeight),
+        alpha = (scrolled / fadeHeight).coerceIn(0f, 1f),
+    )
 }
 
 @Composable

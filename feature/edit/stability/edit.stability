@@ -431,6 +431,15 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.share.CardFrame(tea
     - body: STABLE (composable function type)
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.edit.formation.share.PageDots(pageCount: kotlin.Int, currentPage: kotlin.Int, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - pageCount: STABLE (primitive type)
+    - currentPage: STABLE (primitive type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 private fun com.wiseduck.squadbuilder.feature.edit.formation.share.Progress(color: androidx.compose.ui.graphics.Color): kotlin.Unit
   skippable: true
   restartable: true
@@ -445,6 +454,16 @@ public fun com.wiseduck.squadbuilder.feature.edit.formation.share.QuarterShareCa
     - content: STABLE (marked @Stable or @Immutable)
     - card: STABLE (marked @Stable or @Immutable)
     - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.edit.formation.share.ShareCardPager(content: com.wiseduck.squadbuilder.feature.edit.formation.share.ShareContent, cards: kotlin.collections.List<com.wiseduck.squadbuilder.feature.edit.formation.share.QuarterShareCard?>, availableWidth: androidx.compose.ui.unit.Dp, cardScale: kotlin.Float): kotlin.Unit
+  skippable: false
+  restartable: true
+  params:
+    - content: STABLE (marked @Stable or @Immutable)
+    - cards: RUNTIME (requires runtime check)
+    - availableWidth: STABLE (marked @Stable or @Immutable)
+    - cardScale: STABLE (primitive type)
 
 @Composable
 private fun com.wiseduck.squadbuilder.feature.edit.formation.share.ShareOptions(selection: com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSelection, onToggleQuarter: kotlin.Function1<kotlin.Int, kotlin.Unit>, onSelectAllQuarters: kotlin.Function0<kotlin.Unit>): kotlin.Unit
