@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,7 +26,11 @@ import com.wiseduck.squadbuilder.core.designsystem.component.tag.PositionTag
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
+import com.wiseduck.squadbuilder.core.ui.component.SquadDropdownMenu
+import com.wiseduck.squadbuilder.core.ui.component.SquadDropdownMenuDivider
+import com.wiseduck.squadbuilder.core.ui.component.SquadDropdownMenuItem
 import com.wiseduck.squadbuilder.feature.edit.R
+import com.wiseduck.squadbuilder.core.ui.R as CoreUiR
 
 /**
  * 선수 한 줄: 보드와 같은 셔츠(등번호) · 이름 · 포지션 태그 · ⋯ 메뉴.
@@ -75,24 +76,24 @@ fun PlayerRow(
             ) {
                 Text(text = "⋯", style = SquadBuilderTheme.typography.headline1SemiBold, color = SquadColorTokens.TextTertiary)
             }
-            DropdownMenu(
-                expanded = menuExpanded,
-                onDismissRequest = { menuExpanded = false },
-                containerColor = SquadColorTokens.Surface2,
-            ) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.players_edit)) },
+            SquadDropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                SquadDropdownMenuItem(
+                    text = stringResource(R.string.players_edit),
+                    icon = CoreUiR.drawable.ic_menu_edit,
                     onClick = {
                         menuExpanded = false
                         onEditClick()
                     },
                 )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.players_delete), color = MaterialTheme.colorScheme.error) },
+                SquadDropdownMenuDivider()
+                SquadDropdownMenuItem(
+                    text = stringResource(R.string.players_delete),
+                    icon = CoreUiR.drawable.ic_menu_delete,
                     onClick = {
                         menuExpanded = false
                         onDeleteClick()
                     },
+                    isDestructive = true,
                 )
             }
         }

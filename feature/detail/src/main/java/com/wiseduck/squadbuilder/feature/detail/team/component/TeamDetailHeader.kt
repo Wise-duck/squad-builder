@@ -1,9 +1,6 @@
 package com.wiseduck.squadbuilder.feature.detail.team.component
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,7 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
-import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
+import com.wiseduck.squadbuilder.core.ui.component.SquadDropdownMenu
+import com.wiseduck.squadbuilder.core.ui.component.SquadDropdownMenuItem
 import com.wiseduck.squadbuilder.core.ui.component.SquadTopBar
 import com.wiseduck.squadbuilder.core.ui.component.SquadTopBarIconAction
 import com.wiseduck.squadbuilder.feature.detail.R
@@ -41,17 +39,15 @@ fun TeamDetailHeader(
                 contentDescription = stringResource(R.string.team_detail_more_description),
                 onClick = { menuExpanded = true },
             )
-            DropdownMenu(
-                expanded = menuExpanded,
-                onDismissRequest = { menuExpanded = false },
-                containerColor = SquadColorTokens.Surface2,
-            ) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.team_detail_delete), color = SquadColorTokens.PositionFw) },
+            SquadDropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                SquadDropdownMenuItem(
+                    text = stringResource(R.string.team_detail_delete),
+                    icon = CoreUiR.drawable.ic_menu_delete,
                     onClick = {
                         menuExpanded = false
                         onDeleteTeamClick()
                     },
+                    isDestructive = true,
                 )
             }
         }
