@@ -201,7 +201,7 @@ private fun TeamSummary(state: TeamDetailUiState) {
         modifier = Modifier.padding(top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TeamKitIcon(teamId = state.teamId, teamName = state.teamName, size = 60.dp)
+        TeamKitIcon(teamName = state.teamName, size = 60.dp)
         Column(modifier = Modifier.padding(start = 14.dp)) {
             Text(
                 text = state.teamName,

@@ -44,7 +44,7 @@ fun TeamRow(
             .padding(horizontal = SquadBuilderTheme.spacing.screenX, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TeamKitIcon(teamId = team.teamId, teamName = team.name)
+        TeamKitIcon(teamName = team.name)
         Column(
             modifier = Modifier
                 .weight(1f)

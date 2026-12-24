@@ -8,7 +8,6 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 data class TeamDetailUiState(
-    val teamId: Int,
     val teamName: String,
     val isLoading: Boolean = false,
     val isDeleting: Boolean = false,

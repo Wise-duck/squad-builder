@@ -13,7 +13,6 @@ private val points442 = persistentListOf(
 )
 
 internal val teamDetailUiStateMock = TeamDetailUiState(
-    teamId = 1,
     teamName = "FC 와이즈덕",
     playerCount = 14,
     lineups = persistentListOf(

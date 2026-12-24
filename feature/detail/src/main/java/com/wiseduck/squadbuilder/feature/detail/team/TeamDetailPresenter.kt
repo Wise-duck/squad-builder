@@ -158,7 +158,6 @@ class TeamDetailPresenter @AssistedInject constructor(
         }
 
         return TeamDetailUiState(
-            teamId = screen.teamId,
             teamName = screen.teamName,
             isLoading = isLoading,
             isDeleting = isDeleting,
