@@ -31,15 +31,17 @@ import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationSaveS
 import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationToolbar
 import com.wiseduck.squadbuilder.feature.edit.formation.component.MatchBar
 import com.wiseduck.squadbuilder.feature.edit.formation.component.MatchInfoSheet
-import com.wiseduck.squadbuilder.feature.edit.formation.component.PlayerAssignmentModal
-import com.wiseduck.squadbuilder.feature.edit.formation.component.PlayerInfoModal
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterScoreboard
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterStatusSheet
 import com.wiseduck.squadbuilder.feature.edit.formation.data.matchBarLabel
+import com.wiseduck.squadbuilder.feature.edit.formation.data.standingPosition
+import com.wiseduck.squadbuilder.feature.edit.formation.data.withPlayerInSlot
+import com.wiseduck.squadbuilder.feature.edit.formation.mock.fakeTeamPlayers
 import com.wiseduck.squadbuilder.feature.edit.formation.mock.formationUiStateMock
 import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSheet
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import dagger.hilt.android.components.ActivityRetainedComponent
+import kotlinx.collections.immutable.toPersistentList
 
 @CircuitInject(FormationScreen::class, ActivityRetainedComponent::class)
 @Composable
@@ -96,7 +98,8 @@ fun FormationUi(
                     modifier = Modifier.fillMaxSize(),
                     players = state.players,
                     playedQuarters = state.playedQuarters,
-                    isPicking = state.selectedBenchPlayerId != null,
+                    selectedSlotId = state.selectedSlotId,
+                    onPitchClick = { state.eventSink(FormationUiEvent.OnPitchClick) },
                     onPlayerClick = { state.eventSink(FormationUiEvent.OnPlayerClick(it)) },
                     onPlayerDragStart = { state.eventSink(FormationUiEvent.OnPlayerDragStart(it)) },
                     onPlayerDrag = { id, x, y -> state.eventSink(FormationUiEvent.OnPlayerDrag(id, x, y)) },
@@ -112,29 +115,18 @@ fun FormationUi(
                 )
             }
 
-            val selectedBenchPlayer = state.availablePlayers.find { it.id == state.selectedBenchPlayerId }
-            Text(
-                text = if (selectedBenchPlayer != null) {
-                    stringResource(R.string.formation_board_hint_swap, selectedBenchPlayer.name)
-                } else {
-                    stringResource(R.string.formation_board_hint)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(28.dp)
-                    .padding(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, top = 9.dp),
-                style = SquadBuilderTheme.typography.caption1Regular.copy(
-                    fontWeight = if (selectedBenchPlayer != null) FontWeight.SemiBold else FontWeight.Normal,
-                ),
-                color = if (selectedBenchPlayer != null) SquadColorTokens.AccentText else SquadColorTokens.TextTertiary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            BoardHint(state = state)
 
             BenchRow(
                 players = state.availablePlayers,
                 playedQuarters = state.playedQuarters,
                 selectedPlayerId = state.selectedBenchPlayerId,
+                selectedSlotId = state.selectedSlotId,
+                onUnassignClick = if (state.players.any { it.slotId == state.selectedSlotId && it.playerId != null }) {
+                    { state.eventSink(FormationUiEvent.OnUnassignPlayer) }
+                } else {
+                    null
+                },
                 onPlayerClick = { state.eventSink(FormationUiEvent.OnBenchPlayerClick(it)) },
                 onStatusClick = { state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick) },
                 onRegisterClick = { state.eventSink(FormationUiEvent.OnRegisterPlayersClick) },
@@ -172,14 +164,6 @@ fun FormationUi(
         )
     }
 
-    if (state.playerAssignmentState.isDialogVisible) {
-        PlayerAssignmentModal(
-            availablePlayers = state.availablePlayers,
-            onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissPlayerAssignmentDialog) },
-            onAssignPlayer = { state.eventSink(FormationUiEvent.OnAssignPlayer(it)) },
-        )
-    }
-
     if (state.isSaveDialogVisible) {
         FormationSaveSheet(
             name = state.currentFormationName,
@@ -212,18 +196,6 @@ fun FormationUi(
         )
     }
 
-    val selectedPlayer = state.players.find { it.slotId == state.selectedSlotId }
-    if (selectedPlayer != null && selectedPlayer.playerId != null) {
-        PlayerInfoModal(
-            playerName = selectedPlayer.playerName,
-            playerPosition = selectedPlayer.playerPosition,
-            playerBackNumber = selectedPlayer.playerBackNumber,
-            onModifyClick = { state.eventSink(FormationUiEvent.OnModifyPlayerClick) },
-            onUnassignClick = { state.eventSink(FormationUiEvent.OnUnassignPlayer) },
-            onCancelClick = { state.eventSink(FormationUiEvent.OnDismissPlayerInfoDialog) },
-        )
-    }
-
     if (state.isListModalVisible) {
         FormationListModal(
             formationList = state.formationList,
@@ -247,12 +219,75 @@ fun FormationUi(
     }
 }
 
+@Composable
+private fun BoardHint(state: FormationUiState) {
+    val isGuiding = state.selectedBenchPlayerId != null || state.selectedSlotId != null
+    Text(
+        text = boardHintText(state),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(28.dp)
+            .padding(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, top = 9.dp),
+        style = SquadBuilderTheme.typography.caption1Regular.copy(
+            fontWeight = if (isGuiding) FontWeight.SemiBold else FontWeight.Normal,
+        ),
+        color = if (isGuiding) SquadColorTokens.AccentText else SquadColorTokens.TextTertiary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun boardHintText(state: FormationUiState): String {
+    val benchPlayer = state.availablePlayers.find { it.id == state.selectedBenchPlayerId }
+    val slot = state.players.find { it.slotId == state.selectedSlotId }
+    val isBenchEmpty = state.availablePlayers.isEmpty()
+    return when {
+        benchPlayer != null -> stringResource(R.string.formation_board_hint_pick_slot, benchPlayer.name)
+        slot == null -> stringResource(R.string.formation_board_hint)
+        slot.playerId == null && isBenchEmpty -> stringResource(R.string.formation_board_hint_bench_empty)
+        slot.playerId == null -> stringResource(R.string.formation_board_hint_fill, slot.standingPosition())
+        isBenchEmpty -> stringResource(R.string.formation_board_hint_selected, slot.playerName)
+        else -> stringResource(R.string.formation_board_hint_swap, slot.playerName)
+    }
+}
+
 @DevicePreview
 @Composable
 private fun FormationUiPreView() {
     SquadBuilderTheme {
         FormationUi(
             state = formationUiStateMock,
+        )
+    }
+}
+
+@DevicePreview
+@Composable
+private fun FormationUiEmptySlotSelectedPreview() {
+    SquadBuilderTheme {
+        FormationUi(
+            state = formationUiStateMock.copy(
+                roster = fakeTeamPlayers.toPersistentList(),
+                availablePlayers = fakeTeamPlayers.toPersistentList(),
+                selectedSlotId = formationUiStateMock.players.last().slotId,
+            ),
+        )
+    }
+}
+
+@DevicePreview
+@Composable
+private fun FormationUiFilledSlotSelectedPreview() {
+    val slotId = formationUiStateMock.players.last().slotId
+    SquadBuilderTheme {
+        FormationUi(
+            state = formationUiStateMock.copy(
+                players = formationUiStateMock.players.toPersistentList().withPlayerInSlot(slotId, fakeTeamPlayers.first()),
+                roster = fakeTeamPlayers.toPersistentList(),
+                availablePlayers = fakeTeamPlayers.drop(1).toPersistentList(),
+                selectedSlotId = slotId,
+            ),
         )
     }
 }

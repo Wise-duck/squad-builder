@@ -62,4 +62,36 @@ class SlotAssignmentTest {
 
         assertEquals(mapOf(1 to 1, 2 to 0, 3 to 2, 4 to 0), counts)
     }
+
+    @Test
+    fun `next slot to fill comes after the filled one`() {
+        val slots = listOf(slot(1), slot(2, 99), slot(3, 30), slot(4))
+
+        assertEquals(4, slots.nextSlotToFill(2, listOf(newPlayer, benchPlayer(5, "DF"))))
+    }
+
+    @Test
+    fun `next slot to fill wraps to the start`() {
+        val slots = listOf(slot(1), slot(2, 20), slot(3, 99))
+
+        assertEquals(1, slots.nextSlotToFill(3, listOf(newPlayer, benchPlayer(5, "DF"))))
+    }
+
+    @Test
+    fun `no next slot when the pitch is full or the bench is empty`() {
+        assertNull(listOf(slot(1, 10), slot(2, 99)).nextSlotToFill(2, listOf(newPlayer, benchPlayer(5, "DF"))))
+        assertNull(listOf(slot(1), slot(2, 99)).nextSlotToFill(2, listOf(newPlayer)))
+    }
+
+    @Test
+    fun `bench lists matching positions first and keeps the rest in order`() {
+        val roster = listOf("FW", "MF", "DF", "MF", "MF").mapIndexed { index, position -> benchPlayer(index + 1, position) }
+        val slots = listOf(slot(1, 5), slot(2))
+
+        assertEquals(listOf(1, 2, 3, 4), roster.benchFor(slots).map { it.id })
+        assertEquals(listOf(2, 4, 1, 3), roster.benchFor(slots, selectedSlotId = 2).map { it.id })
+    }
+
+    private fun benchPlayer(id: Int, position: String) =
+        TeamPlayer(id = id, teamId = 1, name = "P$id", backNumber = id, position = position)
 }

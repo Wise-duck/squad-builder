@@ -1,8 +1,12 @@
 package com.wiseduck.squadbuilder.feature.edit.formation.component
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wiseduck.squadbuilder.core.designsystem.ComponentPreview
@@ -28,10 +32,17 @@ fun FormationBoard(
     onPlayerDragStart: (Int) -> Unit,
     onPlayerDrag: (Int, Float, Float) -> Unit,
     onPlayerDragEnd: (Int, Float, Float) -> Unit,
-    isPicking: Boolean = false,
+    onPitchClick: () -> Unit = {},
+    selectedSlotId: Int? = null,
     background: @Composable (maxWidth: Dp, maxHeight: Dp) -> Unit = { _, _ -> SoccerField() },
 ) {
-    BoxWithConstraints(modifier = modifier) {
+    val currentOnPitchClick by rememberUpdatedState(onPitchClick)
+
+    BoxWithConstraints(
+        modifier = modifier.pointerInput(Unit) {
+            detectTapGestures(onTap = { currentOnPitchClick() })
+        },
+    ) {
         // 디자인 기준 피치 폭(304dp)에서 셔츠 34dp. 더 넓은 화면에서는 같은 비율로 키우되 너무 커지지 않게 막는다
         val scaleFactor = (maxWidth / DesignPitchWidth).coerceIn(MIN_CHIP_SCALE, MAX_CHIP_SCALE)
 
@@ -41,7 +52,7 @@ fun FormationBoard(
             players = players,
             playedQuarters = playedQuarters,
             scaleFactor = scaleFactor,
-            isPicking = isPicking,
+            selectedSlotId = selectedSlotId,
             onPlayerClick = onPlayerClick,
             onPlayerDragStart = onPlayerDragStart,
             onPlayerDrag = onPlayerDrag,
