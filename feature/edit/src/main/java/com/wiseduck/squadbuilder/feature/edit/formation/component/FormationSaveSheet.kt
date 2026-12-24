@@ -1,5 +1,6 @@
 package com.wiseduck.squadbuilder.feature.edit.formation.component
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -31,6 +36,8 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.feature.edit.R
+import java.time.Instant
+import java.time.ZoneId
 
 /**
  * 라인업 저장 시트: 이름 + (경기 일정 기능이 켜져 있으면) 경기 정보.
@@ -53,16 +60,19 @@ fun FormationSaveSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        FormationSaveContent(
-            name = name,
-            nameSuggestion = nameSuggestion,
-            isMatchScheduleEnabled = isMatchScheduleEnabled,
-            matchInfo = matchInfo,
-            onNameChange = onNameChange,
-            onMatchInfoChange = onMatchInfoChange,
-            onSave = onSave,
-            modifier = Modifier.navigationBarsPadding().imePadding(),
-        )
+        MatchPickerHost(matchInfo = matchInfo, onMatchInfoChange = onMatchInfoChange) { openPicker ->
+            FormationSaveContent(
+                name = name,
+                nameSuggestion = nameSuggestion,
+                isMatchScheduleEnabled = isMatchScheduleEnabled,
+                matchInfo = matchInfo,
+                onNameChange = onNameChange,
+                onMatchInfoChange = onMatchInfoChange,
+                onPickDateTime = openPicker,
+                onSave = onSave,
+                modifier = Modifier.navigationBarsPadding().imePadding(),
+            )
+        }
     }
 }
 
@@ -74,6 +84,7 @@ private fun FormationSaveContent(
     matchInfo: MatchInfo?,
     onNameChange: (String) -> Unit,
     onMatchInfoChange: (MatchInfo?) -> Unit,
+    onPickDateTime: (MatchPickerStep) -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -110,7 +121,7 @@ private fun FormationSaveContent(
                 style = SquadBuilderTheme.typography.label2SemiBold,
                 color = SquadColorTokens.TextTertiary,
             )
-            MatchInfoForm(matchInfo = matchInfo, onChange = onMatchInfoChange)
+            MatchInfoForm(matchInfo = matchInfo, onChange = onMatchInfoChange, onPickDateTime = onPickDateTime)
         }
         Spacer(modifier = Modifier.height(20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -142,37 +153,72 @@ fun MatchInfoSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        Column(
-            modifier = Modifier
-                .navigationBarsPadding()
-                .imePadding()
-                .padding(horizontal = 20.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.match_sheet_title),
-                style = SquadBuilderTheme.typography.headline1SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = stringResource(R.string.match_sheet_description),
-                modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
-                style = SquadBuilderTheme.typography.label2Regular,
-                color = SquadColorTokens.TextTertiary,
-            )
-            MatchInfoForm(matchInfo = matchInfo, onChange = onMatchInfoChange)
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = onDismissRequest,
+        MatchPickerHost(matchInfo = matchInfo, onMatchInfoChange = onMatchInfoChange) { openPicker ->
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .padding(horizontal = 20.dp),
             ) {
-                Text(stringResource(R.string.match_sheet_done), style = SquadBuilderTheme.typography.body1Bold)
+                Text(
+                    text = stringResource(R.string.match_sheet_title),
+                    style = SquadBuilderTheme.typography.headline1SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.match_sheet_description),
+                    modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
+                    style = SquadBuilderTheme.typography.label2Regular,
+                    color = SquadColorTokens.TextTertiary,
+                )
+                MatchInfoForm(matchInfo = matchInfo, onChange = onMatchInfoChange, onPickDateTime = openPicker)
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(
+                    onClick = onDismissRequest,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = Color.White),
+                ) {
+                    Text(stringResource(R.string.match_sheet_done), style = SquadBuilderTheme.typography.body1Bold)
+                }
+                Spacer(modifier = Modifier.height(16.dp))
             }
-            Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+}
+
+@Composable
+private fun MatchPickerHost(
+    matchInfo: MatchInfo?,
+    onMatchInfoChange: (MatchInfo?) -> Unit,
+    content: @Composable (openPicker: (MatchPickerStep) -> Unit) -> Unit,
+) {
+    var pickerStep by rememberSaveable { mutableStateOf<MatchPickerStep?>(null) }
+    val openedStep = pickerStep
+    if (openedStep == null) {
+        content { pickerStep = it }
+    } else {
+        val zone = ZoneId.systemDefault()
+        val matchAt = matchInfo?.matchAtMillis?.let { Instant.ofEpochMilli(it).atZone(zone) }
+        BackHandler { pickerStep = null }
+        MatchDateTimePicker(
+            initialStep = openedStep,
+            initialDate = matchAt?.toLocalDate(),
+            initialTime = matchAt?.toLocalTime(),
+            onBack = { pickerStep = null },
+            onConfirm = { date, time ->
+                val matchAtMillis = date.atTime(time).atZone(zone).toInstant().toEpochMilli()
+                onMatchInfoChange((matchInfo ?: MatchInfo()).copy(matchAtMillis = matchAtMillis))
+                pickerStep = null
+            },
+            onClear = {
+                onMatchInfoChange(matchInfo?.copy(matchAtMillis = null)?.takeUnless { it.isEmpty })
+                pickerStep = null
+            },
+            modifier = Modifier.navigationBarsPadding(),
+        )
     }
 }
 
@@ -187,6 +233,7 @@ private fun FormationSaveContentPreview() {
             matchInfo = MatchInfo(matchAtMillis = 1_797_721_200_000L, place = "탄천 풋살장", opponent = "강남 유나이티드"),
             onNameChange = {},
             onMatchInfoChange = {},
+            onPickDateTime = {},
             onSave = {},
         )
     }
@@ -203,6 +250,7 @@ private fun FormationSaveContentFlagOffPreview() {
             matchInfo = null,
             onNameChange = {},
             onMatchInfoChange = {},
+            onPickDateTime = {},
             onSave = {},
         )
     }
