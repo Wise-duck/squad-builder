@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.wiseduck.squadbuilder.core.designsystem.DevicePreview
+import com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerLine
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
@@ -50,10 +51,12 @@ import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndicator
 import com.wiseduck.squadbuilder.core.ui.team.TeamKitIcon
 import com.wiseduck.squadbuilder.feature.detail.R
 import com.wiseduck.squadbuilder.feature.detail.team.component.LineupGridCard
+import com.wiseduck.squadbuilder.feature.detail.team.component.LineupGridSkeleton
 import com.wiseduck.squadbuilder.feature.detail.team.component.TeamDetailHeader
 import com.wiseduck.squadbuilder.feature.detail.team.mock.teamDetailUiStateMock
 import com.wiseduck.squadbuilder.feature.screens.TeamDetailScreen
 import dagger.hilt.android.components.ActivityRetainedComponent
+import kotlinx.collections.immutable.persistentListOf
 import com.wiseduck.squadbuilder.core.designsystem.R as DesignSystemR
 
 @CircuitInject(TeamDetailScreen::class, ActivityRetainedComponent::class)
@@ -98,7 +101,7 @@ fun TeamDetailUi(
             )
         }
 
-        if (state.isLoading && state.lineups.isEmpty()) {
+        if (state.isDeleting) {
             SquadBuilderLoadingIndicator()
         }
     }
@@ -133,8 +136,10 @@ private fun TeamDetailContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "team", span = { GridItemSpan(2) }) { TeamSummary(state) }
-        item(key = "actions", span = { GridItemSpan(2) }) {
-            Actions(onManagePlayersClick = { state.eventSink(TeamDetailEvent.OnManagePlayersClick) })
+        if (!noPlayers) {
+            item(key = "actions", span = { GridItemSpan(2) }) {
+                Actions(onManagePlayersClick = { state.eventSink(TeamDetailEvent.OnManagePlayersClick) })
+            }
         }
 
         when {
@@ -146,29 +151,29 @@ private fun TeamDetailContent(
                 MascotEmptyState(
                     title = stringResource(R.string.team_detail_no_players_title),
                     description = stringResource(R.string.team_detail_no_players_description),
-                    buttonText = stringResource(R.string.team_detail_manage_players),
-                    onButtonClick = { state.eventSink(TeamDetailEvent.OnManagePlayersClick) },
+                    buttonText = stringResource(R.string.team_detail_register_players),
+                    onButtonClick = { state.eventSink(TeamDetailEvent.OnRegisterPlayersClick) },
                 )
             }
 
-            !state.isLoading && state.lineups.isEmpty() -> item(key = "no-lineups", span = { GridItemSpan(2) }) {
-                MascotEmptyState(
-                    title = stringResource(R.string.team_detail_no_lineups_title),
-                    description = stringResource(R.string.team_detail_no_lineups_description),
-                    buttonText = null,
-                    onButtonClick = {},
-                )
+            state.isLoading && state.lineups.isEmpty() -> item(key = "skeleton", span = { GridItemSpan(2) }) {
+                LineupGridSkeleton()
+            }
+
+            state.lineups.isEmpty() -> {
+                item(key = "section", span = { GridItemSpan(2) }) { LineupSectionTitle(count = 0) }
+                item(key = "no-lineups", span = { GridItemSpan(2) }) {
+                    MascotEmptyState(
+                        title = stringResource(R.string.team_detail_no_lineups_title),
+                        description = stringResource(R.string.team_detail_no_lineups_description),
+                        buttonText = null,
+                        onButtonClick = {},
+                    )
+                }
             }
 
             else -> {
-                item(key = "section", span = { GridItemSpan(2) }) {
-                    Text(
-                        text = stringResource(R.string.team_detail_lineup_section, state.lineups.size),
-                        style = SquadBuilderTheme.typography.title16Bold,
-                        color = SquadColorTokens.TextPrimary,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
+                item(key = "section", span = { GridItemSpan(2) }) { LineupSectionTitle(count = state.lineups.size) }
                 items(items = state.lineups, key = { it.formationId }) { lineup ->
                     LineupGridCard(
                         lineup = lineup,
@@ -181,12 +186,22 @@ private fun TeamDetailContent(
 }
 
 @Composable
+private fun LineupSectionTitle(count: Int) {
+    Text(
+        text = stringResource(R.string.team_detail_lineup_section, count),
+        style = SquadBuilderTheme.typography.title16Bold,
+        color = SquadColorTokens.TextPrimary,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+}
+
+@Composable
 private fun TeamSummary(state: TeamDetailUiState) {
     Row(
         modifier = Modifier.padding(top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TeamKitIcon(teamId = state.teamId, teamName = state.teamName, size = 60.dp)
+        TeamKitIcon(teamName = state.teamName, size = 60.dp)
         Column(modifier = Modifier.padding(start = 14.dp)) {
             Text(
                 text = state.teamName,
@@ -195,12 +210,16 @@ private fun TeamSummary(state: TeamDetailUiState) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            state.playerCount?.let { count ->
-                Text(
-                    text = stringResource(R.string.team_detail_summary, count, state.lineups.size),
-                    style = SquadBuilderTheme.typography.label2Regular,
-                    color = SquadColorTokens.TextTertiary,
-                )
+            if (state.isLoading && state.lineups.isEmpty() && state.playerCount != 0) {
+                ShimmerLine(style = SquadBuilderTheme.typography.label2Regular, widthFraction = 0.6f)
+            } else {
+                state.playerCount?.let { count ->
+                    Text(
+                        text = stringResource(R.string.team_detail_summary, count, state.lineups.size),
+                        style = SquadBuilderTheme.typography.label2Regular,
+                        color = SquadColorTokens.TextTertiary,
+                    )
+                }
             }
         }
     }
@@ -279,5 +298,29 @@ private fun ErrorRow(onRetry: () -> Unit) {
 private fun TeamDetailUiPreview() {
     SquadBuilderTheme {
         TeamDetailUi(state = teamDetailUiStateMock)
+    }
+}
+
+@DevicePreview
+@Composable
+private fun TeamDetailUiLoadingPreview() {
+    SquadBuilderTheme {
+        TeamDetailUi(state = teamDetailUiStateMock.copy(isLoading = true, playerCount = null, lineups = persistentListOf()))
+    }
+}
+
+@DevicePreview
+@Composable
+private fun TeamDetailUiNoPlayersPreview() {
+    SquadBuilderTheme {
+        TeamDetailUi(state = teamDetailUiStateMock.copy(playerCount = 0, lineups = persistentListOf()))
+    }
+}
+
+@DevicePreview
+@Composable
+private fun TeamDetailUiNoLineupsPreview() {
+    SquadBuilderTheme {
+        TeamDetailUi(state = teamDetailUiStateMock.copy(lineups = persistentListOf()))
     }
 }

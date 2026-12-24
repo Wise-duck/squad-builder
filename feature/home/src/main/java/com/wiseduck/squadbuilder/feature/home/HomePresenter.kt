@@ -68,9 +68,9 @@ class HomePresenter @AssistedInject constructor(
     override fun present(): HomeUiState {
         val scope = rememberCoroutineScope()
         var sideEffect by remember { mutableStateOf<HomeSideEffect?>(null) }
-        var isLoading by remember { mutableStateOf(true) }
+        var isLoading by remember { mutableStateOf(false) }
         var isRefreshing by remember { mutableStateOf(false) }
-        val loginState by authRepository.loginState.collectAsRetainedState(LoginState.NOT_YET)
+        val loginState by authRepository.loginState.collectAsRetainedState(null)
         val isLoggedIn = loginState == LoginState.LOGGED_IN
         var teams by rememberRetained { mutableStateOf(persistentListOf<Team>()) }
         var teamsLoadedForLogin by rememberRetained { mutableStateOf<Boolean?>(null) }
@@ -137,7 +137,6 @@ class HomePresenter @AssistedInject constructor(
                 if (!forLogin) {
                     teams = persistentListOf()
                     teamsLoadedForLogin = false
-                    isLoading = false
                     isRefreshing = false
                     return@launch
                 }
@@ -157,7 +156,6 @@ class HomePresenter @AssistedInject constructor(
                         teamsLoadedForLogin = forLogin
                         handleException(exception, onError = { sideEffect = HomeSideEffect.ShowToast(it) })
                     }
-                isLoading = false
                 isRefreshing = false
             }
         }
@@ -179,9 +177,8 @@ class HomePresenter @AssistedInject constructor(
                 }
         }
 
-        LaunchedEffect(isLoggedIn) {
-            isLoading = true
-            loadTeams()
+        LaunchedEffect(loginState) {
+            if (loginState != null) loadTeams()
         }
 
         fun handleEvent(event: HomeUiEvent) {
@@ -221,12 +218,13 @@ class HomePresenter @AssistedInject constructor(
                         TeamDetailScreen(
                             teamId = event.teamId,
                             teamName = event.teamName,
+                            playerCount = teamSummaries[event.teamId]?.playerCount,
                         ),
                     )
                 }
 
                 is HomeUiEvent.OnTabSelect -> {
-                    navigator.resetRoot(event.screen)
+                    navigator.resetRoot(event.screen, Navigator.StateOptions.SaveAndRestore)
                 }
 
                 HomeUiEvent.OnAddTeamClick -> {
@@ -306,7 +304,7 @@ class HomePresenter @AssistedInject constructor(
 
         return HomeUiState(
             isLoading = isLoading,
-            isInitialLoading = isLoggedIn && teamsLoadedForLogin != true,
+            isInitialLoading = loginState == null || (isLoggedIn && teamsLoadedForLogin != true),
             isRefreshing = isRefreshing,
             isLoggedIn = isLoggedIn,
             adUnitId = admobBannerId,

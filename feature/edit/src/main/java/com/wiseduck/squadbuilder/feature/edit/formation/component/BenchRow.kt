@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,16 +59,21 @@ fun BenchRow(
     selectedPlayerId: Int?,
     onPlayerClick: (Int) -> Unit,
     onStatusClick: () -> Unit,
+    onRegisterClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isRosterLoaded: Boolean = true,
+    isRosterEmpty: Boolean = false,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.padding(
-                start = SquadBuilderTheme.spacing.screenX,
-                end = SquadBuilderTheme.spacing.screenX,
-                top = 4.dp,
-                bottom = 8.dp,
-            ),
+            modifier = Modifier
+                .padding(
+                    start = SquadBuilderTheme.spacing.screenX,
+                    end = SquadBuilderTheme.spacing.screenX,
+                    top = 4.dp,
+                    bottom = 8.dp,
+                )
+                .heightIn(min = 28.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -81,19 +87,27 @@ fun BenchRow(
                 color = SquadColorTokens.TextTertiary,
             )
             Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = stringResource(R.string.quarter_status_title),
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(SquadColorTokens.Surface2)
-                    .clickable(role = Role.Button, onClick = onStatusClick)
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
-                style = SquadBuilderTheme.typography.label2SemiBold,
-                color = SquadColorTokens.TextPrimary,
-            )
+            if (!isRosterLoaded || !isRosterEmpty) {
+                Text(
+                    text = stringResource(R.string.quarter_status_title),
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(SquadColorTokens.Surface2)
+                        .clickable(role = Role.Button, onClick = onStatusClick)
+                        .padding(horizontal = 12.dp, vertical = 5.dp),
+                    style = SquadBuilderTheme.typography.label2SemiBold,
+                    color = SquadColorTokens.TextPrimary,
+                )
+            }
         }
 
-        if (players.isEmpty()) {
+        if (isRosterEmpty) {
+            if (isRosterLoaded) {
+                NoRosterTile(onRegisterClick = onRegisterClick)
+            } else {
+                Spacer(modifier = Modifier.height(52.dp))
+            }
+        } else if (players.isEmpty()) {
             Text(
                 text = stringResource(R.string.formation_bench_empty),
                 modifier = Modifier.padding(horizontal = SquadBuilderTheme.spacing.screenX, vertical = 14.dp),
@@ -115,6 +129,37 @@ fun BenchRow(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun NoRosterTile(onRegisterClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .padding(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, bottom = 2.dp)
+            .fillMaxWidth()
+            .height(50.dp)
+            .clip(TileShape)
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(start = 14.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.quarter_status_empty),
+            modifier = Modifier.weight(1f),
+            style = SquadBuilderTheme.typography.label2Regular,
+            color = SquadColorTokens.TextSecondary,
+        )
+        Text(
+            text = stringResource(R.string.formation_bench_register),
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(Color.White)
+                .clickable(role = Role.Button, onClick = onRegisterClick)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            style = SquadBuilderTheme.typography.label2SemiBold,
+            color = Color.Black,
+        )
     }
 }
 
@@ -192,6 +237,23 @@ private fun BenchRowPreview() {
             selectedPlayerId = 13,
             onPlayerClick = {},
             onStatusClick = {},
+            onRegisterClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun BenchRowNoRosterPreview() {
+    SquadBuilderTheme {
+        BenchRow(
+            players = persistentListOf(),
+            playedQuarters = persistentMapOf(),
+            selectedPlayerId = null,
+            onPlayerClick = {},
+            onStatusClick = {},
+            onRegisterClick = {},
+            isRosterEmpty = true,
         )
     }
 }

@@ -65,7 +65,7 @@ private fun TeamPickerContent(
                     .padding(horizontal = 20.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TeamKitIcon(teamId = team.teamId, teamName = team.name)
+                TeamKitIcon(teamName = team.name)
                 Text(
                     text = team.name,
                     modifier = Modifier.padding(start = 12.dp),

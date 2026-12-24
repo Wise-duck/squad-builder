@@ -64,7 +64,7 @@ fun SquadTopBar(
                     painter = painterResource(navigationIcon),
                     contentDescription = navigationDescription,
                     modifier = Modifier.size(22.dp),
-                    tint = SquadColorTokens.TextPrimary,
+                    tint = SquadColorTokens.TextSecondary,
                 )
             }
         }
@@ -108,7 +108,7 @@ fun SquadTopBarIconAction(
             painter = painterResource(icon),
             contentDescription = contentDescription,
             modifier = Modifier.size(22.dp),
-            tint = SquadColorTokens.TextPrimary,
+            tint = SquadColorTokens.TextSecondary,
         )
     }
 }

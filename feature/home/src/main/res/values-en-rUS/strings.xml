@@ -41,7 +41,6 @@ to build lineups for each quarter</string>
     <string name="home_upcoming_quarters_done">%1$d/%2$d quarters</string>
     <string name="home_upcoming_next_quarter">Build Q%d lineup</string>
     <string name="home_upcoming_open">Open lineup</string>
-    <string name="home_upcoming_no_team">Create a team first</string>
     <string name="home_recent_line">Last opened</string>
     <string name="home_recent_line_open">Open</string>
     <string name="home_team_summary">%1$d players · %2$d lineups</string>

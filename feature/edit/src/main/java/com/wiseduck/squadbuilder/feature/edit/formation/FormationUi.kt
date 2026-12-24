@@ -137,6 +137,9 @@ fun FormationUi(
                 selectedPlayerId = state.selectedBenchPlayerId,
                 onPlayerClick = { state.eventSink(FormationUiEvent.OnBenchPlayerClick(it)) },
                 onStatusClick = { state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick) },
+                onRegisterClick = { state.eventSink(FormationUiEvent.OnRegisterPlayersClick) },
+                isRosterLoaded = state.isRosterLoaded,
+                isRosterEmpty = state.roster.isEmpty(),
             )
 
             FormationToolbar(

@@ -47,10 +47,10 @@ class PlayerPresenter @AssistedInject constructor(
         var sideEffect by remember { mutableStateOf<PlayerSideEffect?>(null) }
         var isLoading by remember { mutableStateOf(false) }
         val teamName by remember { mutableStateOf(screen.teamName) }
-        var isShowPlayerCreationSection by rememberRetained { mutableStateOf<Boolean>(false) }
+        var isShowPlayerCreationSection by rememberRetained { mutableStateOf(screen.openAddSheet) }
         var currentEditingPlayerId by rememberRetained { mutableStateOf<Int?>(null) }
         var players by rememberRetained { mutableStateOf(persistentListOf<TeamPlayer>()) }
-        var isInitialLoading by rememberRetained { mutableStateOf(true) }
+        var isInitialLoading by rememberRetained { mutableStateOf(screen.playerCount != 0) }
         var searchQuery by rememberRetained { mutableStateOf("") }
         var positionFilter by rememberRetained { mutableStateOf<String?>(null) }
         var playerToDelete by rememberRetained { mutableStateOf<TeamPlayer?>(null) }

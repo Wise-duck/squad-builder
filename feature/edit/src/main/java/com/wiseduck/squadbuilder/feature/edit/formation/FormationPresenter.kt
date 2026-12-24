@@ -47,6 +47,7 @@ import com.wiseduck.squadbuilder.feature.edit.formation.share.buildShareContent
 import com.wiseduck.squadbuilder.feature.edit.formation.share.imageCount
 import com.wiseduck.squadbuilder.feature.edit.formation.share.toggle
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
+import com.wiseduck.squadbuilder.feature.screens.PlayerScreen
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -104,6 +105,7 @@ class FormationPresenter @AssistedInject constructor(
         var formationList by rememberRetained { mutableStateOf(persistentListOf<FormationListItem>()) }
         var players by rememberRetained { mutableStateOf(persistentListOf<Placement>()) }
         var availablePlayers by rememberRetained { mutableStateOf(persistentListOf<TeamPlayer>()) }
+        var isRosterLoaded by rememberRetained { mutableStateOf(false) }
         var selectedSlotId by rememberRetained { mutableStateOf<Int?>(null) }
         var selectedBenchPlayerId by rememberRetained { mutableStateOf<Int?>(null) }
 
@@ -126,6 +128,7 @@ class FormationPresenter @AssistedInject constructor(
             playerRepository.getTeamPlayers(screen.teamId)
                 .onSuccess {
                     availablePlayers = it.toPersistentList()
+                    isRosterLoaded = true
                 }
                 .onFailure { exception ->
                     handleException(exception, onError = { sideEffect = FormationSideEffect.ShowToast(it) })
@@ -379,6 +382,17 @@ class FormationPresenter @AssistedInject constructor(
                     } else {
                         sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.formation_save_alert))
                     }
+                }
+
+                FormationUiEvent.OnRegisterPlayersClick -> {
+                    navigator.goTo(
+                        PlayerScreen(
+                            teamId = screen.teamId,
+                            teamName = screen.teamName,
+                            playerCount = 0,
+                            openAddSheet = true,
+                        ),
+                    )
                 }
 
                 FormationUiEvent.OnPlayerQuarterStatusClick -> {
@@ -663,6 +677,7 @@ class FormationPresenter @AssistedInject constructor(
             isListModalVisible = isListModalVisible,
             isPlayerQuarterStatusVisible = isPlayerQuarterStatusVisible,
             roster = availablePlayers,
+            isRosterLoaded = isRosterLoaded,
             balanceSwap = balanceSwap,
             players = players,
             playedQuarters = playedQuarters,

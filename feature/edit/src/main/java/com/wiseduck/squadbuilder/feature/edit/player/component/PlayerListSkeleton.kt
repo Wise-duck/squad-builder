@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,19 +20,12 @@ import com.wiseduck.squadbuilder.core.ui.component.skeleton.ListRowSkeleton
 private const val SKELETON_CHIP_COUNT = 4
 private const val SKELETON_ROW_COUNT = 6
 
-/** 선수 목록 첫 로딩 스켈레톤: 검색창, 포지션 필터, 선수 줄. */
+/** 선수 목록 첫 로딩 스켈레톤: 포지션 필터, 선수 줄. */
 @Composable
 internal fun PlayerListSkeleton(modifier: Modifier = Modifier) {
     val screenX = SquadBuilderTheme.spacing.screenX
     ShimmerProvider {
         Column(modifier = modifier.fillMaxSize()) {
-            ShimmerBox(
-                modifier = Modifier
-                    .padding(start = screenX, end = screenX, top = 4.dp)
-                    .fillMaxWidth()
-                    .height(38.dp),
-                shape = RoundedCornerShape(10.dp),
-            )
             Row(
                 modifier = Modifier.padding(start = screenX, end = screenX, top = 12.dp, bottom = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),

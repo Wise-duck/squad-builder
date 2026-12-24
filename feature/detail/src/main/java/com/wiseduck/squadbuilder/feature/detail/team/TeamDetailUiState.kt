@@ -8,9 +8,9 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
 data class TeamDetailUiState(
-    val teamId: Int,
     val teamName: String,
     val isLoading: Boolean = false,
+    val isDeleting: Boolean = false,
     val hasError: Boolean = false,
     /** 아직 불러오지 않았으면 null. */
     val playerCount: Int? = null,
@@ -36,6 +36,8 @@ sealed interface TeamDetailEvent : CircuitUiEvent {
     data object OnBackButtonClick : TeamDetailEvent
 
     data object OnManagePlayersClick : TeamDetailEvent
+
+    data object OnRegisterPlayersClick : TeamDetailEvent
 
     data object OnNewLineupClick : TeamDetailEvent
 

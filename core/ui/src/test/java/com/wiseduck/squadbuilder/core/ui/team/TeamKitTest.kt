@@ -5,13 +5,6 @@ import org.junit.Test
 
 class TeamKitTest {
     @Test
-    fun `team kit index is stable and non-negative`() {
-        assertEquals(1, teamKitIndex(5))
-        assertEquals(teamKitIndex(5), teamKitIndex(5))
-        assertEquals(1, teamKitIndex(-3))
-    }
-
-    @Test
     fun `initials drop club prefixes`() {
         assertEquals("서", teamInitials("FC 서울"))
         assertEquals("와", teamInitials("FC 와이즈덕"))

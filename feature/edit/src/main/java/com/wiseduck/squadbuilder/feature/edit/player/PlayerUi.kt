@@ -6,8 +6,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.slack.circuit.codegen.annotations.CircuitInject
@@ -19,14 +20,16 @@ import com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndicator
 import com.wiseduck.squadbuilder.feature.edit.R
-import com.wiseduck.squadbuilder.feature.edit.player.component.PlayerFilterBar
+import com.wiseduck.squadbuilder.feature.edit.player.component.PlayerFilterChips
 import com.wiseduck.squadbuilder.feature.edit.player.component.PlayerFormSheet
 import com.wiseduck.squadbuilder.feature.edit.player.component.PlayerHeader
 import com.wiseduck.squadbuilder.feature.edit.player.component.PlayerList
 import com.wiseduck.squadbuilder.feature.edit.player.component.PlayerListSkeleton
+import com.wiseduck.squadbuilder.feature.edit.player.component.PlayerSearchField
 import com.wiseduck.squadbuilder.feature.edit.player.mock.fakePlayerUiStateMock
 import com.wiseduck.squadbuilder.feature.screens.PlayerScreen
 import dagger.hilt.android.components.ActivityRetainedComponent
+import kotlinx.collections.immutable.persistentListOf
 
 @CircuitInject(PlayerScreen::class, ActivityRetainedComponent::class)
 @Composable
@@ -59,6 +62,8 @@ private fun PlayerContent(
     state: PlayerUiState,
     modifier: Modifier = Modifier,
 ) {
+    val isRosterEmpty = !state.isInitialLoading && !state.isLoading && state.players.isEmpty()
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -67,35 +72,44 @@ private fun PlayerContent(
         PlayerHeader(
             onBackClick = { state.eventSink(PlayerUiEvent.OnBackClick) },
             onAddClick = { state.eventSink(PlayerUiEvent.OnPlayerCreationClick) },
+            showAddButton = !isRosterEmpty,
         )
 
+        PlayerSearchField(
+            searchQuery = state.searchQuery,
+            onSearchQueryChange = { state.eventSink(PlayerUiEvent.OnSearchQueryChange(it)) },
+        )
         if (state.isInitialLoading) {
             PlayerListSkeleton(modifier = Modifier.weight(1f))
-        } else if (state.players.isEmpty() && !state.isLoading) {
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                MascotEmptyState(
-                    title = stringResource(R.string.players_empty_title),
-                    description = stringResource(R.string.players_empty_description),
-                    buttonText = stringResource(R.string.players_sheet_add_title),
-                    onButtonClick = { state.eventSink(PlayerUiEvent.OnPlayerCreationClick) },
-                )
-            }
         } else {
-            PlayerFilterBar(
+            PlayerFilterChips(
                 players = state.players,
-                searchQuery = state.searchQuery,
                 positionFilter = state.positionFilter,
-                onSearchQueryChange = { state.eventSink(PlayerUiEvent.OnSearchQueryChange(it)) },
                 onPositionFilterSelect = { state.eventSink(PlayerUiEvent.OnPositionFilterSelect(it)) },
             )
-            PlayerList(
-                modifier = Modifier.weight(1f),
-                players = state.players,
-                searchQuery = state.searchQuery,
-                positionFilter = state.positionFilter,
-                onEditClick = { state.eventSink(PlayerUiEvent.OnPlayerEditClick(it)) },
-                onDeleteClick = { state.eventSink(PlayerUiEvent.OnPlayerDeleteRequest(it)) },
-            )
+            if (isRosterEmpty) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    MascotEmptyState(
+                        title = stringResource(R.string.players_empty_title),
+                        description = stringResource(R.string.players_empty_description),
+                        buttonText = stringResource(R.string.players_sheet_add_title),
+                        onButtonClick = { state.eventSink(PlayerUiEvent.OnPlayerCreationClick) },
+                    )
+                }
+            } else {
+                PlayerList(
+                    modifier = Modifier.weight(1f),
+                    players = state.players,
+                    searchQuery = state.searchQuery,
+                    positionFilter = state.positionFilter,
+                    onEditClick = { state.eventSink(PlayerUiEvent.OnPlayerEditClick(it)) },
+                    onDeleteClick = { state.eventSink(PlayerUiEvent.OnPlayerDeleteRequest(it)) },
+                )
+            }
         }
 
         AdBanner(
@@ -152,6 +166,26 @@ private fun PlayerUiPreview() {
     SquadBuilderTheme {
         PlayerUi(
             state = fakePlayerUiStateMock,
+        )
+    }
+}
+
+@DevicePreview
+@Composable
+private fun PlayerUiLoadingPreview() {
+    SquadBuilderTheme {
+        PlayerUi(
+            state = fakePlayerUiStateMock.copy(isInitialLoading = true),
+        )
+    }
+}
+
+@DevicePreview
+@Composable
+private fun PlayerUiEmptyPreview() {
+    SquadBuilderTheme {
+        PlayerUi(
+            state = fakePlayerUiStateMock.copy(players = persistentListOf()),
         )
     }
 }

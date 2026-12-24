@@ -78,7 +78,7 @@ private fun HomeContent(
     val nowMillis = remember(state.recentFormation) { System.currentTimeMillis() }
 
     Box(modifier = modifier.fillMaxSize()) {
-        if (!state.isLoggedIn) {
+        if (!state.isLoggedIn && !state.isInitialLoading) {
             GuestModeHomeUiContent(
                 adUnitId = state.adUnitId,
                 onLoginClick = { state.eventSink(HomeUiEvent.OnAddTeamClick) },

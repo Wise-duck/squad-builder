@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.wiseduck.squadbuilder.core.designsystem.component.pill.SquadPill
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
@@ -35,16 +36,14 @@ import com.wiseduck.squadbuilder.feature.edit.player.ROSTER_POSITIONS
 import com.wiseduck.squadbuilder.feature.edit.player.filterRoster
 import com.wiseduck.squadbuilder.feature.edit.player.groupByRosterPosition
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import com.wiseduck.squadbuilder.core.ui.R as CoreUiR
 
-/** 검색창 + 포지션 탭(인원 수 포함). 포지션별 인원이 보여서 어느 포지션이 모자란지 바로 알 수 있다. */
 @Composable
-fun PlayerFilterBar(
-    players: ImmutableList<TeamPlayer>,
+fun PlayerSearchField(
     searchQuery: String,
-    positionFilter: String?,
     onSearchQueryChange: (String) -> Unit,
-    onPositionFilterSelect: (String?) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     BasicTextField(
         value = searchQuery,
@@ -52,7 +51,7 @@ fun PlayerFilterBar(
         singleLine = true,
         textStyle = SquadBuilderTheme.typography.label1Medium.copy(color = SquadColorTokens.TextPrimary),
         cursorBrush = SolidColor(SquadColorTokens.TextPrimary),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, top = 4.dp)
             .height(38.dp)
@@ -84,9 +83,20 @@ fun PlayerFilterBar(
             }
         },
     )
+}
+
+/** 포지션 탭(인원 수 포함). 포지션별 인원이 보여서 어느 포지션이 모자란지 바로 알 수 있다. */
+@Composable
+fun PlayerFilterChips(
+    players: ImmutableList<TeamPlayer>,
+    positionFilter: String?,
+    onPositionFilterSelect: (String?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val chips = listOf<Pair<String?, String>>(null to stringResource(R.string.players_filter_all, players.size)) +
         ROSTER_POSITIONS.map { pos -> pos to stringResource(R.string.players_filter_position, pos, players.count { it.position == pos }) }
     LazyRow(
+        modifier = modifier,
         contentPadding = PaddingValues(
             start = SquadBuilderTheme.spacing.screenX,
             end = SquadBuilderTheme.spacing.screenX,
@@ -157,4 +167,20 @@ private fun groupLabel(position: String, count: Int): String = when (position) {
     "MF" -> stringResource(R.string.players_group_mf, count)
     "FW" -> stringResource(R.string.players_group_fw, count)
     else -> stringResource(R.string.players_group_other, count)
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF000000, widthDp = 390)
+@Composable
+private fun PlayerSearchFieldPreview() {
+    SquadBuilderTheme {
+        PlayerSearchField(searchQuery = "", onSearchQueryChange = {})
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF000000, widthDp = 390)
+@Composable
+private fun PlayerFilterChipsPreview() {
+    SquadBuilderTheme {
+        PlayerFilterChips(players = persistentListOf(), positionFilter = null, onPositionFilterSelect = {})
+    }
 }

@@ -70,6 +70,7 @@
     <string name="formation_board_hint_swap">%s 선수와 바꿀 선수를 피치에서 눌러주세요</string>
     <string name="formation_bench_title">벤치</string>
     <string name="formation_bench_count">%d명</string>
+    <string name="formation_bench_register">선수 등록</string>
     <string name="formation_bench_empty">모든 선수가 출전 중이에요</string>
     <string name="formation_tool_reset">초기화</string>
     <string name="formation_tool_share">공유</string>

@@ -5,6 +5,7 @@
     <string name="team_detail_new_lineup">New lineup</string>
     <string name="team_detail_manage_players">Players</string>
     <string name="team_detail_lineup_section">Lineups %d</string>
+    <string name="team_detail_register_players">Add players</string>
     <string name="team_detail_no_players_title">Add players first</string>
     <string name="team_detail_no_players_description">You need players to build lineups for each quarter</string>
     <string name="team_detail_no_lineups_title">Create your first lineup</string>

@@ -208,11 +208,10 @@ private fun com.wiseduck.squadbuilder.feature.home.component.UpcomingMatchCardSk
   params:
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.home.component.UpcomingMatchEmptyCard(hasTeam: kotlin.Boolean, recentFormation: com.wiseduck.squadbuilder.core.model.RecentFormation?, onCreateClick: kotlin.Function0<kotlin.Unit>, onRecentClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.home.component.UpcomingMatchEmptyCard(recentFormation: com.wiseduck.squadbuilder.core.model.RecentFormation?, onCreateClick: kotlin.Function0<kotlin.Unit>, onRecentClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - hasTeam: STABLE (primitive type)
     - recentFormation: STABLE (marked @Stable or @Immutable)
     - onCreateClick: STABLE (function type)
     - onRecentClick: STABLE (function type)

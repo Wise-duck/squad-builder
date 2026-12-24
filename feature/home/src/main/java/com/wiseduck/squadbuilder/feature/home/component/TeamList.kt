@@ -69,7 +69,7 @@ fun TeamList(
         isRefreshing = isRefreshing,
     ) {
         LazyColumn(modifier = Modifier.fillMaxSize()) {
-            if (featureFlags.matchSchedule) {
+            if (featureFlags.matchSchedule && teams.isNotEmpty()) {
                 item(key = "upcoming-title") { SectionTitle(stringResource(R.string.home_upcoming_title)) }
                 item(key = "upcoming") {
                     if (upcomingMatch != null) {
@@ -77,9 +77,8 @@ fun TeamList(
                         return@item
                     }
                     UpcomingMatchEmptyCard(
-                        hasTeam = teams.isNotEmpty(),
                         recentFormation = recentFormation?.takeIf { featureFlags.continueCard },
-                        onCreateClick = if (teams.isEmpty()) onCreateTeamClick else onCreateMatchClick,
+                        onCreateClick = onCreateMatchClick,
                         onRecentClick = onContinueClick,
                     )
                 }
@@ -101,7 +100,7 @@ fun TeamList(
                         description = stringResource(R.string.home_empty_description),
                         buttonText = stringResource(R.string.team_create_section_title),
                         onButtonClick = onCreateTeamClick,
-                        modifier = Modifier.padding(top = 48.dp),
+                        modifier = Modifier.padding(top = 84.dp),
                     )
                 }
             } else {
