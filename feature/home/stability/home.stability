@@ -76,13 +76,28 @@ private fun com.wiseduck.squadbuilder.feature.home.component.DdayTag(days: kotli
     - days: STABLE (primitive type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.home.component.GuestModeHomeUiContent(adUnitId: kotlin.String, onLoginClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.home.component.GuestIntro(onLoginClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - onLoginClick: STABLE (function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.feature.home.component.GuestModeHomeUiContent(adUnitId: kotlin.String, showMatch: kotlin.Boolean, onLoginClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - adUnitId: STABLE (String is immutable)
+    - showMatch: STABLE (primitive type)
     - onLoginClick: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.component.GuestSample(showMatch: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - showMatch: STABLE (primitive type)
 
 @Composable
 public fun com.wiseduck.squadbuilder.feature.home.component.HomeHeader(modifier: androidx.compose.ui.Modifier, hasUnreadNotice: kotlin.Boolean, onNoticeClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
@@ -174,7 +189,7 @@ public fun com.wiseduck.squadbuilder.feature.home.component.TeamPickerSheet(team
     - onDismissRequest: STABLE (function type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.home.component.TeamRow(team: com.wiseduck.squadbuilder.core.model.Team, summary: com.wiseduck.squadbuilder.feature.home.TeamSummary?, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.home.component.TeamRow(team: com.wiseduck.squadbuilder.core.model.Team, summary: com.wiseduck.squadbuilder.feature.home.TeamSummary?, onClick: kotlin.Function0<kotlin.Unit>?, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -191,7 +206,7 @@ private fun com.wiseduck.squadbuilder.feature.home.component.TeamsTitle(onAddCli
     - onAddClick: STABLE (function type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.home.component.UpcomingMatchCard(match: com.wiseduck.squadbuilder.feature.home.UpcomingMatch, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, today: java.time.LocalDate, zone: java.time.ZoneId): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.home.component.UpcomingMatchCard(match: com.wiseduck.squadbuilder.feature.home.UpcomingMatch, onClick: kotlin.Function0<kotlin.Unit>?, modifier: androidx.compose.ui.Modifier, today: java.time.LocalDate, zone: java.time.ZoneId): kotlin.Unit
   skippable: false
   restartable: true
   params:
