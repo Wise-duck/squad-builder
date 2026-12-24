@@ -30,7 +30,7 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.feature.edit.R
 
 /**
- * 하단 툴바: 초기화 · 공유 · 저장. 자주 쓰는 동작만 엄지가 닿는 아래에 둔다(라인업 목록은 상단 더보기).
+ * 하단 툴바: 초기화 · 공유 · 저장. 자주 쓰는 동작만 엄지가 닿는 아래에 둔다.
  * 채운 버튼은 저장 하나뿐이라 가장 중요한 동작이 바로 보인다.
  */
 @Composable

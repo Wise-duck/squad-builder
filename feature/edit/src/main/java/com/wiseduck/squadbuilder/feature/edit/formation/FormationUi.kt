@@ -59,9 +59,6 @@ fun FormationUi(
                 title = state.currentFormationName.ifBlank { stringResource(R.string.formation_default_name) },
                 subtitle = state.teamName,
                 onBackClick = { state.eventSink(FormationUiEvent.OnBackClick) },
-                hasStatusBadge = state.balanceSwap != null,
-                onStatusClick = { state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick) },
-                onListClick = { state.eventSink(FormationUiEvent.OnFormationListClick) },
             )
 
             MatchBar(
@@ -139,6 +136,7 @@ fun FormationUi(
                 playedQuarters = state.playedQuarters,
                 selectedPlayerId = state.selectedBenchPlayerId,
                 onPlayerClick = { state.eventSink(FormationUiEvent.OnBenchPlayerClick(it)) },
+                onStatusClick = { state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick) },
             )
 
             FormationToolbar(
