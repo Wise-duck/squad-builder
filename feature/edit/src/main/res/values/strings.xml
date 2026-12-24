@@ -61,12 +61,9 @@
     <string name="formation_reset_confirm_dialog_title">포메이션 초기화</string>
     <string name="formation_reset_confirm_dialog_description">정말로 포메이션을 초기화하시겠습니까?</string>
     <!-- 포메이션 보드 리디자인 -->
-    <string name="formation_status_button_description">쿼터별 출전 현황</string>
     <string name="formation_quarter_tab_label">%dQ</string>
     <string name="formation_quarter_full">%d명</string>
     <string name="formation_quarter_in_progress">작성 중</string>
-    <string name="formation_more_description">더보기</string>
-    <string name="formation_menu_list">라인업 목록</string>
     <string name="match_bar_referee">심판</string>
     <string name="match_bar_edit_description">경기 정보 수정</string>
     <string name="formation_board_hint">드래그로 위치 이동 · 벤치 → 피치 선수 순서로 탭하면 교체</string>

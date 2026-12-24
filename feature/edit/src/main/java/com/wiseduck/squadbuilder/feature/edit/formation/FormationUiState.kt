@@ -58,7 +58,7 @@ data class FormationUiState(
     val isPlayerQuarterStatusVisible: Boolean = false,
     /** 팀 전체 선수. 출전 현황 표에 쓴다. */
     val roster: ImmutableList<TeamPlayer> = persistentListOf(),
-    /** 출전 차이를 줄이는 교체 제안. 있으면 상단 출전 현황 버튼에 점을 띄운다. */
+    /** 출전 차이를 줄이는 교체 제안. */
     val balanceSwap: BalanceSwap? = null,
     val currentFormationId: Int? = null,
     val currentFormationName: String = "",

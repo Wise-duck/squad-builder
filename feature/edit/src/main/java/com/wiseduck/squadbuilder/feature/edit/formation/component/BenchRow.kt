@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,6 +57,7 @@ fun BenchRow(
     playedQuarters: ImmutableMap<Int, ImmutableSet<Int>>,
     selectedPlayerId: Int?,
     onPlayerClick: (Int) -> Unit,
+    onStatusClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -76,6 +79,17 @@ fun BenchRow(
                 text = " " + stringResource(R.string.formation_bench_count, players.size),
                 style = SquadBuilderTheme.typography.label13Medium,
                 color = SquadColorTokens.TextTertiary,
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = stringResource(R.string.quarter_status_title),
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(SquadColorTokens.Surface2)
+                    .clickable(role = Role.Button, onClick = onStatusClick)
+                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                style = SquadBuilderTheme.typography.label2SemiBold,
+                color = SquadColorTokens.TextPrimary,
             )
         }
 
@@ -177,6 +191,7 @@ private fun BenchRowPreview() {
             playedQuarters = persistentMapOf(12 to persistentSetOf(2, 3, 4)),
             selectedPlayerId = 13,
             onPlayerClick = {},
+            onStatusClick = {},
         )
     }
 }
