@@ -49,7 +49,6 @@ import java.time.format.DateTimeFormatter
  */
 @Composable
 fun UpcomingMatchEmptyCard(
-    hasTeam: Boolean,
     recentFormation: RecentFormation?,
     onCreateClick: () -> Unit,
     onRecentClick: () -> Unit,
@@ -64,18 +63,16 @@ fun UpcomingMatchEmptyCard(
             .padding(16.dp),
     ) {
         Text(
-            text = stringResource(if (hasTeam) R.string.home_upcoming_empty_title else R.string.home_upcoming_no_team),
+            text = stringResource(R.string.home_upcoming_empty_title),
             style = SquadBuilderTheme.typography.headline18Bold,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        if (hasTeam) {
-            Text(
-                text = stringResource(R.string.home_upcoming_empty_description),
-                modifier = Modifier.padding(top = 4.dp),
-                style = SquadBuilderTheme.typography.label2Regular,
-                color = SquadColorTokens.TextTertiary,
-            )
-        }
+        Text(
+            text = stringResource(R.string.home_upcoming_empty_description),
+            modifier = Modifier.padding(top = 4.dp),
+            style = SquadBuilderTheme.typography.label2Regular,
+            color = SquadColorTokens.TextTertiary,
+        )
         Spacer(modifier = Modifier.height(14.dp))
         Button(
             onClick = onCreateClick,
@@ -86,7 +83,7 @@ fun UpcomingMatchEmptyCard(
             colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
         ) {
             Text(
-                text = stringResource(if (hasTeam) R.string.home_upcoming_create else R.string.team_create_section_title),
+                text = stringResource(R.string.home_upcoming_create),
                 style = SquadBuilderTheme.typography.label14Bold,
             )
         }
@@ -264,7 +261,6 @@ private fun LineupProgress(
 private fun UpcomingMatchEmptyCardPreview() {
     SquadBuilderTheme {
         UpcomingMatchEmptyCard(
-            hasTeam = true,
             recentFormation = RecentFormation(1, "FC 와이즈덕", 10, "12/20 vs 강남", 0L),
             onCreateClick = {},
             onRecentClick = {},

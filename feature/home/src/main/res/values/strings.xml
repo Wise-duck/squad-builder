@@ -41,7 +41,6 @@
     <string name="home_upcoming_quarters_done">%1$d/%2$d쿼터</string>
     <string name="home_upcoming_next_quarter">%d쿼터 라인업 짜기</string>
     <string name="home_upcoming_open">라인업 열기</string>
-    <string name="home_upcoming_no_team">팀을 먼저 만들어 주세요</string>
     <string name="home_recent_line">최근 연 라인업</string>
     <string name="home_recent_line_open">열기</string>
     <string name="home_team_summary">선수 %1$d · 라인업 %2$d</string>

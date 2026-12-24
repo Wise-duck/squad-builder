@@ -218,6 +218,7 @@ class HomePresenter @AssistedInject constructor(
                         TeamDetailScreen(
                             teamId = event.teamId,
                             teamName = event.teamName,
+                            playerCount = teamSummaries[event.teamId]?.playerCount,
                         ),
                     )
                 }

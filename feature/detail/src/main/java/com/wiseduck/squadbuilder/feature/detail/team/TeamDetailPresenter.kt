@@ -52,8 +52,9 @@ class TeamDetailPresenter @AssistedInject constructor(
     @Composable
     override fun present(): TeamDetailUiState {
         var isLoading by rememberRetained { mutableStateOf(true) }
+        var isDeleting by rememberRetained { mutableStateOf(false) }
         var hasError by rememberRetained { mutableStateOf(false) }
-        var playerCount by rememberRetained { mutableStateOf<Int?>(null) }
+        var playerCount by rememberRetained { mutableStateOf(screen.playerCount) }
         var lineups by rememberRetained { mutableStateOf<ImmutableList<LineupCard>>(persistentListOf()) }
         var reloadKey by rememberRetained { mutableIntStateOf(0) }
         var isDeleteDialogVisible by rememberRetained { mutableStateOf(false) }
@@ -101,7 +102,18 @@ class TeamDetailPresenter @AssistedInject constructor(
                 TeamDetailEvent.OnBackButtonClick -> navigator.pop()
 
                 TeamDetailEvent.OnManagePlayersClick -> {
-                    navigator.goTo(PlayerScreen(teamId = screen.teamId, teamName = screen.teamName))
+                    navigator.goTo(PlayerScreen(teamId = screen.teamId, teamName = screen.teamName, playerCount = playerCount))
+                }
+
+                TeamDetailEvent.OnRegisterPlayersClick -> {
+                    navigator.goTo(
+                        PlayerScreen(
+                            teamId = screen.teamId,
+                            teamName = screen.teamName,
+                            playerCount = playerCount,
+                            openAddSheet = true,
+                        ),
+                    )
                 }
 
                 TeamDetailEvent.OnNewLineupClick -> {
@@ -129,14 +141,14 @@ class TeamDetailPresenter @AssistedInject constructor(
 
                 TeamDetailEvent.OnDeleteTeamConfirm -> {
                     isDeleteDialogVisible = false
-                    isLoading = true
+                    isDeleting = true
                     scope.launch {
                         // 삭제되면 홈으로 돌아간다. 홈은 다시 보일 때 팀 목록을 새로 불러온다.
                         teamRepository.deleteTeam(screen.teamId)
                             .onSuccess { navigator.pop() }
                             .onFailure { exception ->
                                 handleException(exception, onError = { isDeleteFailed = true })
-                                isLoading = false
+                                isDeleting = false
                             }
                     }
                 }
@@ -149,6 +161,7 @@ class TeamDetailPresenter @AssistedInject constructor(
             teamId = screen.teamId,
             teamName = screen.teamName,
             isLoading = isLoading,
+            isDeleting = isDeleting,
             hasError = hasError,
             playerCount = playerCount,
             lineups = lineups,

@@ -58,6 +58,7 @@ data class FormationUiState(
     val isPlayerQuarterStatusVisible: Boolean = false,
     /** 팀 전체 선수. 출전 현황 표에 쓴다. */
     val roster: ImmutableList<TeamPlayer> = persistentListOf(),
+    val isRosterLoaded: Boolean = true,
     /** 출전 차이를 줄이는 교체 제안. */
     val balanceSwap: BalanceSwap? = null,
     val currentFormationId: Int? = null,
@@ -100,6 +101,8 @@ sealed interface FormationUiEvent : CircuitUiEvent {
     data object OnFormationSaveClick : FormationUiEvent
     data object OnFormationShareClick : FormationUiEvent
     data object OnPlayerQuarterStatusClick : FormationUiEvent
+
+    data object OnRegisterPlayersClick : FormationUiEvent
     data object OnApplyBalanceSwap : FormationUiEvent
 
     data class OnQuarterChange(

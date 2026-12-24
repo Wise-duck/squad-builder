@@ -71,6 +71,7 @@
     <string name="formation_board_hint_swap">Tap the pitch player to swap with %s</string>
     <string name="formation_bench_title">Bench</string>
     <string name="formation_bench_count">%d</string>
+    <string name="formation_bench_register">Add players</string>
     <string name="formation_bench_empty">Everyone is on the pitch</string>
     <string name="formation_tool_reset">Reset</string>
     <string name="formation_tool_share">Share</string>

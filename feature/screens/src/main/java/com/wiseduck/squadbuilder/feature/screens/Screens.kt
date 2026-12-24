@@ -41,6 +41,7 @@ enum class WebViewType(val analyticsName: String) {
 data class TeamDetailScreen(
     val teamId: Int,
     val teamName: String,
+    val playerCount: Int? = null,
 ) : SquadBuilderScreen
 
 @Parcelize
@@ -59,6 +60,8 @@ data class FormationScreen(
 data class PlayerScreen(
     val teamId: Int,
     val teamName: String,
+    val playerCount: Int? = null,
+    val openAddSheet: Boolean = false,
 ) : SquadBuilderScreen
 
 /**

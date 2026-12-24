@@ -15,13 +15,16 @@ fun PlayerHeader(
     onBackClick: () -> Unit,
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showAddButton: Boolean = true,
 ) {
     SquadTopBar(
         modifier = modifier,
         title = stringResource(R.string.player_management_screen_header_title),
         onNavigationClick = onBackClick,
     ) {
-        SquadTopBarTextAction(text = stringResource(R.string.players_add), onClick = onAddClick)
+        if (showAddButton) {
+            SquadTopBarTextAction(text = stringResource(R.string.players_add), onClick = onAddClick)
+        }
     }
 }
 
