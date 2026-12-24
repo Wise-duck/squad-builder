@@ -19,6 +19,13 @@ private fun com.wiseduck.squadbuilder.feature.detail.team.ErrorRow(onRetry: kotl
     - onRetry: STABLE (function type)
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.LineupSectionTitle(count: kotlin.Int): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - count: STABLE (primitive type)
+
+@Composable
 private fun com.wiseduck.squadbuilder.feature.detail.team.NewLineupFab(onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
@@ -49,6 +56,24 @@ public fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUi(state: com
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiLoadingPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiNoLineupsPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiNoPlayersPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
 private fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiPreview(): kotlin.Unit
   skippable: true
   restartable: true
@@ -62,12 +87,26 @@ private fun com.wiseduck.squadbuilder.feature.detail.team.TeamSummary(state: com
     - state: STABLE (class with no mutable properties)
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.component.LineupCardSkeleton(modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 public fun com.wiseduck.squadbuilder.feature.detail.team.component.LineupGridCard(lineup: com.wiseduck.squadbuilder.feature.detail.team.LineupCard, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - lineup: STABLE (marked @Stable or @Immutable)
     - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+internal fun com.wiseduck.squadbuilder.feature.detail.team.component.LineupGridSkeleton(modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
