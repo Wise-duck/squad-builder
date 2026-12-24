@@ -128,7 +128,7 @@ fun UpcomingMatchEmptyCard(
 @Composable
 fun UpcomingMatchCard(
     match: UpcomingMatch,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     today: LocalDate = LocalDate.now(),
     zone: ZoneId = ZoneId.systemDefault(),
@@ -180,23 +180,25 @@ fun UpcomingMatchCard(
             HorizontalDivider(modifier = Modifier.padding(top = 14.dp), color = SquadColorTokens.Line)
             LineupProgress(counts = counts, modifier = Modifier.padding(top = 14.dp))
         }
-        Spacer(modifier = Modifier.height(14.dp))
-        Button(
-            onClick = onClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(42.dp),
-            shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
-        ) {
-            Text(
-                text = if (nextQuarter != null) {
-                    stringResource(R.string.home_upcoming_next_quarter, nextQuarter)
-                } else {
-                    stringResource(R.string.home_upcoming_open)
-                },
-                style = SquadBuilderTheme.typography.label14Bold,
-            )
+        if (onClick != null) {
+            Spacer(modifier = Modifier.height(14.dp))
+            Button(
+                onClick = onClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(42.dp),
+                shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
+            ) {
+                Text(
+                    text = if (nextQuarter != null) {
+                        stringResource(R.string.home_upcoming_next_quarter, nextQuarter)
+                    } else {
+                        stringResource(R.string.home_upcoming_open)
+                    },
+                    style = SquadBuilderTheme.typography.label14Bold,
+                )
+            }
         }
     }
 }

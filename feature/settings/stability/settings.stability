@@ -5,7 +5,7 @@
 //   ./gradlew :settings:stabilityDump
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.settings.profile.GuestLoginCard(onLoginClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.settings.profile.GuestHeader(onLoginClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,10 +30,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.wiseduck.squadbuilder.core.designsystem.DevicePreview
+import com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadMascot
 import com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerBox
 import com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerLine
 import com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerProvider
@@ -43,7 +43,6 @@ import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import com.wiseduck.squadbuilder.core.ui.component.AdBanner
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndicator
-import com.wiseduck.squadbuilder.core.ui.component.SquadTopBarHeight
 import com.wiseduck.squadbuilder.feature.screens.ProfileScreen
 import com.wiseduck.squadbuilder.feature.screens.component.SquadBuilderBottomBar
 import com.wiseduck.squadbuilder.feature.screens.component.SquadBuilderBottomTab
@@ -138,20 +137,7 @@ private fun ProfileContent(
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(SquadTopBarHeight)
-                .padding(horizontal = screenX),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Text(
-                text = stringResource(R.string.profile_screen_header_title),
-                style = SquadBuilderTheme.typography.headline17Bold,
-                color = SquadColorTokens.TextPrimary,
-            )
-        }
-
+        Spacer(modifier = Modifier.height(14.dp))
         Column(modifier = Modifier.padding(horizontal = screenX)) {
             if (state.isLoggedIn) {
                 ProfileHeader(
@@ -159,7 +145,7 @@ private fun ProfileContent(
                     modifier = Modifier.padding(top = 12.dp),
                 )
             } else {
-                GuestLoginCard(
+                GuestHeader(
                     onLoginClick = { state.eventSink(ProfileUiEvent.OnLoginClick) },
                     modifier = Modifier.padding(top = 12.dp),
                 )
@@ -287,47 +273,48 @@ private fun ProfileHeader(
 }
 
 @Composable
-private fun GuestLoginCard(
+private fun GuestHeader(
     onLoginClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(SquadBuilderTheme.radius.lg))
-            .background(SquadColorTokens.Surface1)
-            .padding(horizontal = 18.dp, vertical = 22.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = stringResource(R.string.profile_guest_title),
-            style = SquadBuilderTheme.typography.headline17Bold,
-            color = SquadColorTokens.TextPrimary,
-        )
-        Text(
-            text = stringResource(R.string.profile_guest_description),
-            modifier = Modifier.padding(top = 6.dp),
-            style = SquadBuilderTheme.typography.label2Regular,
-            color = SquadColorTokens.TextTertiary,
-            textAlign = TextAlign.Center,
-        )
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(RoundedCornerShape(SquadBuilderTheme.radius.lg))
+                .background(SquadColorTokens.Surface1),
+            contentAlignment = Alignment.Center,
+        ) {
+            SquadMascot(height = 41.dp)
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 14.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.profile_guest_title),
+                style = SquadBuilderTheme.typography.headline17Bold,
+                color = SquadColorTokens.TextPrimary,
+            )
+            Text(
+                text = stringResource(R.string.profile_guest_description),
+                modifier = Modifier.padding(top = 3.dp),
+                style = SquadBuilderTheme.typography.label2Regular,
+                color = SquadColorTokens.TextTertiary,
+            )
+        }
         Button(
             onClick = onLoginClick,
-            modifier = Modifier
-                .padding(top = 16.dp)
-                .fillMaxWidth()
-                .height(46.dp),
-            shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
-            colors = ButtonDefaults.buttonColors(containerColor = SquadColorTokens.BrandKakao, contentColor = KakaoLabel),
+            modifier = Modifier.height(34.dp),
+            shape = CircleShape,
+            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
+            contentPadding = PaddingValues(horizontal = 15.dp),
         ) {
-            Icon(
-                painter = painterResource(DesignSystemR.drawable.ic_kakao),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = KakaoLabel,
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(text = stringResource(R.string.profile_guest_button), style = SquadBuilderTheme.typography.body15Bold)
+            Text(text = stringResource(R.string.profile_guest_button), style = SquadBuilderTheme.typography.label2SemiBold)
         }
     }
 }

@@ -81,6 +81,7 @@ private fun HomeContent(
         if (!state.isLoggedIn && !state.isInitialLoading) {
             GuestModeHomeUiContent(
                 adUnitId = state.adUnitId,
+                showMatch = state.featureFlags.matchSchedule,
                 onLoginClick = { state.eventSink(HomeUiEvent.OnAddTeamClick) },
             )
         } else {

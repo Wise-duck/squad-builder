@@ -124,13 +124,6 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt(nu
     - castShadow: STABLE (primitive type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.core.designsystem.component.logo.LogoMascot(height: androidx.compose.ui.unit.Dp): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
-    - height: STABLE (marked @Stable or @Immutable)
-
-@Composable
 private fun com.wiseduck.squadbuilder.core.designsystem.component.logo.LogoWordmark(fontSize: kotlin.Int): kotlin.Unit
   skippable: true
   restartable: true
@@ -144,6 +137,14 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadLogo(
   params:
     - modifier: STABLE (marked @Stable or @Immutable)
     - size: STABLE (class with no mutable properties)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadMascot(height: androidx.compose.ui.unit.Dp, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - height: STABLE (marked @Stable or @Immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
 public fun com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadSplashLogo(modifier: androidx.compose.ui.Modifier): kotlin.Unit
