@@ -3,8 +3,10 @@ package com.wiseduck.squadbuilder.feature.edit.formation.component
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
@@ -19,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -30,7 +33,7 @@ import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.ui.component.PlayerChip
 import com.wiseduck.squadbuilder.core.ui.component.PlayerChipHeight
 import com.wiseduck.squadbuilder.core.ui.component.PlayerChipWidth
-import com.wiseduck.squadbuilder.feature.edit.formation.data.getPositionForCoordinates
+import com.wiseduck.squadbuilder.feature.edit.formation.data.standingPosition
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
@@ -39,12 +42,15 @@ import kotlinx.collections.immutable.persistentSetOf
 // 포메이션 전환·교체 때 칩 이동 (디자인 메모: dampingRatio 0.65, StiffnessMediumLow)
 private val PlacementSpring = spring<Dp>(dampingRatio = 0.65f, stiffness = Spring.StiffnessMediumLow)
 
+private const val DIMMED_CHIP_ALPHA = 0.45f
+private const val DIM_DURATION_MS = 150
+
 @Composable
 fun PlayerPlacementLayer(
     players: ImmutableList<Placement>,
     playedQuarters: ImmutableMap<Int, ImmutableSet<Int>>,
     scaleFactor: Float,
-    isPicking: Boolean,
+    selectedSlotId: Int?,
     onPlayerDragStart: (Int) -> Unit,
     onPlayerDrag: (Int, Float, Float) -> Unit,
     onPlayerDragEnd: (Int, Float, Float) -> Unit,
@@ -84,6 +90,12 @@ fun PlayerPlacementLayer(
                 label = "chip-y",
             )
 
+            val chipAlpha by animateFloatAsState(
+                targetValue = if (selectedSlotId == null || selectedSlotId == player.slotId) 1f else DIMMED_CHIP_ALPHA,
+                animationSpec = tween(DIM_DURATION_MS),
+                label = "chip-alpha",
+            )
+
             Column(
                 modifier = Modifier
                     .zIndex(if (isDragging) 1f else 0f)
@@ -93,6 +105,7 @@ fun PlayerPlacementLayer(
                 PlayerChip(
                     modifier = Modifier
                         .scale(scaleFactor)
+                        .graphicsLayer { alpha = chipAlpha }
                         .pointerInput(player.slotId) {
                             detectTapGestures(
                                 onTap = { currentOnClick(player.slotId) },
@@ -123,11 +136,11 @@ fun PlayerPlacementLayer(
                         },
                     // 저장된 playerPosition은 예전 좌표 기준일 수 있어서, 지금 서 있는 위치로 자리를 판단한다.
                     // 골키퍼 셔츠는 골문 앞에 선 선수가 입는다.
-                    position = getPositionForCoordinates(player.coordX, player.coordY).ifEmpty { player.playerPosition },
+                    position = player.standingPosition(),
                     number = player.playerId?.let { player.playerBackNumber },
                     name = player.playerName,
                     playedQuarters = player.playerId?.let { playedQuarters[it] } ?: persistentSetOf(),
-                    isPickTarget = isPicking,
+                    isSelected = player.slotId == selectedSlotId,
                     isDragging = isDragging,
                 )
             }

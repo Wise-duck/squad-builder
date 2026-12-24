@@ -17,16 +17,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -50,7 +55,7 @@ private val TileShape = RoundedCornerShape(12.dp)
 
 /**
  * 이번 쿼터에 뛰지 않는 선수 목록. 피치 칩과 같은 출전 막대를 보여줘서 덜 뛴 선수를 바로 고를 수 있다.
- * 탭하면 선택되고, 이어서 피치 선수를 탭하면 그 자리에 들어간다.
+ * 피치 자리와 벤치 선수를 어느 쪽이든 먼저 탭하고, 이어서 다른 쪽을 탭하면 배치된다.
  */
 @Composable
 fun BenchRow(
@@ -63,7 +68,12 @@ fun BenchRow(
     modifier: Modifier = Modifier,
     isRosterLoaded: Boolean = true,
     isRosterEmpty: Boolean = false,
+    selectedSlotId: Int? = null,
+    onUnassignClick: (() -> Unit)? = null,
 ) {
+    val listState = rememberLazyListState()
+    LaunchedEffect(selectedSlotId) { listState.requestScrollToItem(0) }
+
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -108,17 +118,29 @@ fun BenchRow(
                 Spacer(modifier = Modifier.height(52.dp))
             }
         } else if (players.isEmpty()) {
-            Text(
-                text = stringResource(R.string.formation_bench_empty),
-                modifier = Modifier.padding(horizontal = SquadBuilderTheme.spacing.screenX, vertical = 14.dp),
-                style = SquadBuilderTheme.typography.caption1Regular,
-                color = SquadColorTokens.TextTertiary,
-            )
+            Row(
+                modifier = Modifier
+                    .padding(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, bottom = 2.dp)
+                    .height(50.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (onUnassignClick != null) UnassignTile(onClick = onUnassignClick)
+                Text(
+                    text = stringResource(R.string.formation_bench_empty),
+                    style = SquadBuilderTheme.typography.caption1Regular,
+                    color = SquadColorTokens.TextTertiary,
+                )
+            }
         } else {
             LazyRow(
+                state = listState,
                 contentPadding = PaddingValues(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, bottom = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (onUnassignClick != null) {
+                    item(key = "unassign") { UnassignTile(onClick = onUnassignClick) }
+                }
                 items(players, key = { it.id }) { player ->
                     BenchTile(
                         player = player,
@@ -159,6 +181,32 @@ private fun NoRosterTile(onRegisterClick: () -> Unit) {
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             style = SquadBuilderTheme.typography.label2SemiBold,
             color = Color.Black,
+        )
+    }
+}
+
+@Composable
+private fun UnassignTile(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .height(50.dp)
+            .clip(TileShape)
+            .border(1.5.dp, SquadColorTokens.Surface3, TileShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 10.dp, end = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(
+            imageVector = ImageVector.vectorResource(R.drawable.ic_arrow_down),
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = SquadColorTokens.TextSecondary,
+        )
+        Text(
+            text = stringResource(R.string.formation_bench_unassign),
+            style = SquadBuilderTheme.typography.label2SemiBold,
+            color = SquadColorTokens.TextSecondary,
         )
     }
 }
@@ -254,6 +302,42 @@ private fun BenchRowNoRosterPreview() {
             onStatusClick = {},
             onRegisterClick = {},
             isRosterEmpty = true,
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun BenchRowFilledSlotSelectedPreview() {
+    SquadBuilderTheme {
+        BenchRow(
+            players = persistentListOf(
+                TeamPlayer(id = 12, teamId = 1, name = "서준혁", backNumber = 13, position = "DF"),
+            ),
+            playedQuarters = persistentMapOf(),
+            selectedPlayerId = null,
+            onPlayerClick = {},
+            onStatusClick = {},
+            onRegisterClick = {},
+            selectedSlotId = 1,
+            onUnassignClick = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun BenchRowFilledSlotSelectedEmptyBenchPreview() {
+    SquadBuilderTheme {
+        BenchRow(
+            players = persistentListOf(),
+            playedQuarters = persistentMapOf(),
+            selectedPlayerId = null,
+            onPlayerClick = {},
+            onStatusClick = {},
+            onRegisterClick = {},
+            selectedSlotId = 1,
+            onUnassignClick = {},
         )
     }
 }

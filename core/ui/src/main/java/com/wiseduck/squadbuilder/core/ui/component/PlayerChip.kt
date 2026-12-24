@@ -1,11 +1,6 @@
 package com.wiseduck.squadbuilder.core.ui.component
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,12 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,12 +49,6 @@ private const val QUARTER_COUNT = 4
 private val NameTagBackground = Color.Black.copy(alpha = 0.55f)
 private val NameTagShape = RoundedCornerShape(4.dp)
 
-// 교체 대기 표시: 셔츠 둘레 점선 + 좌우로 살짝 흔들기
-private val PickOutlineColor = SquadColorTokens.AccentText
-private val PickOutlineGap = 3.dp
-private const val WOBBLE_DEGREES = 3f
-private const val WOBBLE_HALF_PERIOD_MS = 600
-
 // 드래그 중인 셔츠는 손가락 위로 들어 올린 것처럼 키우고 띄운다
 private const val DRAG_SCALE = 1.15f
 private val DragLift = 3.dp
@@ -78,7 +65,6 @@ private val QuarterOff = Color.White.copy(alpha = 0.22f)
  *
  * @param number 등번호. 비어 있으면 빈 자리(EmptyKitSlot)로 그린다.
  * @param playedQuarters 이번 경기에서 출전한 쿼터 번호(1~4).
- * @param isPickTarget 벤치 선수를 고른 상태. 바꿀 자리를 누르라는 뜻으로 셔츠가 점선 테두리와 함께 흔들린다.
  * @param isDragging 드래그 중. 셔츠를 키우고 위로 띄운다.
  */
 @Composable
@@ -90,19 +76,19 @@ fun PlayerChip(
     isEmpty: Boolean = number.isNullOrBlank(),
     playedQuarters: ImmutableSet<Int> = persistentSetOf(),
     kitColor: Color? = null,
-    isPickTarget: Boolean = false,
+    isSelected: Boolean = false,
     isDragging: Boolean = false,
 ) {
     val isGoalkeeper = position == "GK"
     val shirtModifier = Modifier
         .size(ShirtSize)
-        .pickTarget(isPickTarget)
-        .lifted(isDragging)
+        .lifted(isDragging || isSelected)
 
     Column(
         modifier = modifier
             .size(width = PlayerChipWidth, height = PlayerChipHeight)
             .semantics {
+                selected = isSelected
                 contentDescription = if (isEmpty) {
                     "$position 빈 자리"
                 } else {
@@ -161,34 +147,6 @@ private fun QuarterBars(playedQuarters: ImmutableSet<Int>) {
     }
 }
 
-private fun Modifier.pickTarget(enabled: Boolean): Modifier = composed {
-    if (!enabled) return@composed this
-    val transition = rememberInfiniteTransition(label = "pick-wobble")
-    val rotation by transition.animateFloat(
-        initialValue = -WOBBLE_DEGREES,
-        targetValue = WOBBLE_DEGREES,
-        animationSpec = infiniteRepeatable(
-            animation = tween(WOBBLE_HALF_PERIOD_MS, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "pick-rotation",
-    )
-    this
-        .drawWithContent {
-            drawContent()
-            val dash = 3.dp.toPx()
-            drawCircle(
-                color = PickOutlineColor,
-                radius = size.minDimension / 2 + PickOutlineGap.toPx(),
-                style = Stroke(
-                    width = 1.5.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
-                ),
-            )
-        }
-        .graphicsLayer { rotationZ = rotation }
-}
-
 private fun Modifier.lifted(enabled: Boolean): Modifier = composed {
     val progress by animateFloatAsState(
         targetValue = if (enabled) 1f else 0f,
@@ -215,7 +173,7 @@ private fun PlayerChipPreview() {
         ) {
             PlayerChip(position = "ST", number = "9", name = "한유찬", playedQuarters = persistentSetOf(1, 3))
             PlayerChip(position = "CM", number = "10", name = "장건우", playedQuarters = persistentSetOf(1, 2, 3))
-            PlayerChip(position = "GK", number = "1", name = "박서준", playedQuarters = persistentSetOf(1, 2, 3, 4), isPickTarget = true)
+            PlayerChip(position = "GK", number = "1", name = "박서준", playedQuarters = persistentSetOf(1, 2, 3, 4), isSelected = true)
             PlayerChip(position = "RW", number = "7", name = "임현우", playedQuarters = persistentSetOf(1), isDragging = true)
             PlayerChip(position = "LW", number = null, name = "Player")
         }

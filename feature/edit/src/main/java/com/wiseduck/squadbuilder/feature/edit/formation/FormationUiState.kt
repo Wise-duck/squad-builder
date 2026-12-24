@@ -19,11 +19,6 @@ import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 
-data class PlayerAssignmentState(
-    val isDialogVisible: Boolean = false,
-    val slotId: Int? = null,
-)
-
 data class DeleteConfirmationState(
     val isDialogVisible: Boolean = false,
     val formationIdToDelete: Int? = null,
@@ -65,7 +60,6 @@ data class FormationUiState(
     val currentFormationName: String = "",
     val isSaveDialogVisible: Boolean = false,
     val availablePlayers: ImmutableList<TeamPlayer> = persistentListOf(),
-    val playerAssignmentState: PlayerAssignmentState = PlayerAssignmentState(),
     val deleteConfirmationState: DeleteConfirmationState = DeleteConfirmationState(),
     val sideEffect: FormationSideEffect? = null,
     val eventSink: (FormationUiEvent) -> Unit,
@@ -123,13 +117,12 @@ sealed interface FormationUiEvent : CircuitUiEvent {
 
     data class OnPlayerClick(val slotId: Int) : FormationUiEvent
     data class OnBenchPlayerClick(val playerId: Int) : FormationUiEvent
+    data object OnPitchClick : FormationUiEvent
     data class OnPlayerDragStart(val slotId: Int) : FormationUiEvent
     data class OnPlayerDrag(val slotId: Int, val deltaCoordX: Float, val deltaCoordY: Float) : FormationUiEvent
     data class OnPlayerDragEnd(val slotId: Int, val relativeChipWidth: Float, val relativeChipHeight: Float) : FormationUiEvent
 
-    data class OnAssignPlayer(val playerIdToAssign: Int) : FormationUiEvent
     data object OnUnassignPlayer : FormationUiEvent
-    data object OnModifyPlayerClick : FormationUiEvent
 
     data class OnFormationCardClick(val formationId: Int) : FormationUiEvent
     data class OnFormationNameChange(val name: String) : FormationUiEvent
@@ -141,8 +134,6 @@ sealed interface FormationUiEvent : CircuitUiEvent {
 
     data object OnDismissFormationListModal : FormationUiEvent
     data object OnDismissFormationResetDialog : FormationUiEvent
-    data object OnDismissPlayerInfoDialog : FormationUiEvent
-    data object OnDismissPlayerAssignmentDialog : FormationUiEvent
     data object OnDismissFormationDeleteDialog : FormationUiEvent
     data object OnDismissFormationSaveDialog : FormationUiEvent
 }

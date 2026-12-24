@@ -16,16 +16,11 @@
 
     <string name="player_side_bar_title">Player Assigned</string>
     <string name="player_side_bar_no_content_description">No players are assigned to this formation.\nCreate a new formation or load an existing one.</string>
-    <string name="player_assignment_modal_title">Player List</string>
     <string name="assigned_quarters_label">Assigned Quarters: %s</string>
     <string name="assigned_quarter_size">(%s Quarters)</string>
 
-    <string name="player_info_modal_title">Player Information</string>
-    <string name="player_info_modal_delete_button">Remove</string>
-    <string name="player_info_modal_edit_button">Edit</string>
 
     <string name="formation_management_title">Formation</string>
-    <string name="formation_close_button">Close</string>
     <string name="formation_save_button">Save</string>
     <string name="formation_cancel_button">Cancel</string>
     <string name="formation_created_at_label">created at: %s</string>
@@ -67,8 +62,13 @@
     <string name="formation_quarter_in_progress">In progress</string>
     <string name="match_bar_referee">Referee</string>
     <string name="match_bar_edit_description">Edit match info</string>
-    <string name="formation_board_hint">Drag to move · Tap a bench player, then a pitch player to swap</string>
-    <string name="formation_board_hint_swap">Tap the pitch player to swap with %s</string>
+    <string name="formation_board_hint">Drag to move · Tap a spot and a bench player to place</string>
+    <string name="formation_board_hint_pick_slot">Tap a spot for %s</string>
+    <string name="formation_board_hint_fill">Tap a bench player for %s</string>
+    <string name="formation_board_hint_swap">Tap a bench player to swap with %s</string>
+    <string name="formation_board_hint_selected">%s selected</string>
+    <string name="formation_board_hint_bench_empty">No players left on the bench</string>
+    <string name="formation_bench_unassign">Take off</string>
     <string name="formation_bench_title">Bench</string>
     <string name="formation_bench_count">%d</string>
     <string name="formation_bench_register">Add players</string>

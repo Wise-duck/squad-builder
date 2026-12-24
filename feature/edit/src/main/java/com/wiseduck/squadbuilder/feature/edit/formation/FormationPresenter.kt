@@ -32,9 +32,11 @@ import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.feature.edit.R
 import com.wiseduck.squadbuilder.feature.edit.formation.data.asEmptySlot
 import com.wiseduck.squadbuilder.feature.edit.formation.data.assignedCountByQuarter
+import com.wiseduck.squadbuilder.feature.edit.formation.data.benchFor
 import com.wiseduck.squadbuilder.feature.edit.formation.data.createDefaultPlayers
 import com.wiseduck.squadbuilder.feature.edit.formation.data.getPositionForCoordinates
 import com.wiseduck.squadbuilder.feature.edit.formation.data.mergeWithDefaultSlots
+import com.wiseduck.squadbuilder.feature.edit.formation.data.nextSlotToFill
 import com.wiseduck.squadbuilder.feature.edit.formation.data.normalized
 import com.wiseduck.squadbuilder.feature.edit.formation.data.playedQuartersByPlayer
 import com.wiseduck.squadbuilder.feature.edit.formation.data.suggestBalanceSwap
@@ -121,7 +123,6 @@ class FormationPresenter @AssistedInject constructor(
         val formationDefaultName = stringResource(R.string.formation_default_name)
 
         var draggedPlayerInitialPosition by remember { mutableStateOf<Placement?>(null) }
-        var playerAssignmentState by rememberRetained { mutableStateOf(PlayerAssignmentState()) }
         var deleteConfirmationState by rememberRetained { mutableStateOf(DeleteConfirmationState()) }
 
         LaunchedEffect(Unit) {
@@ -285,12 +286,18 @@ class FormationPresenter @AssistedInject constructor(
         }
 
         fun handleEvent(event: FormationUiEvent) {
-            // 쿼터·포메이션이 바뀌면 벤치 선택은 의미가 없어지므로 해제한다
-            if (event is FormationUiEvent.OnQuarterChange ||
-                event is FormationUiEvent.OnFormationCardClick ||
-                event == FormationUiEvent.OnFormationResetConfirm
-            ) {
-                selectedBenchPlayerId = null
+            when (event) {
+                is FormationUiEvent.OnQuarterChange,
+                is FormationUiEvent.OnFormationCardClick,
+                FormationUiEvent.OnPitchClick,
+                FormationUiEvent.OnApplyBalanceSwap,
+                FormationUiEvent.OnFormationResetConfirm,
+                -> {
+                    selectedBenchPlayerId = null
+                    selectedSlotId = null
+                }
+
+                else -> Unit
             }
 
             when (event) {
@@ -421,7 +428,6 @@ class FormationPresenter @AssistedInject constructor(
                 is FormationUiEvent.OnQuarterChange -> {
                     currentQuarter = event.quarter
                     players = allPlacements[currentQuarter] ?: createDefaultPlayers(currentQuarter).toPersistentList()
-                    selectedSlotId = null
                 }
 
                 FormationUiEvent.OnFormationListClick -> {
@@ -445,9 +451,22 @@ class FormationPresenter @AssistedInject constructor(
                 }
 
                 is FormationUiEvent.OnBenchPlayerClick -> {
-                    selectedBenchPlayerId = if (selectedBenchPlayerId == event.playerId) null else event.playerId
-                    selectedSlotId = null
+                    val selectedSlot = players.find { it.slotId == selectedSlotId }
+                    val benchPlayer = availablePlayers.find { it.id == event.playerId }
+                    if (selectedSlot != null && benchPlayer != null) {
+                        players = players.withPlayerInSlot(selectedSlot.slotId, benchPlayer)
+                        allPlacements = allPlacements.put(currentQuarter, players)
+                        selectedSlotId = if (selectedSlot.playerId == null) {
+                            players.nextSlotToFill(selectedSlot.slotId, availablePlayers)
+                        } else {
+                            null
+                        }
+                    } else {
+                        selectedBenchPlayerId = if (selectedBenchPlayerId == event.playerId) null else event.playerId
+                    }
                 }
+
+                FormationUiEvent.OnPitchClick -> Unit
 
                 is FormationUiEvent.OnPlayerClick -> {
                     val clickedSlot = players.find { it.slotId == event.slotId }
@@ -457,19 +476,13 @@ class FormationPresenter @AssistedInject constructor(
                         players = players.withPlayerInSlot(clickedSlot.slotId, benchPlayer)
                         allPlacements = allPlacements.put(currentQuarter, players)
                         selectedBenchPlayerId = null
-                    } else if (clickedSlot != null) {
-                        if (clickedSlot.playerId == null) {
-                            playerAssignmentState = PlayerAssignmentState(
-                                isDialogVisible = true,
-                                slotId = clickedSlot.slotId,
-                            )
-                        } else {
-                            selectedSlotId = if (selectedSlotId == event.slotId) null else event.slotId
-                        }
+                    } else if (clickedSlot != null && availablePlayers.isNotEmpty()) {
+                        selectedSlotId = if (selectedSlotId == event.slotId) null else event.slotId
                     }
                 }
 
                 is FormationUiEvent.OnPlayerDragStart -> {
+                    selectedSlotId = null
                     draggedPlayerInitialPosition = players.find { it.slotId == event.slotId }
                 }
 
@@ -543,25 +556,6 @@ class FormationPresenter @AssistedInject constructor(
                     allPlacements = allPlacements.put(currentQuarter, players)
                 }
 
-                FormationUiEvent.OnModifyPlayerClick -> {
-                    if (selectedSlotId != null) {
-                        playerAssignmentState = PlayerAssignmentState(isDialogVisible = true, slotId = selectedSlotId)
-                    }
-                    selectedSlotId = null
-                }
-
-                is FormationUiEvent.OnAssignPlayer -> {
-                    val targetSlotId = playerAssignmentState.slotId
-                    val playerToAssign = availablePlayers.find { it.id == event.playerIdToAssign }
-
-                    if (targetSlotId != null && playerToAssign != null) {
-                        players = players.withPlayerInSlot(targetSlotId, playerToAssign)
-                    }
-                    playerAssignmentState = PlayerAssignmentState(isDialogVisible = false, slotId = null)
-
-                    allPlacements = allPlacements.put(currentQuarter, players)
-                }
-
                 FormationUiEvent.OnUnassignPlayer -> {
                     val targetSlotId = selectedSlotId
                     if (targetSlotId != null) {
@@ -610,16 +604,8 @@ class FormationPresenter @AssistedInject constructor(
                     }
                 }
 
-                FormationUiEvent.OnDismissPlayerAssignmentDialog -> {
-                    playerAssignmentState = PlayerAssignmentState(isDialogVisible = false, slotId = null)
-                }
-
                 FormationUiEvent.OnDismissFormationDeleteDialog -> {
                     deleteConfirmationState = DeleteConfirmationState()
-                }
-
-                FormationUiEvent.OnDismissPlayerInfoDialog -> {
-                    selectedSlotId = null
                 }
 
                 FormationUiEvent.OnDismissFormationListModal -> {
@@ -664,8 +650,9 @@ class FormationPresenter @AssistedInject constructor(
             assignedCountByQuarter(allPlacements.put(currentQuarter, players)).toImmutableMap()
         }
 
-        val assignedPlayerIds = players.mapNotNull { it.playerId }.toSet()
-        val filteredAvailablePlayers = availablePlayers.filter { it.id !in assignedPlayerIds }.toPersistentList()
+        val benchPlayers = remember(availablePlayers, players, selectedSlotId) {
+            availablePlayers.benchFor(players, selectedSlotId).toPersistentList()
+        }
 
         return FormationUiState(
             teamId = teamId,
@@ -689,8 +676,7 @@ class FormationPresenter @AssistedInject constructor(
             currentFormationId = currentFormationId,
             currentFormationName = currentFormationName,
             isSaveDialogVisible = isSaveDialogVisible,
-            availablePlayers = filteredAvailablePlayers,
-            playerAssignmentState = playerAssignmentState,
+            availablePlayers = benchPlayers,
             deleteConfirmationState = deleteConfirmationState,
             isMatchScheduleEnabled = isMatchScheduleEnabled,
             matchInfo = matchInfo,

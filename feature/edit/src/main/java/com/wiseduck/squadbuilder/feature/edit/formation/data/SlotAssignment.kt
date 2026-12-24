@@ -32,6 +32,35 @@ fun Placement.asEmptySlot(): Placement = copy(
     playerBackNumber = EMPTY_SLOT_NUMBER,
 )
 
+fun List<Placement>.nextSlotToFill(
+    filledSlotId: Int,
+    roster: List<TeamPlayer>,
+): Int? {
+    if (roster.benchFor(this).isEmpty()) return null
+    val filledIndex = indexOfFirst { it.slotId == filledSlotId }
+    return (drop(filledIndex + 1) + take(filledIndex + 1)).firstOrNull { it.playerId == null }?.slotId
+}
+
+fun List<TeamPlayer>.benchFor(
+    placements: List<Placement>,
+    selectedSlotId: Int? = null,
+): List<TeamPlayer> {
+    val assignedIds = placements.mapNotNull { it.playerId }.toSet()
+    val bench = filter { it.id !in assignedIds }
+    val positionGroup = placements.find { it.slotId == selectedSlotId }?.let { positionGroupOf(it.standingPosition()) }
+    return if (positionGroup == null) bench else bench.sortedByDescending { it.position == positionGroup }
+}
+
+fun Placement.standingPosition(): String = getPositionForCoordinates(coordX, coordY).ifEmpty { playerPosition }
+
+private fun positionGroupOf(position: String): String? = when {
+    position.isEmpty() -> null
+    position == "GK" -> "GK"
+    position.endsWith("B") -> "DF"
+    position.endsWith("M") -> "MF"
+    else -> "FW"
+}
+
 /** 쿼터별로 선수가 배정된 자리 수. 쿼터 탭에 "11명" / "7/11"로 표시한다. */
 fun assignedCountByQuarter(placementsByQuarter: Map<Int, List<Placement>>): Map<Int, Int> =
     (1..4).associateWith { quarter -> placementsByQuarter[quarter].orEmpty().count { it.playerId != null } }
