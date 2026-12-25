@@ -42,7 +42,6 @@ import com.wiseduck.squadbuilder.feature.edit.formation.data.nextSlotToFill
 import com.wiseduck.squadbuilder.feature.edit.formation.data.normalized
 import com.wiseduck.squadbuilder.feature.edit.formation.data.playedQuartersByPlayer
 import com.wiseduck.squadbuilder.feature.edit.formation.data.suggestBalanceSwap
-import com.wiseduck.squadbuilder.feature.edit.formation.data.suggestLineupName
 import com.wiseduck.squadbuilder.feature.edit.formation.data.thumbnailPoints
 import com.wiseduck.squadbuilder.feature.edit.formation.data.toSaveModels
 import com.wiseduck.squadbuilder.feature.edit.formation.data.withPlayerInSlot
@@ -196,7 +195,7 @@ class FormationPresenter @AssistedInject constructor(
 
             return FormationSaveModel(
                 teamId = teamId,
-                name = currentFormationName.trim().ifBlank { suggestLineupName(matchInfo) ?: formationDefaultName },
+                name = currentFormationName.trim().ifBlank { formationDefaultName },
                 placements = allPlacements.toSaveModels(),
                 referees = refereesMap,
                 matchInfo = matchInfo?.normalized().takeIf { isMatchScheduleEnabled },
@@ -674,7 +673,7 @@ class FormationPresenter @AssistedInject constructor(
                 } else {
                     buildShareContent(
                         teamName = teamName,
-                        formationName = currentFormationName.ifBlank { suggestLineupName(matchInfo) ?: formationDefaultName },
+                        formationName = currentFormationName.ifBlank { formationDefaultName },
                         placementsByQuarter = allPlacements.put(currentQuarter, players),
                         referees = allReferees,
                     ).copy(matchInfo = matchInfo?.normalized().takeIf { isMatchScheduleEnabled })
@@ -717,7 +716,6 @@ class FormationPresenter @AssistedInject constructor(
             deleteConfirmationState = deleteConfirmationState,
             isMatchScheduleEnabled = isMatchScheduleEnabled,
             matchInfo = matchInfo,
-            lineupNameSuggestion = suggestLineupName(matchInfo),
             isMatchInfoSheetVisible = isMatchInfoSheetVisible,
             shareSheet = shareContent?.let { ShareSheetUiState(it, shareSelection, shareExportTarget) },
             sideEffect = sideEffect,

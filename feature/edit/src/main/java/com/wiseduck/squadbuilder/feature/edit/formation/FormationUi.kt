@@ -36,6 +36,7 @@ import com.wiseduck.squadbuilder.feature.edit.formation.component.MatchInfoSheet
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterScoreboard
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterStatusSheet
 import com.wiseduck.squadbuilder.feature.edit.formation.data.matchBarLabel
+import com.wiseduck.squadbuilder.feature.edit.formation.data.matchTitle
 import com.wiseduck.squadbuilder.feature.edit.formation.data.standingPosition
 import com.wiseduck.squadbuilder.feature.edit.formation.data.withPlayerInSlot
 import com.wiseduck.squadbuilder.feature.edit.formation.mock.fakeTeamPlayers
@@ -61,8 +62,8 @@ fun FormationUi(
             modifier = Modifier.padding(innerPadding),
         ) {
             FormationHeader(
-                title = state.currentFormationName.ifBlank { stringResource(R.string.formation_default_name) },
-                subtitle = state.teamName,
+                title = matchTitle(state.teamName, state.matchInfo.takeIf { state.isMatchScheduleEnabled }),
+                subtitle = state.currentFormationName.ifBlank { stringResource(R.string.formation_default_name) },
                 onBackClick = { state.eventSink(FormationUiEvent.OnBackClick) },
             )
 
@@ -178,7 +179,6 @@ fun FormationUi(
     if (state.isSaveDialogVisible) {
         FormationSaveSheet(
             name = state.currentFormationName,
-            nameSuggestion = state.lineupNameSuggestion,
             isMatchScheduleEnabled = state.isMatchScheduleEnabled,
             matchInfo = state.matchInfo,
             onNameChange = { state.eventSink(FormationUiEvent.OnFormationNameChange(it)) },

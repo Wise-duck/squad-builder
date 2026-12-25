@@ -47,8 +47,6 @@ data class FormationUiState(
     /** Remote Config feature_match_schedule. 꺼져 있으면 경기 일정 화면을 모두 숨긴다. */
     val isMatchScheduleEnabled: Boolean = false,
     val matchInfo: MatchInfo? = null,
-    /** 이름 칸 힌트이자, 비워 둔 채 저장할 때 쓸 이름. */
-    val lineupNameSuggestion: String? = null,
     val isMatchInfoSheetVisible: Boolean = false,
     val isPlayerQuarterStatusVisible: Boolean = false,
     /** 팀 전체 선수. 출전 현황 표에 쓴다. */
