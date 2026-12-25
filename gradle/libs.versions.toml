@@ -5,8 +5,8 @@ compileSdk = "36"
 playServicesAds = "24.8.0"
 targetSdk = "36"
 minSdk = "24"
-versionCode = "34"
-versionName = "2.1.9"
+versionCode = "35"
+versionName = "2.2.0"
 
 ## Android gradle plugin
 androidGradlePlugin = "8.13.0"
