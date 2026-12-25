@@ -47,7 +47,6 @@ import java.time.ZoneId
 @Composable
 fun FormationSaveSheet(
     name: String,
-    nameSuggestion: String?,
     isMatchScheduleEnabled: Boolean,
     matchInfo: MatchInfo?,
     onNameChange: (String) -> Unit,
@@ -63,7 +62,6 @@ fun FormationSaveSheet(
         MatchPickerHost(matchInfo = matchInfo, onMatchInfoChange = onMatchInfoChange) { openPicker ->
             FormationSaveContent(
                 name = name,
-                nameSuggestion = nameSuggestion,
                 isMatchScheduleEnabled = isMatchScheduleEnabled,
                 matchInfo = matchInfo,
                 onNameChange = onNameChange,
@@ -79,7 +77,6 @@ fun FormationSaveSheet(
 @Composable
 private fun FormationSaveContent(
     name: String,
-    nameSuggestion: String?,
     isMatchScheduleEnabled: Boolean,
     matchInfo: MatchInfo?,
     onNameChange: (String) -> Unit,
@@ -105,7 +102,7 @@ private fun FormationSaveContent(
             onValueChange = onNameChange,
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text(nameSuggestion ?: stringResource(R.string.formation_save_confirm_dialog_placeholder)) },
+            placeholder = { Text(stringResource(R.string.formation_save_confirm_dialog_placeholder)) },
             shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.onSurface,
@@ -228,7 +225,6 @@ private fun FormationSaveContentPreview() {
     SquadBuilderTheme {
         FormationSaveContent(
             name = "",
-            nameSuggestion = "12/20 vs 강남 유나이티드",
             isMatchScheduleEnabled = true,
             matchInfo = MatchInfo(matchAtMillis = 1_797_721_200_000L, place = "탄천 풋살장", opponent = "강남 유나이티드"),
             onNameChange = {},
@@ -245,7 +241,6 @@ private fun FormationSaveContentFlagOffPreview() {
     SquadBuilderTheme {
         FormationSaveContent(
             name = "자체 청백전",
-            nameSuggestion = null,
             isMatchScheduleEnabled = false,
             matchInfo = null,
             onNameChange = {},

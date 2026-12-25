@@ -16,8 +16,8 @@ internal val teamDetailUiStateMock = TeamDetailUiState(
     teamName = "FC 와이즈덕",
     playerCount = 14,
     lineups = persistentListOf(
-        LineupCard(1, "12/20 vs 강남 유나이티드", "2026-12-18T09:00:00Z", points442),
-        LineupCard(2, "자체 청백전", "2026-12-13T09:00:00Z", persistentListOf()),
+        LineupCard(1, "새 포메이션", points442, opponent = "강남 유나이티드", matchAtMillis = 1_797_721_200_000L),
+        LineupCard(2, "자체 청백전", persistentListOf()),
     ),
     admobBannerId = "",
     eventSink = {},

@@ -130,7 +130,6 @@
     <string name="share_card_title_all">4 QUARTERS</string>
     <string name="share_card_subtitle">%1$d쿼터 · %2$s</string>
     <string name="share_card_vs">vs %s</string>
-    <string name="share_card_bench">교체 %s</string>
     <string name="share_card_referee">심판 %s</string>
     <string name="share_card_quarter_label">%dQ</string>
     <string name="share_option_quarter">%dQ</string>

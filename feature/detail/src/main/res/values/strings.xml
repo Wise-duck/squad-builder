@@ -5,6 +5,7 @@
     <string name="team_detail_new_lineup">새 라인업</string>
     <string name="team_detail_manage_players">선수 관리</string>
     <string name="team_detail_lineup_section">라인업 %d</string>
+    <string name="team_detail_lineup_opponent">vs %s</string>
     <string name="team_detail_register_players">선수 등록하기</string>
     <string name="team_detail_no_players_title">먼저 선수를 등록해 주세요</string>
     <string name="team_detail_no_players_description">선수가 있어야 쿼터별 라인업을 짤 수 있어요</string>

@@ -15,6 +15,7 @@ import com.wiseduck.squadbuilder.core.common.di.AdmobBannerId
 import com.wiseduck.squadbuilder.core.common.utils.handleException
 import com.wiseduck.squadbuilder.core.data.api.repository.FormationRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
+import com.wiseduck.squadbuilder.core.data.api.repository.RemoteConfigRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.TeamRepository
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import com.wiseduck.squadbuilder.feature.screens.PlayerScreen
@@ -38,6 +39,7 @@ class TeamDetailPresenter @AssistedInject constructor(
     private val playerRepository: PlayerRepository,
     private val formationRepository: FormationRepository,
     private val teamRepository: TeamRepository,
+    private val remoteConfigRepository: RemoteConfigRepository,
 ) : Presenter<TeamDetailUiState> {
 
     @CircuitInject(TeamDetailScreen::class, ActivityRetainedComponent::class)
@@ -80,12 +82,15 @@ class TeamDetailPresenter @AssistedInject constructor(
                         .mapNotNull { (id, detail) -> detail?.let { id to it.placements.firstQuarterPoints() } }
                         .toMap()
 
+                    val isMatchScheduleEnabled = remoteConfigRepository.getFeatureFlags().matchSchedule
                     lineups = sorted.map { item ->
+                        val matchInfo = item.matchInfo.takeIf { isMatchScheduleEnabled }
                         LineupCard(
                             formationId = item.formationId,
                             name = item.name,
-                            createdAt = item.createdAt,
                             points = item.thumbnail.ifEmpty { fetched[item.formationId].orEmpty() }.toPersistentList(),
+                            opponent = matchInfo?.opponent?.trim()?.takeIf { it.isNotEmpty() },
+                            matchAtMillis = matchInfo?.matchAtMillis,
                         )
                     }.toPersistentList()
                 }
