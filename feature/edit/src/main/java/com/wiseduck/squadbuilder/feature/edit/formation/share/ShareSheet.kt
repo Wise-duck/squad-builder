@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -56,7 +55,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -67,6 +65,8 @@ import com.wiseduck.squadbuilder.core.common.extensions.saveToDisk
 import com.wiseduck.squadbuilder.core.designsystem.component.pill.SquadPill
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
+import com.wiseduck.squadbuilder.core.ui.component.PageDotSize
+import com.wiseduck.squadbuilder.core.ui.component.PageDots
 import com.wiseduck.squadbuilder.core.ui.component.SquadTopBar
 import com.wiseduck.squadbuilder.feature.edit.R
 import kotlinx.coroutines.launch
@@ -82,8 +82,6 @@ private const val NEIGHBOR_ALPHA = 0.5f
 private val SingleSidePadding = 18.dp
 private val PeekSidePadding = 34.dp
 private val CardSpacing = 10.dp
-private val PageDotSize = 5.dp
-private val PageDotSpacing = 4.dp
 private val PageDotsTopGap = 14.dp
 private val PageDotsAreaHeight = PageDotsTopGap + PageDotSize
 private val KakaoYellow = SquadColorTokens.BrandKakao
@@ -282,27 +280,8 @@ private fun ShareCardPager(
             PageDots(
                 pageCount = cards.size,
                 currentPage = pagerState.currentPage,
+                description = stringResource(R.string.share_page_indicator, pagerState.currentPage + 1, cards.size),
                 modifier = Modifier.padding(top = PageDotsTopGap),
-            )
-        }
-    }
-}
-
-@Composable
-private fun PageDots(pageCount: Int, currentPage: Int, modifier: Modifier = Modifier) {
-    val description = stringResource(R.string.share_page_indicator, currentPage + 1, pageCount)
-    Row(
-        modifier = modifier.semantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(PageDotSpacing),
-    ) {
-        repeat(pageCount) { page ->
-            Box(
-                modifier = Modifier
-                    .size(PageDotSize)
-                    .background(
-                        color = if (page == currentPage) SquadColorTokens.Accent else SquadColorTokens.TextTertiary,
-                        shape = CircleShape,
-                    ),
             )
         }
     }
@@ -391,14 +370,6 @@ private fun SharePreviewMultiplePreview() {
     SquadBuilderTheme {
         val first = previewContent.quarters.first()
         SharePreview(content = previewContent, cards = listOf(first, first.copy(quarter = 2), first.copy(quarter = 3)))
-    }
-}
-
-@Preview(widthDp = 360, showBackground = true, backgroundColor = 0xFF000000)
-@Composable
-private fun PageDotsPreview() {
-    SquadBuilderTheme {
-        PageDots(pageCount = 4, currentPage = 1, modifier = Modifier.padding(16.dp))
     }
 }
 
