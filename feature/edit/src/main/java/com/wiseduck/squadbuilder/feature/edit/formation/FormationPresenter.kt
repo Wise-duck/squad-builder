@@ -49,6 +49,7 @@ import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareTarget
 import com.wiseduck.squadbuilder.feature.edit.formation.share.buildShareContent
 import com.wiseduck.squadbuilder.feature.edit.formation.share.imageCount
 import com.wiseduck.squadbuilder.feature.edit.formation.share.toggle
+import com.wiseduck.squadbuilder.feature.edit.formation.share.toggleAllQuarters
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import com.wiseduck.squadbuilder.feature.screens.PlayerScreen
 import dagger.assisted.Assisted
@@ -59,7 +60,6 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
-import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentMap
@@ -97,7 +97,7 @@ class FormationPresenter @AssistedInject constructor(
         var isResetConfirmDialogVisible by rememberRetained { mutableStateOf(false) }
         var isPlayerQuarterStatusVisible by rememberRetained { mutableStateOf(false) }
         var isShareSheetVisible by rememberRetained { mutableStateOf(false) }
-        var shareSelection by rememberRetained { mutableStateOf<ShareSelection>(ShareSelection.Quarters(persistentSetOf(1, 2, 3, 4))) }
+        var shareSelection by rememberRetained { mutableStateOf(ShareSelection()) }
         var shareExportTarget by remember { mutableStateOf<ShareTarget?>(null) }
 
         val teamId = screen.teamId
@@ -348,7 +348,7 @@ class FormationPresenter @AssistedInject constructor(
                 }
 
                 is FormationUiEvent.OnFormationShareClick -> {
-                    shareSelection = ShareSelection.Quarters(persistentSetOf(1, 2, 3, 4))
+                    shareSelection = ShareSelection()
                     isShareSheetVisible = true
                 }
 
@@ -356,8 +356,8 @@ class FormationPresenter @AssistedInject constructor(
                     shareSelection = shareSelection.toggle(event.quarter)
                 }
 
-                FormationUiEvent.OnShareAllQuartersSelect -> {
-                    shareSelection = ShareSelection.AllQuarters
+                FormationUiEvent.OnShareAllQuartersToggle -> {
+                    shareSelection = shareSelection.toggleAllQuarters()
                 }
 
                 is FormationUiEvent.OnShareExportRequest -> {

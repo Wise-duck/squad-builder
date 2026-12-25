@@ -47,30 +47,22 @@ fun shareDateLabel(matchAtMillis: Long, zone: ZoneId = ZoneId.systemDefault()): 
         .format(Instant.ofEpochMilli(matchAtMillis).atZone(zone))
         .uppercase(Locale.ENGLISH)
 
-/**
- * 공유 방식. 쿼터별(켠 쿼터마다 카드 1장)과 4쿼터 모아보기(1장) 중 하나라 둘이 섞이지 않는다.
- */
+/** 공유할 카드. 켠 쿼터마다 1장이고, 모아보기는 쿼터 선택과 따로 켜고 끈다. */
 @Immutable
-sealed interface ShareSelection {
-    data class Quarters(val quarters: ImmutableSet<Int>) : ShareSelection
+data class ShareSelection(
+    val quarters: ImmutableSet<Int> = persistentSetOf(1, 2, 3, 4),
+    val isAllQuartersOn: Boolean = false,
+)
 
-    data object AllQuarters : ShareSelection
-}
+fun ShareSelection.toggle(quarter: Int): ShareSelection = copy(
+    quarters = (if (quarter in quarters) quarters - quarter else quarters + quarter).toSortedSet().toPersistentSet(),
+)
 
-/** 쿼터 토글. 모아보기 상태에서 누르면 그 쿼터 하나만 켠 쿼터별 방식으로 바뀐다. */
-fun ShareSelection.toggle(quarter: Int): ShareSelection = when (this) {
-    ShareSelection.AllQuarters -> ShareSelection.Quarters(persistentSetOf(quarter))
-    is ShareSelection.Quarters -> ShareSelection.Quarters(
-        (if (quarter in quarters) quarters - quarter else quarters + quarter).toSortedSet().toPersistentSet(),
-    )
-}
+fun ShareSelection.toggleAllQuarters(): ShareSelection = copy(isAllQuartersOn = !isAllQuartersOn)
 
 /** 공유할 이미지 수. 0이면 공유 버튼을 막는다. */
 val ShareSelection.imageCount: Int
-    get() = when (this) {
-        ShareSelection.AllQuarters -> 1
-        is ShareSelection.Quarters -> quarters.size
-    }
+    get() = quarters.size + if (isAllQuartersOn) 1 else 0
 
 private val POSITION_ORDER = listOf("GK", "DF", "MF", "FW")
 
