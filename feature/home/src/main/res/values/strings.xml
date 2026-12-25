@@ -13,13 +13,13 @@
 
     <string name="creation_date_label">생성일: %s</string>
 
-    <string name="team_create_section_title">새 팀 만들기</string>
-    <string name="team_create_text_button">만들기</string>
+    <string name="team_create_section_title">팀 추가</string>
+    <string name="team_create_text_button">추가하기</string>
     <string name="team_name_input_hint">팀 이름 (예: FC 서울)</string>
-    <string name="team_limit_reached">팀은 최대 3개까지만 생성할 수 있습니다.</string>
+    <string name="team_limit_reached">팀은 최대 %d개까지 만들 수 있어요</string>
 
     <!-- 홈 리디자인 -->
-    <string name="home_add_team_description">새 팀 만들기</string>
+    <string name="home_add_team">팀 추가하기</string>
     <string name="home_team_section_title">내 팀</string>
     <string name="home_team_created_at">%s 생성</string>
     <string name="home_empty_description">팀을 만들고 선수를 등록하면

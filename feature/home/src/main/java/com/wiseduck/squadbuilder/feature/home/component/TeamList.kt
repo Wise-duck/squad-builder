@@ -1,26 +1,19 @@
 package com.wiseduck.squadbuilder.feature.home.component
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
@@ -29,6 +22,7 @@ import com.wiseduck.squadbuilder.core.model.RecentFormation
 import com.wiseduck.squadbuilder.core.model.RecentSharedLineup
 import com.wiseduck.squadbuilder.core.model.Team
 import com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState
+import com.wiseduck.squadbuilder.feature.home.MAX_TEAMS
 import com.wiseduck.squadbuilder.feature.home.R
 import com.wiseduck.squadbuilder.feature.home.TeamSummary
 import com.wiseduck.squadbuilder.feature.home.UpcomingMatch
@@ -98,14 +92,14 @@ fun TeamList(
                     MascotEmptyState(
                         title = stringResource(R.string.logged_in_team_list_empty),
                         description = stringResource(R.string.home_empty_description),
-                        buttonText = stringResource(R.string.team_create_section_title),
+                        buttonText = stringResource(R.string.home_add_team),
                         onButtonClick = onCreateTeamClick,
                         modifier = Modifier.padding(top = 84.dp),
                     )
                 }
             } else {
                 item(key = "teams-title") {
-                    TeamsTitle(onAddClick = onCreateTeamClick)
+                    SectionTitle(text = stringResource(R.string.home_team_section_title), topPadding = 26.dp)
                 }
                 items(items = teams, key = { it.teamId }) { team ->
                     TeamRow(
@@ -113,6 +107,9 @@ fun TeamList(
                         summary = teamSummaries[team.teamId],
                         onClick = { onTeamClick(team) },
                     )
+                }
+                if (teams.size < MAX_TEAMS) {
+                    item(key = "add-team") { AddTeamRow(onClick = onCreateTeamClick) }
                 }
             }
 
@@ -130,30 +127,6 @@ fun TeamList(
 }
 
 @Composable
-private fun TeamsTitle(onAddClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = SquadBuilderTheme.spacing.screenX, end = 4.dp, top = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.home_team_section_title),
-            modifier = Modifier.weight(1f),
-            style = SquadBuilderTheme.typography.title16Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        IconButton(onClick = onAddClick) {
-            Icon(
-                painter = painterResource(com.wiseduck.squadbuilder.core.designsystem.R.drawable.ic_add),
-                contentDescription = stringResource(R.string.home_add_team_description),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-    }
-}
-
-@Composable
 private fun SectionTitle(text: String, topPadding: Dp = 12.dp) {
     Text(
         text = text,
@@ -166,12 +139,4 @@ private fun SectionTitle(text: String, topPadding: Dp = 12.dp) {
         style = SquadBuilderTheme.typography.title16Bold,
         color = MaterialTheme.colorScheme.onSurface,
     )
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFF000000)
-@Composable
-private fun TeamsTitlePreview() {
-    SquadBuilderTheme {
-        TeamsTitle(onAddClick = {})
-    }
 }
