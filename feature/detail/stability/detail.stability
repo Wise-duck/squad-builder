@@ -12,6 +12,15 @@ private fun com.wiseduck.squadbuilder.feature.detail.team.Actions(onManagePlayer
     - onManagePlayersClick: STABLE (function type)
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.DeleteLineupsFab(count: kotlin.Int, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - count: STABLE (primitive type)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 private fun com.wiseduck.squadbuilder.feature.detail.team.ErrorRow(onRetry: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
@@ -19,11 +28,11 @@ private fun com.wiseduck.squadbuilder.feature.detail.team.ErrorRow(onRetry: kotl
     - onRetry: STABLE (function type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.detail.team.LineupSectionTitle(count: kotlin.Int): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.detail.team.LineupSectionHeader(state: com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiState): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - count: STABLE (primitive type)
+    - state: STABLE (class with no mutable properties)
 
 @Composable
 private fun com.wiseduck.squadbuilder.feature.detail.team.NewLineupFab(onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
@@ -80,11 +89,47 @@ private fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiPreview():
   params:
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiSelectingPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
 private fun com.wiseduck.squadbuilder.feature.detail.team.TeamSummary(state: com.wiseduck.squadbuilder.feature.detail.team.TeamDetailUiState): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - state: STABLE (class with no mutable properties)
+
+@Composable
+internal fun com.wiseduck.squadbuilder.feature.detail.team.component.DeleteLineupsDialog(lineups: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.feature.detail.team.LineupCard>, onDismissRequest: kotlin.Function0<kotlin.Unit>, onConfirmRequest: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - lineups: STABLE (known stable type)
+    - onDismissRequest: STABLE (function type)
+    - onConfirmRequest: STABLE (function type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.component.DeleteLineupsDialogMultiplePreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.component.DeleteLineupsDialogSinglePreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.component.HeaderAction(text: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
 private fun com.wiseduck.squadbuilder.feature.detail.team.component.LineupCardSkeleton(modifier: androidx.compose.ui.Modifier): kotlin.Unit
@@ -94,19 +139,54 @@ private fun com.wiseduck.squadbuilder.feature.detail.team.component.LineupCardSk
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.detail.team.component.LineupGridCard(lineup: com.wiseduck.squadbuilder.feature.detail.team.LineupCard, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.detail.team.component.LineupGridCard(lineup: com.wiseduck.squadbuilder.feature.detail.team.LineupCard, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, isSelecting: kotlin.Boolean, isSelected: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - lineup: STABLE (marked @Stable or @Immutable)
     - onClick: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
+    - isSelecting: STABLE (primitive type)
+    - isSelected: STABLE (primitive type)
 
 @Composable
 internal fun com.wiseduck.squadbuilder.feature.detail.team.component.LineupGridSkeleton(modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+internal fun com.wiseduck.squadbuilder.feature.detail.team.component.LineupSectionHeader(count: kotlin.Int, isSelecting: kotlin.Boolean, isAllSelected: kotlin.Boolean, onSelectClick: kotlin.Function0<kotlin.Unit>, onToggleAllClick: kotlin.Function0<kotlin.Unit>, onCancelClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - count: STABLE (primitive type)
+    - isSelecting: STABLE (primitive type)
+    - isAllSelected: STABLE (primitive type)
+    - onSelectClick: STABLE (function type)
+    - onToggleAllClick: STABLE (function type)
+    - onCancelClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.component.LineupSectionHeaderPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.component.LineupSectionHeaderSelectingPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.detail.team.component.SelectionMark(isSelected: kotlin.Boolean, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - isSelected: STABLE (primitive type)
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
