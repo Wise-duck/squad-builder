@@ -19,38 +19,155 @@ public fun com.wiseduck.squadbuilder.feature.onboarding.OnboardingUi(modifier: a
     - state: STABLE (class with no mutable properties)
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.onboarding.OnboardingUiLastPagePreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
 private fun com.wiseduck.squadbuilder.feature.onboarding.OnboardingUiPreview(): kotlin.Unit
   skippable: true
   restartable: true
   params:
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.onboarding.component.OnboardingPage(modifier: androidx.compose.ui.Modifier, imageRes: kotlin.Int, description: kotlin.String): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.onboarding.SkipBar(isSkipVisible: kotlin.Boolean, onSkipClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - isSkipVisible: STABLE (primitive type)
+    - onSkipClick: STABLE (function type)
+
+@Composable
+internal fun com.wiseduck.squadbuilder.feature.onboarding.component.BoardScene(step: kotlin.Int, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - step: STABLE (primitive type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.onboarding.component.BoardScenePreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.onboarding.component.BoardSlot(player: com.wiseduck.squadbuilder.feature.onboarding.component.SamplePlayer, name: kotlin.String, isFilled: kotlin.Boolean, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - player: STABLE (class with no mutable properties)
+    - name: STABLE (String is immutable)
+    - isFilled: STABLE (primitive type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+internal fun com.wiseduck.squadbuilder.feature.onboarding.component.ChatScene(step: kotlin.Int, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - step: STABLE (primitive type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.onboarding.component.ChatScenePreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.onboarding.component.LineupBubble(modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - modifier: STABLE (marked @Stable or @Immutable)
-    - imageRes: STABLE (primitive type)
-    - description: STABLE (String is immutable)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.onboarding.component.OnboardingPagePreview(): kotlin.Unit
+internal fun com.wiseduck.squadbuilder.feature.onboarding.component.OnboardingPage(page: com.wiseduck.squadbuilder.feature.onboarding.component.OnboardingStep, isCurrent: kotlin.Boolean, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
-
-@Composable
-public fun com.wiseduck.squadbuilder.feature.onboarding.component.PageController(modifier: androidx.compose.ui.Modifier, stepCount: kotlin.Int, pagerState: androidx.compose.foundation.pager.PagerState): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
+    - page: STABLE (class with no mutable properties)
+    - isCurrent: STABLE (primitive type)
     - modifier: STABLE (marked @Stable or @Immutable)
-    - stepCount: STABLE (primitive type)
-    - pagerState: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.onboarding.component.PageControllerPreview(): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.onboarding.component.OnboardingPageBoardPreview(): kotlin.Unit
   skippable: true
   restartable: true
   params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.onboarding.component.OnboardingPageChatPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.onboarding.component.OnboardingPageQuarterPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.onboarding.component.QuarterCell(isOn: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - isOn: STABLE (primitive type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.onboarding.component.QuarterHeader(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.onboarding.component.QuarterRow(player: com.wiseduck.squadbuilder.feature.onboarding.component.SamplePlayer, name: kotlin.String, filledQuarters: kotlin.Int, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - player: STABLE (class with no mutable properties)
+    - name: STABLE (String is immutable)
+    - filledQuarters: STABLE (primitive type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+internal fun com.wiseduck.squadbuilder.feature.onboarding.component.QuarterScene(step: kotlin.Int, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - step: STABLE (primitive type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.onboarding.component.QuarterScenePreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.onboarding.component.Reply(text: kotlin.String, modifier: androidx.compose.ui.Modifier, avatar: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - avatar: STABLE (composable function type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.onboarding.component.chatEnter(isVisible: kotlin.Boolean): androidx.compose.ui.Modifier
+  skippable: true
+  restartable: true
+  params:
+    - isVisible: STABLE (primitive type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.onboarding.component.rememberSceneStep(page: com.wiseduck.squadbuilder.feature.onboarding.component.OnboardingStep, isCurrent: kotlin.Boolean): kotlin.Int
+  skippable: true
+  restartable: true
+  params:
+    - page: STABLE (class with no mutable properties)
+    - isCurrent: STABLE (primitive type)
 

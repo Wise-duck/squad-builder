@@ -64,6 +64,22 @@ public fun com.wiseduck.squadbuilder.core.ui.component.MiniPitch(points: kotlinx
     - numbers: STABLE (known stable type)
 
 @Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.PageDots(pageCount: kotlin.Int, currentPage: kotlin.Int, description: kotlin.String, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - pageCount: STABLE (primitive type)
+    - currentPage: STABLE (primitive type)
+    - description: STABLE (String is immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.core.ui.component.PageDotsPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
 public fun com.wiseduck.squadbuilder.core.ui.component.PlayerChip(position: kotlin.String, number: kotlin.String?, name: kotlin.String, modifier: androidx.compose.ui.Modifier, isEmpty: kotlin.Boolean, playedQuarters: kotlinx.collections.immutable.ImmutableSet<kotlin.Int>, kitColor: androidx.compose.ui.graphics.Color?, isSelected: kotlin.Boolean, isDragging: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true

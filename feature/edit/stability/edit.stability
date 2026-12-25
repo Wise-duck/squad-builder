@@ -597,15 +597,6 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.share.CardFrame(tea
     - body: STABLE (composable function type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.edit.formation.share.PageDots(pageCount: kotlin.Int, currentPage: kotlin.Int, modifier: androidx.compose.ui.Modifier): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
-    - pageCount: STABLE (primitive type)
-    - currentPage: STABLE (primitive type)
-    - modifier: STABLE (marked @Stable or @Immutable)
-
-@Composable
 private fun com.wiseduck.squadbuilder.feature.edit.formation.share.Progress(color: androidx.compose.ui.graphics.Color): kotlin.Unit
   skippable: true
   restartable: true
