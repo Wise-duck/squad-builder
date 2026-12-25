@@ -20,4 +20,13 @@
     <string name="team_detail_delete_confirm">삭제</string>
     <string name="team_detail_delete_cancel">취소</string>
     <string name="team_detail_delete_failed">팀을 삭제하지 못했어요</string>
+    <string name="team_detail_select">선택</string>
+    <string name="team_detail_select_all">전체 선택</string>
+    <string name="team_detail_deselect_all">전체 해제</string>
+    <string name="team_detail_select_cancel">취소</string>
+    <string name="team_detail_delete_lineups">%d개 삭제</string>
+    <string name="team_detail_delete_lineup_title">라인업을 삭제할까요?</string>
+    <string name="team_detail_delete_lineups_title">라인업 %d개를 삭제할까요?</string>
+    <string name="team_detail_delete_lineups_description">지우면 되돌릴 수 없어요.</string>
+    <string name="team_detail_delete_lineups_failed">라인업 %d개를 삭제하지 못했어요</string>
 </resources>

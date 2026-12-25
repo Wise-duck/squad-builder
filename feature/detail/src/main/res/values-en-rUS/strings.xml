@@ -20,4 +20,13 @@
     <string name="team_detail_delete_confirm">Delete</string>
     <string name="team_detail_delete_cancel">Cancel</string>
     <string name="team_detail_delete_failed">Couldn\'t delete the team</string>
+    <string name="team_detail_select">Select</string>
+    <string name="team_detail_select_all">Select all</string>
+    <string name="team_detail_deselect_all">Deselect all</string>
+    <string name="team_detail_select_cancel">Cancel</string>
+    <string name="team_detail_delete_lineups">Delete %d</string>
+    <string name="team_detail_delete_lineup_title">Delete this lineup?</string>
+    <string name="team_detail_delete_lineups_title">Delete %d lineups?</string>
+    <string name="team_detail_delete_lineups_description">This can\'t be undone.</string>
+    <string name="team_detail_delete_lineups_failed">Couldn\'t delete %d lineup(s)</string>
 </resources>

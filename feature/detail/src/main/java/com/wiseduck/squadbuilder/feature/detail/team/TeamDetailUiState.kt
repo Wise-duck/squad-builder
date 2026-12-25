@@ -5,7 +5,9 @@ import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
 
 data class TeamDetailUiState(
     val teamName: String,
@@ -19,6 +21,10 @@ data class TeamDetailUiState(
     val isDeleteDialogVisible: Boolean = false,
     /** 팀 삭제 요청이 실패했다. 화면이 토스트를 띄운 뒤 [TeamDetailEvent.OnDeleteErrorShown]을 보낸다. */
     val isDeleteFailed: Boolean = false,
+    val isSelecting: Boolean = false,
+    val selectedLineupIds: ImmutableSet<Int> = persistentSetOf(),
+    val isLineupDeleteDialogVisible: Boolean = false,
+    val failedLineupDeleteCount: Int = 0,
     val admobBannerId: String,
     val eventSink: (TeamDetailEvent) -> Unit,
 ) : CircuitUiState
@@ -53,4 +59,18 @@ sealed interface TeamDetailEvent : CircuitUiEvent {
     data object OnDeleteTeamConfirm : TeamDetailEvent
 
     data object OnDeleteErrorShown : TeamDetailEvent
+
+    data object OnSelectLineupsClick : TeamDetailEvent
+
+    data object OnToggleAllLineupsClick : TeamDetailEvent
+
+    data object OnCancelSelectionClick : TeamDetailEvent
+
+    data object OnDeleteLineupsClick : TeamDetailEvent
+
+    data object OnDismissLineupDeleteDialog : TeamDetailEvent
+
+    data object OnDeleteLineupsConfirm : TeamDetailEvent
+
+    data object OnLineupDeleteErrorShown : TeamDetailEvent
 }
