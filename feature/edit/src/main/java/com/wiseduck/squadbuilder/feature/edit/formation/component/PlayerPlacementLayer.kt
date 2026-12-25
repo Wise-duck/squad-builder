@@ -51,6 +51,7 @@ fun PlayerPlacementLayer(
     playedQuarters: ImmutableMap<Int, ImmutableSet<Int>>,
     scaleFactor: Float,
     selectedSlotId: Int?,
+    isDimmingEnabled: Boolean,
     onPlayerDragStart: (Int) -> Unit,
     onPlayerDrag: (Int, Float, Float) -> Unit,
     onPlayerDragEnd: (Int, Float, Float) -> Unit,
@@ -91,7 +92,7 @@ fun PlayerPlacementLayer(
             )
 
             val chipAlpha by animateFloatAsState(
-                targetValue = if (selectedSlotId == null || selectedSlotId == player.slotId) 1f else DIMMED_CHIP_ALPHA,
+                targetValue = if (!isDimmingEnabled || selectedSlotId == null || selectedSlotId == player.slotId) 1f else DIMMED_CHIP_ALPHA,
                 animationSpec = tween(DIM_DURATION_MS),
                 label = "chip-alpha",
             )

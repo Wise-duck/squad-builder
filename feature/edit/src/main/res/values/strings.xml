@@ -66,6 +66,7 @@
     <string name="match_bar_referee">심판</string>
     <string name="match_bar_edit_description">경기 정보 수정</string>
     <string name="formation_board_hint">드래그로 위치 이동 · 자리와 벤치 선수를 차례로 탭하면 배치</string>
+    <string name="formation_board_hint_low_screen">드래그로 위치 이동 · 자리를 탭하면 선수 배치</string>
     <string name="formation_board_hint_pick_slot">%s 선수를 넣을 자리를 눌러주세요</string>
     <string name="formation_board_hint_fill">%s에 넣을 선수를 벤치에서 눌러주세요</string>
     <string name="formation_board_hint_swap">%s 선수와 바꿀 선수를 벤치에서 눌러주세요</string>
@@ -76,6 +77,8 @@
     <string name="formation_bench_count">%d명</string>
     <string name="formation_bench_register">선수 등록</string>
     <string name="formation_bench_empty">모든 선수가 출전 중이에요</string>
+    <string name="formation_slot_sheet_fill">이 자리에 넣을 선수를 눌러주세요</string>
+    <string name="formation_slot_sheet_swap">바꿀 선수를 눌러주세요</string>
     <string name="formation_tool_reset">초기화</string>
     <string name="formation_tool_share">공유</string>
     <string name="formation_tool_save">저장하기</string>

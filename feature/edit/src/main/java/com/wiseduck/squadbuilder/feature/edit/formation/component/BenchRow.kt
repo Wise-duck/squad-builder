@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -155,9 +156,12 @@ fun BenchRow(
 }
 
 @Composable
-private fun NoRosterTile(onRegisterClick: () -> Unit) {
+internal fun NoRosterTile(
+    onRegisterClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .padding(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, bottom = 2.dp)
             .fillMaxWidth()
             .height(50.dp)
@@ -212,17 +216,19 @@ private fun UnassignTile(onClick: () -> Unit) {
 }
 
 @Composable
-private fun BenchTile(
+internal fun BenchTile(
     player: TeamPlayer,
     playedQuarters: ImmutableSet<Int>,
     selected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .height(50.dp)
             .clip(TileShape)
-            .background(if (selected) SquadColorTokens.AccentSoft else MaterialTheme.colorScheme.surface)
+            .background(if (selected) SquadColorTokens.AccentSoft else containerColor)
             .border(1.5.dp, if (selected) MaterialTheme.colorScheme.primary else Color.Transparent, TileShape)
             .semantics { this.selected = selected }
             .clickable(role = Role.Button, onClick = onClick)
@@ -241,6 +247,7 @@ private fun BenchTile(
                 style = SquadBuilderTheme.typography.label2SemiBold.copy(lineHeight = 17.sp),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
