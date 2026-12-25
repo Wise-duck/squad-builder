@@ -28,8 +28,9 @@ data class TeamDetailUiState(
 data class LineupCard(
     val formationId: Int,
     val name: String,
-    val createdAt: String,
     val points: ImmutableList<PitchPoint>,
+    val opponent: String? = null,
+    val matchAtMillis: Long? = null,
 )
 
 sealed interface TeamDetailEvent : CircuitUiEvent {

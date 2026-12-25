@@ -2,6 +2,7 @@ package com.wiseduck.squadbuilder.feature.detail.team.component
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -12,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,10 +23,13 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.ui.component.MiniPitch
+import com.wiseduck.squadbuilder.feature.detail.R
 import com.wiseduck.squadbuilder.feature.detail.team.LineupCard
+import com.wiseduck.squadbuilder.feature.detail.team.dateLabel
 import kotlinx.collections.immutable.persistentListOf
+import java.time.LocalDate
 
-/** 라인업 그리드 한 칸: 1쿼터 대형 썸네일 + 이름 + 생성일. 누르면 그 라인업이 바로 열린다. */
+/** 라인업 그리드 한 칸: 1쿼터 대형 썸네일 + 이름 + 상대 팀 · 경기 날짜. 누르면 그 라인업이 바로 열린다. */
 @Composable
 fun LineupGridCard(
     lineup: LineupCard,
@@ -50,12 +55,27 @@ fun LineupGridCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Text(
-            text = lineup.createdAt.take(10).replace('-', '.'),
-            modifier = Modifier.padding(top = 2.dp),
-            style = SquadBuilderTheme.typography.caption125Regular,
-            color = SquadColorTokens.TextTertiary,
-        )
+        val dateLabel = lineup.dateLabel(LocalDate.now())
+        Row(modifier = Modifier.padding(top = 2.dp)) {
+            if (lineup.opponent != null) {
+                Text(
+                    text = stringResource(R.string.team_detail_lineup_opponent, lineup.opponent),
+                    modifier = Modifier.weight(1f, fill = false),
+                    style = SquadBuilderTheme.typography.caption125Regular,
+                    color = SquadColorTokens.TextTertiary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (dateLabel != null) {
+                Text(
+                    text = if (lineup.opponent != null) " · $dateLabel" else dateLabel,
+                    style = SquadBuilderTheme.typography.caption125Regular,
+                    color = SquadColorTokens.TextTertiary,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 
@@ -66,9 +86,10 @@ private fun LineupGridCardPreview() {
         LineupGridCard(
             lineup = LineupCard(
                 formationId = 1,
-                name = "12/20 vs 강남 유나이티드",
-                createdAt = "2026-12-18T09:00:00Z",
+                name = "새 포메이션",
                 points = persistentListOf(PitchPoint(0.5f, 0.88f), PitchPoint(0.38f, 0.22f), PitchPoint(0.62f, 0.22f)),
+                opponent = "강남 유나이티드",
+                matchAtMillis = 1_797_721_200_000L,
             ),
             onClick = {},
         )
