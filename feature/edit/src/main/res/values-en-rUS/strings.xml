@@ -131,7 +131,6 @@
     <string name="share_card_title_all">4 QUARTERS</string>
     <string name="share_card_subtitle">Q%1$d · %2$s</string>
     <string name="share_card_vs">vs %s</string>
-    <string name="share_card_bench">Subs %s</string>
     <string name="share_card_referee">Ref %s</string>
     <string name="share_card_quarter_label">Q%d</string>
     <string name="share_option_quarter">Q%d</string>

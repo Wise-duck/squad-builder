@@ -44,11 +44,10 @@ class ShareContentTest {
     }
 
     @Test
-    fun `builds roster order, bench and referee per quarter`() {
+    fun `builds roster order and referee per quarter`() {
         val gk = player(1, "박서준", 1, "GK")
         val df = player(2, "김도윤", 2, "DF")
         val fw = player(3, "한유찬", 9, "FW")
-        val sub = player(4, "서준혁", 13, "DF")
         val content = buildShareContent(
             teamName = "FC 와이즈덕",
             formationName = "12/20 vs 강남",
@@ -60,7 +59,6 @@ class ShareContentTest {
                     placement(4, null, 1, 0.84f, 0.79f),
                 ),
             ),
-            roster = listOf(sub, fw, gk, df),
             referees = mapOf(1 to "장건우"),
         )
 
@@ -68,9 +66,8 @@ class ShareContentTest {
         assertEquals(4, content.quarters.size)
         assertEquals(listOf("박서준", "김도윤", "한유찬"), q1.players.map { it.name })
         assertEquals(listOf("GK", "DF", "FW"), q1.players.map { it.position })
-        assertEquals(listOf("서준혁"), q1.bench)
         assertEquals("장건우", q1.referee)
-        assertEquals(listOf("박서준", "김도윤", "한유찬", "서준혁"), content.quarters[1].bench)
+        assertEquals("", content.quarters[1].referee)
     }
 
     @Test

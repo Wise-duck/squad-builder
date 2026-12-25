@@ -668,7 +668,7 @@ class FormationPresenter @AssistedInject constructor(
         }
 
         val shareContent =
-            remember(isShareSheetVisible, allPlacements, players, currentQuarter, availablePlayers, allReferees, currentFormationName, matchInfo) {
+            remember(isShareSheetVisible, allPlacements, players, currentQuarter, allReferees, currentFormationName, matchInfo) {
                 if (!isShareSheetVisible) {
                     null
                 } else {
@@ -676,7 +676,6 @@ class FormationPresenter @AssistedInject constructor(
                         teamName = teamName,
                         formationName = currentFormationName.ifBlank { suggestLineupName(matchInfo) ?: formationDefaultName },
                         placementsByQuarter = allPlacements.put(currentQuarter, players),
-                        roster = availablePlayers,
                         referees = allReferees,
                     ).copy(matchInfo = matchInfo?.normalized().takeIf { isMatchScheduleEnabled })
                 }

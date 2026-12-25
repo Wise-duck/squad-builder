@@ -41,6 +41,7 @@ import com.wiseduck.squadbuilder.core.ui.component.SoccerField
 import com.wiseduck.squadbuilder.feature.edit.R
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 
 /** 공유 카드 크기(4:5). 인스타그램 피드·단톡방 미리보기에서 잘리지 않는 비율. 캡처도 이 크기로 한다. */
 val ShareCardWidth = 360.dp
@@ -67,7 +68,7 @@ private val CardPitchRadius = 6.dp
 
 /**
  * 쿼터 공유 카드: 중계 화면 선발 라인업 그래픽 톤.
- * 피치(위치)와 명단(이름 찾기)을 함께 두고, 하단 띠에 쿼터 돌리기의 핵심인 교체 선수와 심판을 넣는다.
+ * 피치(위치)와 명단(이름 찾기)을 함께 두고, 하단 띠에 심판을 넣는다.
  */
 @Composable
 fun QuarterShareCardView(
@@ -85,9 +86,7 @@ fun QuarterShareCardView(
         ),
         dateLabel = content.matchInfo?.matchAtMillis?.let { shareDateLabel(it) },
         modifier = modifier,
-        footerStart = card.bench.takeIf { it.isNotEmpty() }
-            ?.let { stringResource(R.string.share_card_bench, it.joinToString(" · ")) },
-        footerEnd = card.referee.takeIf { it.isNotBlank() }?.let { stringResource(R.string.share_card_referee, it) },
+        footer = card.referee.takeIf { it.isNotBlank() }?.let { stringResource(R.string.share_card_referee, it) },
     ) {
         Row(
             modifier = Modifier
@@ -127,7 +126,7 @@ fun QuarterShareCardView(
     }
 }
 
-/** 4쿼터 모아보기 카드: 2×2 피치에 등번호 셔츠와 쿼터별 교체 선수. 단톡방에 한 장으로 올리기 좋다. */
+/** 4쿼터 모아보기 카드: 2×2 피치에 등번호 셔츠. 단톡방에 한 장으로 올리기 좋다. */
 @Composable
 fun AllQuartersShareCardView(
     content: ShareContent,
@@ -139,8 +138,7 @@ fun AllQuartersShareCardView(
         subtitle = content.matchInfo?.opponent?.let { stringResource(R.string.share_card_vs, it) } ?: content.formationName,
         dateLabel = content.matchInfo?.matchAtMillis?.let { shareDateLabel(it) },
         modifier = modifier,
-        footerStart = null,
-        footerEnd = null,
+        footer = null,
     ) {
         Column(
             modifier = Modifier.fillMaxSize().padding(horizontal = CardPaddingX),
@@ -158,13 +156,6 @@ fun AllQuartersShareCardView(
                             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                                 SharePitch(players = card.players, shirtSize = 14.dp, showNames = false, modifier = Modifier.fillMaxHeight())
                             }
-                            Text(
-                                text = if (card.bench.isEmpty()) "" else stringResource(R.string.share_card_bench, card.bench.joinToString(" · ")),
-                                fontSize = 8.sp,
-                                color = SubtitleColor,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
                         }
                     }
                 }
@@ -179,8 +170,7 @@ private fun CardFrame(
     title: String,
     subtitle: String,
     dateLabel: String?,
-    footerStart: String?,
-    footerEnd: String?,
+    footer: String?,
     modifier: Modifier = Modifier,
     body: @Composable () -> Unit,
 ) {
@@ -230,20 +220,20 @@ private fun CardFrame(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(32.dp)
-                .background(if (footerStart != null || footerEnd != null) SquadColorTokens.Accent else Color.Transparent)
+                .background(if (footer != null) SquadColorTokens.Accent else Color.Transparent)
                 .padding(horizontal = CardPaddingX),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = footerStart.orEmpty(),
+                text = footer.orEmpty(),
                 modifier = Modifier.weight(1f),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Color.White,
+                textAlign = TextAlign.End,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(text = footerEnd.orEmpty(), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
         }
     }
 }
@@ -301,7 +291,6 @@ internal val previewContent = ShareContent(
                 ShareCardPlayer("9", "한유찬", "FW", PitchPoint(0.38f, 0.2f)),
                 ShareCardPlayer("11", "오태민", "FW", PitchPoint(0.62f, 0.2f)),
             ),
-            bench = persistentListOf("서준혁", "신재원"),
             referee = "장건우",
         ),
     ),
@@ -323,5 +312,17 @@ private fun QuarterShareCardMatchPreview() {
             matchInfo = MatchInfo(matchAtMillis = 1_797_721_200_000L, place = "탄천 풋살장", opponent = "강남 유나이티드"),
         )
         QuarterShareCardView(content = content, card = content.quarters.first())
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 450)
+@Composable
+private fun AllQuartersShareCardPreview() {
+    SquadBuilderTheme {
+        AllQuartersShareCardView(
+            content = previewContent.copy(
+                quarters = (1..4).map { previewContent.quarters.first().copy(quarter = it) }.toPersistentList(),
+            ),
+        )
     }
 }

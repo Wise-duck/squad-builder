@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.model.Placement
-import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.feature.edit.formation.data.getPositionForCoordinates
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
@@ -25,12 +24,11 @@ data class ShareCardPlayer(
     val point: PitchPoint,
 )
 
-/** 한 쿼터 카드. [bench]는 이번 쿼터에 쉬는 선수 이름(등번호 순). */
+/** 한 쿼터 카드. */
 @Immutable
 data class QuarterShareCard(
     val quarter: Int,
     val players: ImmutableList<ShareCardPlayer>,
-    val bench: ImmutableList<String>,
     val referee: String,
 )
 
@@ -96,7 +94,6 @@ fun buildShareContent(
     teamName: String,
     formationName: String,
     placementsByQuarter: Map<Int, List<Placement>>,
-    roster: List<TeamPlayer>,
     referees: Map<Int, String>,
 ): ShareContent = ShareContent(
     teamName = teamName,
@@ -116,11 +113,9 @@ fun buildShareContent(
                 )
             }
             .sortedWith(compareBy({ POSITION_ORDER.indexOf(it.position).let { i -> if (i < 0) POSITION_ORDER.size else i } }, { it.point.x }))
-        val playingIds = assigned.mapNotNull { it.playerId }.toSet()
         QuarterShareCard(
             quarter = quarter,
             players = players.toPersistentList(),
-            bench = roster.filter { it.id !in playingIds }.sortedBy { it.backNumber }.map { it.name }.toPersistentList(),
             referee = referees[quarter].orEmpty(),
         )
     }.toPersistentList(),
