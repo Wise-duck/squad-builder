@@ -34,7 +34,7 @@ okhttp = "5.2.1"
 retrofit = "3.0.0"
 
 ## Firebase
-googleService = "4.4.0"
+googleService = "4.4.4"
 firebaseBom = "34.5.0"
 firebaseCrashlytics = "3.0.6"
 
