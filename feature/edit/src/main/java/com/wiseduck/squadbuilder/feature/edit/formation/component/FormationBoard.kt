@@ -20,6 +20,7 @@ import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentMapOf
 
 private val DesignPitchWidth = 304.dp
+private val DesignPitchHeight = 400.dp
 private const val MIN_CHIP_SCALE = 0.85f
 private const val MAX_CHIP_SCALE = 1.25f
 
@@ -34,7 +35,8 @@ fun FormationBoard(
     onPlayerDragEnd: (Int, Float, Float) -> Unit,
     onPitchClick: () -> Unit = {},
     selectedSlotId: Int? = null,
-    background: @Composable (maxWidth: Dp, maxHeight: Dp) -> Unit = { _, _ -> SoccerField() },
+    isDimmingEnabled: Boolean = true,
+    background: @Composable (maxWidth: Dp, maxHeight: Dp) -> Unit = { _, _ -> SoccerField(aspectRatio = null) },
 ) {
     val currentOnPitchClick by rememberUpdatedState(onPitchClick)
 
@@ -43,8 +45,8 @@ fun FormationBoard(
             detectTapGestures(onTap = { currentOnPitchClick() })
         },
     ) {
-        // 디자인 기준 피치 폭(304dp)에서 셔츠 34dp. 더 넓은 화면에서는 같은 비율로 키우되 너무 커지지 않게 막는다
-        val scaleFactor = (maxWidth / DesignPitchWidth).coerceIn(MIN_CHIP_SCALE, MAX_CHIP_SCALE)
+        // 디자인 기준 피치(304x400dp)에서 셔츠 34dp. 폭과 높이 중 더 빠듯한 쪽에 맞추되 너무 커지거나 작아지지 않게 막는다
+        val scaleFactor = minOf(maxWidth / DesignPitchWidth, maxHeight / DesignPitchHeight).coerceIn(MIN_CHIP_SCALE, MAX_CHIP_SCALE)
 
         background(maxWidth, maxHeight)
 
@@ -53,6 +55,7 @@ fun FormationBoard(
             playedQuarters = playedQuarters,
             scaleFactor = scaleFactor,
             selectedSlotId = selectedSlotId,
+            isDimmingEnabled = isDimmingEnabled,
             onPlayerClick = onPlayerClick,
             onPlayerDragStart = onPlayerDragStart,
             onPlayerDrag = onPlayerDrag,

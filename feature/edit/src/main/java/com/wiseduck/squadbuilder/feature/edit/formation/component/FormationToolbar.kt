@@ -30,7 +30,7 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.feature.edit.R
 
 /**
- * 하단 툴바: 초기화 · 공유 · 저장. 자주 쓰는 동작만 엄지가 닿는 아래에 둔다.
+ * 하단 툴바: 초기화 · 출전 현황(낮은 화면에서만) · 공유 · 저장. 자주 쓰는 동작만 엄지가 닿는 아래에 둔다.
  * 채운 버튼은 저장 하나뿐이라 가장 중요한 동작이 바로 보인다.
  */
 @Composable
@@ -39,6 +39,7 @@ fun FormationToolbar(
     onShareClick: () -> Unit,
     onSaveClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onStatusClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
@@ -48,6 +49,9 @@ fun FormationToolbar(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         ToolButton(R.drawable.ic_reset, R.string.formation_tool_reset, onResetClick)
+        if (onStatusClick != null) {
+            ToolButton(R.drawable.ic_quarter_status, R.string.quarter_status_title, onStatusClick)
+        }
         ToolButton(R.drawable.ic_share, R.string.formation_tool_share, onShareClick)
         Button(
             onClick = onSaveClick,
@@ -103,5 +107,13 @@ private fun ToolButton(
 private fun FormationToolbarPreview() {
     SquadBuilderTheme {
         FormationToolbar(onResetClick = {}, onShareClick = {}, onSaveClick = {})
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun FormationToolbarLowScreenPreview() {
+    SquadBuilderTheme {
+        FormationToolbar(onResetClick = {}, onShareClick = {}, onSaveClick = {}, onStatusClick = {})
     }
 }

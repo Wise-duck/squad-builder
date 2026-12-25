@@ -229,7 +229,7 @@ private fun StatusRow(player: TeamPlayer, quarters: Set<Int>, isLow: Boolean) {
 }
 
 @Composable
-private fun SheetGrabber() {
+internal fun SheetGrabber() {
     Box(
         modifier = Modifier
             .padding(top = 8.dp, bottom = 14.dp)

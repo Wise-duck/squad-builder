@@ -67,6 +67,7 @@
     <string name="match_bar_referee">Referee</string>
     <string name="match_bar_edit_description">Edit match info</string>
     <string name="formation_board_hint">Drag to move · Tap a spot and a bench player to place</string>
+    <string name="formation_board_hint_low_screen">Drag to move · Tap a spot to place a player</string>
     <string name="formation_board_hint_pick_slot">Tap a spot for %s</string>
     <string name="formation_board_hint_fill">Tap a bench player for %s</string>
     <string name="formation_board_hint_swap">Tap a bench player to swap with %s</string>
@@ -77,6 +78,8 @@
     <string name="formation_bench_count">%d</string>
     <string name="formation_bench_register">Add players</string>
     <string name="formation_bench_empty">Everyone is on the pitch</string>
+    <string name="formation_slot_sheet_fill">Tap a player for this spot</string>
+    <string name="formation_slot_sheet_swap">Tap a player to swap in</string>
     <string name="formation_tool_reset">Reset</string>
     <string name="formation_tool_share">Share</string>
     <string name="formation_tool_save">Save</string>

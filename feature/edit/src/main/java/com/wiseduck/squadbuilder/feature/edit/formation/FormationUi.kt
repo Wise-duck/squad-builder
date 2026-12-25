@@ -1,7 +1,7 @@
 package com.wiseduck.squadbuilder.feature.edit.formation
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.wiseduck.squadbuilder.core.designsystem.ComponentPreview
@@ -33,8 +34,11 @@ import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationSaveS
 import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationToolbar
 import com.wiseduck.squadbuilder.feature.edit.formation.component.MatchBar
 import com.wiseduck.squadbuilder.feature.edit.formation.component.MatchInfoSheet
+import com.wiseduck.squadbuilder.feature.edit.formation.component.NoRosterTile
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterScoreboard
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterStatusSheet
+import com.wiseduck.squadbuilder.feature.edit.formation.component.SlotSheet
+import com.wiseduck.squadbuilder.feature.edit.formation.component.isLowScreen
 import com.wiseduck.squadbuilder.feature.edit.formation.data.matchBarLabel
 import com.wiseduck.squadbuilder.feature.edit.formation.data.matchTitle
 import com.wiseduck.squadbuilder.feature.edit.formation.data.standingPosition
@@ -46,12 +50,18 @@ import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import dagger.hilt.android.components.ActivityRetainedComponent
 import kotlinx.collections.immutable.toPersistentList
 
+private const val MAX_PITCH_HEIGHT_RATIO = 1.5f
+
 @CircuitInject(FormationScreen::class, ActivityRetainedComponent::class)
 @Composable
 fun FormationUi(
     state: FormationUiState,
     modifier: Modifier = Modifier,
 ) {
+    val isLowScreen = isLowScreen()
+    val hasNoPlayers = state.isRosterLoaded && state.roster.isEmpty()
+    val selectedSlot = state.players.find { it.slotId == state.selectedSlotId }
+
     HandleFormationSideEffect(state = state)
     BackHandler(enabled = state.hasUnsavedChanges) { state.eventSink(FormationUiEvent.OnBackClick) }
 
@@ -87,7 +97,7 @@ fun FormationUi(
                 onQuarterClick = { state.eventSink(FormationUiEvent.OnQuarterChange(it)) },
             )
 
-            Box(
+            BoxWithConstraints(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
@@ -99,10 +109,13 @@ fun FormationUi(
                 contentAlignment = Alignment.Center,
             ) {
                 FormationBoard(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(minOf(maxHeight, maxWidth * MAX_PITCH_HEIGHT_RATIO)),
                     players = state.players,
                     playedQuarters = state.playedQuarters,
                     selectedSlotId = state.selectedSlotId,
+                    isDimmingEnabled = !isLowScreen,
                     onPitchClick = { state.eventSink(FormationUiEvent.OnPitchClick) },
                     onPlayerClick = { state.eventSink(FormationUiEvent.OnPlayerClick(it)) },
                     onPlayerDragStart = { state.eventSink(FormationUiEvent.OnPlayerDragStart(it)) },
@@ -111,6 +124,7 @@ fun FormationUi(
                     background = { _, _ ->
                         SoccerField(
                             modifier = Modifier.fillMaxSize(),
+                            aspectRatio = null,
                             content = {
                                 if (state.isLoading) SquadBuilderLoadingIndicator()
                             },
@@ -119,31 +133,54 @@ fun FormationUi(
                 )
             }
 
-            BoardHint(state = state)
+            BoardHint(state = state, isLowScreen = isLowScreen)
 
-            BenchRow(
-                players = state.availablePlayers,
-                playedQuarters = state.playedQuarters,
-                selectedPlayerId = state.selectedBenchPlayerId,
-                selectedSlotId = state.selectedSlotId,
-                onUnassignClick = if (state.players.any { it.slotId == state.selectedSlotId && it.playerId != null }) {
-                    { state.eventSink(FormationUiEvent.OnUnassignPlayer) }
-                } else {
-                    null
-                },
-                onPlayerClick = { state.eventSink(FormationUiEvent.OnBenchPlayerClick(it)) },
-                onStatusClick = { state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick) },
-                onRegisterClick = { state.eventSink(FormationUiEvent.OnRegisterPlayersClick) },
-                isRosterLoaded = state.isRosterLoaded,
-                isRosterEmpty = state.roster.isEmpty(),
-            )
+            if (!isLowScreen) {
+                BenchRow(
+                    players = state.availablePlayers,
+                    playedQuarters = state.playedQuarters,
+                    selectedPlayerId = state.selectedBenchPlayerId,
+                    selectedSlotId = state.selectedSlotId,
+                    onUnassignClick = if (selectedSlot?.playerId != null) {
+                        { state.eventSink(FormationUiEvent.OnUnassignPlayer) }
+                    } else {
+                        null
+                    },
+                    onPlayerClick = { state.eventSink(FormationUiEvent.OnBenchPlayerClick(it)) },
+                    onStatusClick = { state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick) },
+                    onRegisterClick = { state.eventSink(FormationUiEvent.OnRegisterPlayersClick) },
+                    isRosterLoaded = state.isRosterLoaded,
+                    isRosterEmpty = state.roster.isEmpty(),
+                )
+            } else if (hasNoPlayers) {
+                NoRosterTile(
+                    onRegisterClick = { state.eventSink(FormationUiEvent.OnRegisterPlayersClick) },
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
 
             FormationToolbar(
                 onResetClick = { state.eventSink(FormationUiEvent.OnFormationResetClick) },
                 onShareClick = { state.eventSink(FormationUiEvent.OnFormationShareClick) },
                 onSaveClick = { state.eventSink(FormationUiEvent.OnFormationSaveClick) },
+                onStatusClick = if (isLowScreen && !hasNoPlayers) {
+                    { state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick) }
+                } else {
+                    null
+                },
             )
         }
+    }
+
+    if (isLowScreen && selectedSlot != null) {
+        SlotSheet(
+            slot = selectedSlot,
+            players = state.availablePlayers,
+            playedQuarters = state.playedQuarters,
+            onPlayerClick = { state.eventSink(FormationUiEvent.OnBenchPlayerClick(it)) },
+            onUnassignClick = { state.eventSink(FormationUiEvent.OnUnassignPlayer) },
+            onDismissRequest = { state.eventSink(FormationUiEvent.OnPitchClick) },
+        )
     }
 
     if (state.isPlayerQuarterStatusVisible) {
@@ -246,10 +283,13 @@ private fun LeaveDialog(
 }
 
 @Composable
-private fun BoardHint(state: FormationUiState) {
-    val isGuiding = state.selectedBenchPlayerId != null || state.selectedSlotId != null
+private fun BoardHint(
+    state: FormationUiState,
+    isLowScreen: Boolean,
+) {
+    val isGuiding = state.selectedBenchPlayerId != null || (state.selectedSlotId != null && !isLowScreen)
     Text(
-        text = boardHintText(state),
+        text = boardHintText(state, isLowScreen),
         modifier = Modifier
             .fillMaxWidth()
             .height(28.dp)
@@ -264,12 +304,16 @@ private fun BoardHint(state: FormationUiState) {
 }
 
 @Composable
-private fun boardHintText(state: FormationUiState): String {
+private fun boardHintText(
+    state: FormationUiState,
+    isLowScreen: Boolean,
+): String {
     val benchPlayer = state.availablePlayers.find { it.id == state.selectedBenchPlayerId }
     val slot = state.players.find { it.slotId == state.selectedSlotId }
     val isBenchEmpty = state.availablePlayers.isEmpty()
     return when {
         benchPlayer != null -> stringResource(R.string.formation_board_hint_pick_slot, benchPlayer.name)
+        isLowScreen -> stringResource(R.string.formation_board_hint_low_screen)
         slot == null -> stringResource(R.string.formation_board_hint)
         slot.playerId == null && isBenchEmpty -> stringResource(R.string.formation_board_hint_bench_empty)
         slot.playerId == null -> stringResource(R.string.formation_board_hint_fill, slot.standingPosition())
@@ -313,6 +357,19 @@ private fun FormationUiFilledSlotSelectedPreview() {
                 roster = fakeTeamPlayers.toPersistentList(),
                 availablePlayers = fakeTeamPlayers.drop(1).toPersistentList(),
                 selectedSlotId = slotId,
+            ),
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 640)
+@Composable
+private fun FormationUiLowScreenPreview() {
+    SquadBuilderTheme {
+        FormationUi(
+            state = formationUiStateMock.copy(
+                roster = fakeTeamPlayers.toPersistentList(),
+                availablePlayers = fakeTeamPlayers.toPersistentList(),
             ),
         )
     }
