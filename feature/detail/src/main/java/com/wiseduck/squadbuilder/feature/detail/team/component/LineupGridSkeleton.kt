@@ -27,7 +27,7 @@ internal fun LineupGridSkeleton(modifier: Modifier = Modifier) {
         ) {
             ShimmerLine(
                 style = SquadBuilderTheme.typography.title16Bold,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(vertical = 5.dp),
                 widthFraction = 0.25f,
             )
             repeat(SKELETON_ROW_COUNT) {
@@ -51,12 +51,12 @@ private fun LineupCardSkeleton(modifier: Modifier = Modifier) {
         )
         ShimmerLine(
             style = SquadBuilderTheme.typography.label2SemiBold,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 8.dp),
             widthFraction = 0.8f,
         )
         ShimmerLine(
             style = SquadBuilderTheme.typography.caption125Regular,
-            modifier = Modifier.padding(top = 2.dp),
+            modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 2.dp),
             widthFraction = 0.55f,
         )
     }

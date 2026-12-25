@@ -25,8 +25,11 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.components.ActivityRetainedComponent
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -61,7 +64,16 @@ class TeamDetailPresenter @AssistedInject constructor(
         var reloadKey by rememberRetained { mutableIntStateOf(0) }
         var isDeleteDialogVisible by rememberRetained { mutableStateOf(false) }
         var isDeleteFailed by rememberRetained { mutableStateOf(false) }
+        var isSelecting by rememberRetained { mutableStateOf(false) }
+        var selectedLineupIds by rememberRetained { mutableStateOf<ImmutableSet<Int>>(persistentSetOf()) }
+        var isLineupDeleteDialogVisible by rememberRetained { mutableStateOf(false) }
+        var failedLineupDeleteCount by rememberRetained { mutableIntStateOf(0) }
         val scope = rememberCoroutineScope()
+
+        fun endSelection() {
+            isSelecting = false
+            selectedLineupIds = persistentSetOf()
+        }
 
         suspend fun load() = coroutineScope {
             hasError = false
@@ -93,6 +105,8 @@ class TeamDetailPresenter @AssistedInject constructor(
                             matchAtMillis = matchInfo?.matchAtMillis,
                         )
                     }.toPersistentList()
+                    selectedLineupIds = selectedLineupIds.keepExisting(lineups)
+                    if (lineups.isEmpty()) endSelection()
                 }
                 .onFailure { exception -> handleException(exception, onError = { hasError = true }) }
 
@@ -102,9 +116,26 @@ class TeamDetailPresenter @AssistedInject constructor(
         // 화면에 다시 들어올 때(라인업 저장 후 돌아오기 등)마다 새로 불러온다. 이전 값은 그대로 보여준다.
         LaunchedEffect(reloadKey) { load() }
 
+        suspend fun deleteSelectedLineups() {
+            val failedIds = mutableSetOf<Int>()
+            selectedLineupIds.forEach { id ->
+                formationRepository.deleteFormation(id)
+                    .onSuccess { lineups = lineups.filterNot { it.formationId == id }.toPersistentList() }
+                    .onFailure { exception ->
+                        handleException(exception, onError = {})
+                        failedIds += id
+                    }
+            }
+            if (failedIds.isEmpty()) endSelection() else selectedLineupIds = failedIds.toPersistentSet()
+            failedLineupDeleteCount = failedIds.size
+            isDeleting = false
+            reloadKey++
+        }
+
         fun handleEvent(event: TeamDetailEvent) {
+            if (isDeleting) return
             when (event) {
-                TeamDetailEvent.OnBackButtonClick -> navigator.pop()
+                TeamDetailEvent.OnBackButtonClick -> if (isSelecting) endSelection() else navigator.pop()
 
                 TeamDetailEvent.OnManagePlayersClick -> {
                     navigator.goTo(PlayerScreen(teamId = screen.teamId, teamName = screen.teamName, playerCount = playerCount))
@@ -126,13 +157,17 @@ class TeamDetailPresenter @AssistedInject constructor(
                 }
 
                 is TeamDetailEvent.OnLineupClick -> {
-                    navigator.goTo(
-                        FormationScreen(
-                            teamId = screen.teamId,
-                            teamName = screen.teamName,
-                            initialFormationId = event.formationId,
-                        ),
-                    )
+                    if (isSelecting) {
+                        selectedLineupIds = selectedLineupIds.toggled(event.formationId)
+                    } else {
+                        navigator.goTo(
+                            FormationScreen(
+                                teamId = screen.teamId,
+                                teamName = screen.teamName,
+                                initialFormationId = event.formationId,
+                            ),
+                        )
+                    }
                 }
 
                 TeamDetailEvent.OnRetryClick -> {
@@ -159,6 +194,24 @@ class TeamDetailPresenter @AssistedInject constructor(
                 }
 
                 TeamDetailEvent.OnDeleteErrorShown -> isDeleteFailed = false
+
+                TeamDetailEvent.OnSelectLineupsClick -> isSelecting = true
+
+                TeamDetailEvent.OnToggleAllLineupsClick -> selectedLineupIds = selectedLineupIds.toggledAll(lineups)
+
+                TeamDetailEvent.OnCancelSelectionClick -> endSelection()
+
+                TeamDetailEvent.OnDeleteLineupsClick -> isLineupDeleteDialogVisible = selectedLineupIds.isNotEmpty()
+
+                TeamDetailEvent.OnDismissLineupDeleteDialog -> isLineupDeleteDialogVisible = false
+
+                TeamDetailEvent.OnDeleteLineupsConfirm -> {
+                    isLineupDeleteDialogVisible = false
+                    isDeleting = true
+                    scope.launch { deleteSelectedLineups() }
+                }
+
+                TeamDetailEvent.OnLineupDeleteErrorShown -> failedLineupDeleteCount = 0
             }
         }
 
@@ -171,6 +224,10 @@ class TeamDetailPresenter @AssistedInject constructor(
             lineups = lineups,
             isDeleteDialogVisible = isDeleteDialogVisible,
             isDeleteFailed = isDeleteFailed,
+            isSelecting = isSelecting,
+            selectedLineupIds = selectedLineupIds,
+            isLineupDeleteDialogVisible = isLineupDeleteDialogVisible,
+            failedLineupDeleteCount = failedLineupDeleteCount,
             admobBannerId = admobBannerId,
             eventSink = ::handleEvent,
         )
