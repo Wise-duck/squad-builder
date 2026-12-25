@@ -366,14 +366,12 @@ public fun com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterSco
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterStatusSheet(roster: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.TeamPlayer>, playedQuarters: kotlinx.collections.immutable.ImmutableMap<kotlin.Int, kotlinx.collections.immutable.ImmutableSet<kotlin.Int>>, suggestion: com.wiseduck.squadbuilder.feature.edit.formation.data.BalanceSwap?, onApplySuggestion: kotlin.Function0<kotlin.Unit>, onDismissRequest: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterStatusSheet(roster: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.TeamPlayer>, playedQuarters: kotlinx.collections.immutable.ImmutableMap<kotlin.Int, kotlinx.collections.immutable.ImmutableSet<kotlin.Int>>, onDismissRequest: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - roster: STABLE (known stable type)
     - playedQuarters: STABLE (known stable type)
-    - suggestion: STABLE (marked @Stable or @Immutable)
-    - onApplySuggestion: STABLE (function type)
     - onDismissRequest: STABLE (function type)
 
 @Composable
@@ -407,13 +405,11 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.component.StatText(
     - marked: STABLE (String is immutable)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.edit.formation.component.StatsRow(average: kotlin.Double, min: kotlin.Int, max: kotlin.Int): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.edit.formation.component.StatsRow(stats: com.wiseduck.squadbuilder.feature.edit.formation.data.ParticipationStats): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - average: STABLE (primitive type)
-    - min: STABLE (primitive type)
-    - max: STABLE (primitive type)
+    - stats: STABLE (class with no mutable properties)
 
 @Composable
 private fun com.wiseduck.squadbuilder.feature.edit.formation.component.StatusRow(player: com.wiseduck.squadbuilder.core.model.TeamPlayer, quarters: kotlin.collections.Set<kotlin.Int>, isLow: kotlin.Boolean): kotlin.Unit
@@ -447,14 +443,6 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.component.StepTabs(
     - isTimeEnabled: STABLE (primitive type)
     - onDateClick: STABLE (function type)
     - onTimeClick: STABLE (function type)
-
-@Composable
-private fun com.wiseduck.squadbuilder.feature.edit.formation.component.SuggestionCard(suggestion: com.wiseduck.squadbuilder.feature.edit.formation.data.BalanceSwap?, onApply: kotlin.Function0<kotlin.Unit>): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
-    - suggestion: STABLE (marked @Stable or @Immutable)
-    - onApply: STABLE (function type)
 
 @Composable
 private fun com.wiseduck.squadbuilder.feature.edit.formation.component.TableHeader(): kotlin.Unit
