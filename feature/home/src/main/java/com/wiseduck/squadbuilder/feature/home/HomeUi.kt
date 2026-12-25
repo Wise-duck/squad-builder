@@ -134,6 +134,7 @@ private fun HomeContent(
 
     if (state.isTeamCreateSheetVisible) {
         TeamCreateSheet(
+            isCreating = state.isLoading,
             onCreate = { state.eventSink(HomeUiEvent.OnTeamCreateButtonClick(it)) },
             onDismissRequest = { state.eventSink(HomeUiEvent.OnDismissTeamCreateSheet) },
         )

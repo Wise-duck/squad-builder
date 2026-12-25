@@ -98,7 +98,7 @@ class HomePresenter @AssistedInject constructor(
             upcomingMatch = picked.copy(assignedCounts = counts)
         }
 
-        // 팀 행 부가 정보: 팀은 최대 3개라 팀별 선수·라인업 목록을 동시에 불러와도 요청이 많지 않다
+        // 팀 행 부가 정보: 팀 수가 적어서 팀별 선수·라인업 목록을 동시에 불러와도 요청이 많지 않다
         suspend fun loadTeamSummaries(targets: List<Team>) = coroutineScope {
             val results = targets.map { team ->
                 async {
@@ -162,15 +162,14 @@ class HomePresenter @AssistedInject constructor(
 
         suspend fun createTeam(teamName: String) {
             teamRepository.createTeam(teamName)
-                .onSuccess { teamModel ->
-                    teamRepository.getTeams()
-                        .onSuccess { updatedTeamList ->
-                            teams = updatedTeamList.sortedByDescending { it.createdAt }.toPersistentList()
-                            loadTeamSummaries(updatedTeamList)
-                        }
-                        .onFailure { exception ->
-                            handleException(exception, onError = { sideEffect = HomeSideEffect.ShowToast(it) })
-                        }
+                .onSuccess { team ->
+                    teams = (teams + team).sortedByDescending { it.createdAt }.toPersistentList()
+                    teamSummaries = teamSummaries.put(
+                        team.teamId,
+                        TeamSummary(playerCount = 0, lineupCount = 0, latestFormationAt = null),
+                    )
+                    isTeamCreateSheetVisible = false
+                    navigator.goTo(TeamDetailScreen(teamId = team.teamId, teamName = team.name, playerCount = 0))
                 }
                 .onFailure { exception ->
                     handleException(exception, onError = { sideEffect = HomeSideEffect.ShowToast(it) })
@@ -200,14 +199,14 @@ class HomePresenter @AssistedInject constructor(
                         return
                     }
 
-                    if (teams.size >= 3) {
-                        sideEffect = HomeSideEffect.ShowToast(UiText.StringResource(R.string.team_limit_reached))
+                    if (teams.size >= MAX_TEAMS) {
+                        sideEffect = HomeSideEffect.ShowToast(UiText.StringResource(R.string.team_limit_reached, MAX_TEAMS))
                         return
                     }
 
-                    isTeamCreateSheetVisible = false
+                    if (isLoading) return
+                    isLoading = true
                     scope.launch {
-                        isLoading = true
                         createTeam(event.teamName)
                         isLoading = false
                     }
@@ -230,7 +229,10 @@ class HomePresenter @AssistedInject constructor(
                 HomeUiEvent.OnAddTeamClick -> {
                     when {
                         !isLoggedIn -> navigator.goTo(LoginScreen)
-                        teams.size >= 3 -> sideEffect = HomeSideEffect.ShowToast(UiText.StringResource(R.string.team_limit_reached))
+                        teams.size >= MAX_TEAMS -> {
+                            sideEffect = HomeSideEffect.ShowToast(UiText.StringResource(R.string.team_limit_reached, MAX_TEAMS))
+                        }
+
                         else -> isTeamCreateSheetVisible = true
                     }
                 }
