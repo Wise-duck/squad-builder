@@ -122,4 +122,6 @@ jobs:
           releaseName: ${{ needs.cd-build.outputs.version_tag }}
           releaseFiles: app/build/outputs/bundle/release/app-release.aab
           track: production
+          status: inProgress
+          userFraction: 0.2
           whatsNewDirectory: distribution/whatsnew
