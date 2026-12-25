@@ -13,19 +13,12 @@ public fun com.wiseduck.squadbuilder.feature.home.HandleHomeSideEffect(sideEffec
     - eventSink: STABLE (function type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.home.HomeContent(modifier: androidx.compose.ui.Modifier, isLoggedIn: kotlin.Boolean, isLoading: kotlin.Boolean, isRefreshing: kotlin.Boolean, teams: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.TeamModel>, currentSortOption: com.wiseduck.squadbuilder.feature.home.TeamSortOption, adUnitId: kotlin.String, onEvent: kotlin.Function1<com.wiseduck.squadbuilder.feature.home.HomeUiEvent, kotlin.Unit>, onTeamCreateClick: kotlin.Function1<kotlin.String, kotlin.Unit>): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.home.HomeContent(state: com.wiseduck.squadbuilder.feature.home.HomeUiState, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
+    - state: STABLE (class with no mutable properties)
     - modifier: STABLE (marked @Stable or @Immutable)
-    - isLoggedIn: STABLE (primitive type)
-    - isLoading: STABLE (primitive type)
-    - isRefreshing: STABLE (primitive type)
-    - teams: STABLE (known stable type)
-    - currentSortOption: STABLE (class with no mutable properties)
-    - adUnitId: STABLE (String is immutable)
-    - onEvent: STABLE (function type)
-    - onTeamCreateClick: STABLE (function type)
 
 @Composable
 public fun com.wiseduck.squadbuilder.feature.home.HomePresenter.present(): com.wiseduck.squadbuilder.feature.home.HomeUiState
@@ -42,12 +35,6 @@ public fun com.wiseduck.squadbuilder.feature.home.HomeUi(modifier: androidx.comp
     - state: STABLE (class with no mutable properties)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.home.HomeUiDeleteDialogPreview(): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
-
-@Composable
 private fun com.wiseduck.squadbuilder.feature.home.HomeUiEmptyPreview(): kotlin.Unit
   skippable: true
   restartable: true
@@ -60,100 +47,265 @@ private fun com.wiseduck.squadbuilder.feature.home.HomeUiGuestPreview(): kotlin.
   params:
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.home.HomeUiMatchSchedulePreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
 private fun com.wiseduck.squadbuilder.feature.home.HomeUiPreview(): kotlin.Unit
   skippable: true
   restartable: true
   params:
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.home.component.GuestModeHomeUiContent(modifier: androidx.compose.ui.Modifier, adUnitId: kotlin.String, onLoginClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.home.component.ContinueFormationCard(recentFormation: com.wiseduck.squadbuilder.core.model.RecentFormation, nowMillis: kotlin.Long, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
+    - recentFormation: STABLE (marked @Stable or @Immutable)
+    - nowMillis: STABLE (primitive type)
+    - onClick: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
-    - adUnitId: STABLE (String is immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.component.DdayTag(days: kotlin.Long): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - days: STABLE (primitive type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.component.GuestIntro(onLoginClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
     - onLoginClick: STABLE (function type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.home.component.GuestModeHomeUiContentPreview(): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.home.component.GuestModeHomeUiContent(adUnitId: kotlin.String, showMatch: kotlin.Boolean, onLoginClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
+    - adUnitId: STABLE (String is immutable)
+    - showMatch: STABLE (primitive type)
+    - onLoginClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.home.component.HomeHeader(modifier: androidx.compose.ui.Modifier): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.home.component.GuestSample(showMatch: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - showMatch: STABLE (primitive type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.feature.home.component.HomeHeader(modifier: androidx.compose.ui.Modifier, hasUnreadNotice: kotlin.Boolean, onNoticeClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - modifier: STABLE (marked @Stable or @Immutable)
+    - hasUnreadNotice: STABLE (primitive type)
+    - onNoticeClick: STABLE (function type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.home.component.HomeHeaderPreview(): kotlin.Unit
+internal fun com.wiseduck.squadbuilder.feature.home.component.HomeSkeleton(showTopCard: kotlin.Boolean, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
-
-@Composable
-public fun com.wiseduck.squadbuilder.feature.home.component.TeamCard(modifier: androidx.compose.ui.Modifier, team: com.wiseduck.squadbuilder.core.model.TeamModel, onDeleteClick: kotlin.Function1<com.wiseduck.squadbuilder.core.model.TeamModel, kotlin.Unit>, onClick: kotlin.Function2<kotlin.Int, kotlin.String, kotlin.Unit>): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
+    - showTopCard: STABLE (primitive type)
     - modifier: STABLE (marked @Stable or @Immutable)
-    - team: STABLE (marked @Stable or @Immutable)
-    - onDeleteClick: STABLE (function type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.component.LineupProgress(counts: kotlin.collections.List<kotlin.Int>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: false
+  restartable: true
+  params:
+    - counts: RUNTIME (requires runtime check)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.feature.home.component.RecentSharesRow(shares: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.RecentSharedLineup>, onClick: kotlin.Function1<com.wiseduck.squadbuilder.core.model.RecentSharedLineup, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - shares: STABLE (known stable type)
     - onClick: STABLE (function type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.home.component.TeamCardPreview(): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.home.component.SectionTitle(text: kotlin.String, topPadding: androidx.compose.ui.unit.Dp): kotlin.Unit
   skippable: true
   restartable: true
   params:
+    - text: STABLE (String is immutable)
+    - topPadding: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.home.component.TeamCreateSection(modifier: androidx.compose.ui.Modifier, onTeamCreateClick: kotlin.Function1<kotlin.String, kotlin.Unit>): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.home.component.TeamCreateSheet(onCreate: kotlin.Function1<kotlin.String, kotlin.Unit>, onDismissRequest: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - modifier: STABLE (marked @Stable or @Immutable)
-    - onTeamCreateClick: STABLE (function type)
+    - onCreate: STABLE (function type)
+    - onDismissRequest: STABLE (function type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.home.component.TeamList(modifier: androidx.compose.ui.Modifier, teams: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.TeamModel>, isRefreshing: kotlin.Boolean, onRefresh: kotlin.Function0<kotlin.Unit>, onTeamClick: kotlin.Function2<kotlin.Int, kotlin.String, kotlin.Unit>, onTeamDeleteClick: kotlin.Function1<com.wiseduck.squadbuilder.core.model.TeamModel, kotlin.Unit>): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.home.component.TeamList(teams: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.Team>, teamSummaries: kotlinx.collections.immutable.ImmutableMap<kotlin.Int, com.wiseduck.squadbuilder.feature.home.TeamSummary>, featureFlags: com.wiseduck.squadbuilder.core.model.FeatureFlags, recentFormation: com.wiseduck.squadbuilder.core.model.RecentFormation?, recentShares: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.RecentSharedLineup>, upcomingMatch: com.wiseduck.squadbuilder.feature.home.UpcomingMatch?, nowMillis: kotlin.Long, isRefreshing: kotlin.Boolean, onRefresh: kotlin.Function0<kotlin.Unit>, onContinueClick: kotlin.Function0<kotlin.Unit>, onCreateMatchClick: kotlin.Function0<kotlin.Unit>, onUpcomingMatchClick: kotlin.Function0<kotlin.Unit>, onRecentShareClick: kotlin.Function1<com.wiseduck.squadbuilder.core.model.RecentSharedLineup, kotlin.Unit>, onTeamClick: kotlin.Function1<com.wiseduck.squadbuilder.core.model.Team, kotlin.Unit>, onCreateTeamClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - modifier: STABLE (marked @Stable or @Immutable)
     - teams: STABLE (known stable type)
+    - teamSummaries: STABLE (known stable type)
+    - featureFlags: STABLE (marked @Stable or @Immutable)
+    - recentFormation: STABLE (marked @Stable or @Immutable)
+    - recentShares: STABLE (known stable type)
+    - upcomingMatch: STABLE (marked @Stable or @Immutable)
+    - nowMillis: STABLE (primitive type)
     - isRefreshing: STABLE (primitive type)
     - onRefresh: STABLE (function type)
+    - onContinueClick: STABLE (function type)
+    - onCreateMatchClick: STABLE (function type)
+    - onUpcomingMatchClick: STABLE (function type)
+    - onRecentShareClick: STABLE (function type)
     - onTeamClick: STABLE (function type)
-    - onTeamDeleteClick: STABLE (function type)
-
-@Composable
-private fun com.wiseduck.squadbuilder.feature.home.component.TeamListEmptyMessage(modifier: androidx.compose.ui.Modifier): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
+    - onCreateTeamClick: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.home.component.TeamListPreview(): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.home.component.TeamPickerContent(teams: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.Team>, onPick: kotlin.Function1<com.wiseduck.squadbuilder.core.model.Team, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
-
-@Composable
-public fun com.wiseduck.squadbuilder.feature.home.component.TeamSortDropdown(modifier: androidx.compose.ui.Modifier, currentSortOption: com.wiseduck.squadbuilder.feature.home.TeamSortOption, onSortOptionSelected: kotlin.Function1<com.wiseduck.squadbuilder.feature.home.TeamSortOption, kotlin.Unit>): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
+    - teams: STABLE (known stable type)
+    - onPick: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
-    - currentSortOption: STABLE (class with no mutable properties)
-    - onSortOptionSelected: STABLE (function type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.home.component.TeamSortDropdownPreview(): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.home.component.TeamPickerSheet(teams: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.Team>, onPick: kotlin.Function1<com.wiseduck.squadbuilder.core.model.Team, kotlin.Unit>, onDismissRequest: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
+    - teams: STABLE (known stable type)
+    - onPick: STABLE (function type)
+    - onDismissRequest: STABLE (function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.feature.home.component.TeamRow(team: com.wiseduck.squadbuilder.core.model.Team, summary: com.wiseduck.squadbuilder.feature.home.TeamSummary?, onClick: kotlin.Function0<kotlin.Unit>?, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - team: STABLE (marked @Stable or @Immutable)
+    - summary: STABLE (marked @Stable or @Immutable)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.component.TeamsTitle(onAddClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - onAddClick: STABLE (function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.feature.home.component.UpcomingMatchCard(match: com.wiseduck.squadbuilder.feature.home.UpcomingMatch, onClick: kotlin.Function0<kotlin.Unit>?, modifier: androidx.compose.ui.Modifier, today: java.time.LocalDate, zone: java.time.ZoneId): kotlin.Unit
+  skippable: false
+  restartable: true
+  params:
+    - match: STABLE (marked @Stable or @Immutable)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - today: UNSTABLE (has mutable properties or unstable members)
+    - zone: RUNTIME (requires runtime check)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.component.UpcomingMatchCardSkeleton(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+public fun com.wiseduck.squadbuilder.feature.home.component.UpcomingMatchEmptyCard(recentFormation: com.wiseduck.squadbuilder.core.model.RecentFormation?, onCreateClick: kotlin.Function0<kotlin.Unit>, onRecentClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - recentFormation: STABLE (marked @Stable or @Immutable)
+    - onCreateClick: STABLE (function type)
+    - onRecentClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.NewDot(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeIcon(type: com.wiseduck.squadbuilder.core.model.NoticeType): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - type: STABLE (class with no mutable properties)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeList(newNotices: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.Notice>, pastNotices: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.Notice>, onNoticeClick: kotlin.Function1<com.wiseduck.squadbuilder.core.model.Notice, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - newNotices: STABLE (known stable type)
+    - pastNotices: STABLE (known stable type)
+    - onNoticeClick: STABLE (function type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeMeta(notice: com.wiseduck.squadbuilder.core.model.Notice): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - notice: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.feature.home.notice.NoticePresenter.present(): com.wiseduck.squadbuilder.feature.home.notice.NoticeUiState
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeRow(notice: com.wiseduck.squadbuilder.core.model.Notice, isNew: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - notice: STABLE (marked @Stable or @Immutable)
+    - isNew: STABLE (primitive type)
+    - onClick: STABLE (function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.feature.home.notice.NoticeUi(state: com.wiseduck.squadbuilder.feature.home.notice.NoticeUiState, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - state: STABLE (class with no mutable properties)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeUiAllSeenPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeUiEmptyPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.NoticeUiPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.home.notice.SectionHeader(text: kotlin.String): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
 

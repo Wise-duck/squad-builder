@@ -23,6 +23,12 @@ val pretendardFamily =
         Font(R.font.pretendard_semi_bold, FontWeight.SemiBold, FontStyle.Normal),
     )
 
+/** 등번호 전용. 실제 유니폼 등번호처럼 좁고 굵은 글꼴이라 두 자리 번호도 작은 셔츠 안에 들어간다. */
+val barlowCondensedFamily =
+    FontFamily(
+        Font(R.font.barlow_condensed_bold, FontWeight.Bold, FontStyle.Normal),
+    )
+
 private val defaultLineHeightStyle =
     LineHeightStyle(
         alignment = LineHeightStyle.Alignment.Center,
@@ -33,7 +39,6 @@ private val baseTextStyle =
     TextStyle(
         fontFamily = pretendardFamily,
         lineHeightStyle = defaultLineHeightStyle,
-        color = Neutral800,
     )
 
 private fun style(
@@ -72,6 +77,40 @@ data class SquadBuilderTypography(
     val label2Regular: TextStyle = style(13, 18, -0.13f, FontWeight.Normal),
     val caption1Regular: TextStyle = style(12, 16, -0.12f, FontWeight.Normal),
     val caption2Regular: TextStyle = style(11, 14, -0.11f, FontWeight.Normal),
+    // 리디자인 v3 화면 제목·카드 제목용 Bold 단계 (squad-design index.html 기준)
+    val display27Bold: TextStyle = style(27, 36, -0.81f, FontWeight.Bold),
+    val headline21Bold: TextStyle = style(21, 28, -0.42f, FontWeight.Bold),
+    val headline19Bold: TextStyle = style(19, 26, -0.38f, FontWeight.Bold),
+    val headline18Bold: TextStyle = style(18, 24, -0.18f, FontWeight.Bold),
+    val headline17Bold: TextStyle = style(17, 24, -0.51f, FontWeight.Bold),
+    val title16Bold: TextStyle = style(16, 22, -0.16f, FontWeight.Bold),
+    val title16SemiBold: TextStyle = style(16, 22, -0.16f, FontWeight.SemiBold),
+    val body15Bold: TextStyle = style(15, 20, -0.15f, FontWeight.Bold),
+    val body15SemiBold: TextStyle = style(15, 20, -0.15f, FontWeight.SemiBold),
+    val label14Bold: TextStyle = style(14, 20, -0.14f, FontWeight.Bold),
+    val label13Bold: TextStyle = style(13, 18, -0.13f, FontWeight.Bold),
+    val label13Medium: TextStyle = style(13, 18, -0.13f, FontWeight.Medium),
+    val caption125Regular: TextStyle = baseTextStyle.copy(
+        fontSize = 12.5.sp,
+        lineHeight = 17.sp,
+        letterSpacing = (-0.12f).sp,
+        fontWeight = FontWeight.Normal,
+    ),
+    val caption105SemiBold: TextStyle = baseTextStyle.copy(
+        fontSize = 10.5.sp,
+        lineHeight = 13.sp,
+        letterSpacing = (-0.1f).sp,
+        fontWeight = FontWeight.SemiBold,
+    ),
+    val caption11Bold: TextStyle = style(11, 14, 0f, FontWeight.Bold),
+    val numberBold: TextStyle =
+        TextStyle(
+            fontFamily = barlowCondensedFamily,
+            lineHeightStyle = defaultLineHeightStyle,
+            fontSize = 16.sp,
+            lineHeight = 18.sp,
+            fontWeight = FontWeight.Bold,
+        ),
     val quoteMedium: TextStyle =
         TextStyle(
             fontFamily = bmjuaFamily,
@@ -82,3 +121,9 @@ data class SquadBuilderTypography(
             fontWeight = FontWeight.Medium,
         ),
 )
+
+/** 공유 카드 제목(STARTING XI)용. 중계 그래픽처럼 좁고 아주 굵은 이탤릭. */
+val barlowCondensedDisplayFamily =
+    FontFamily(
+        Font(R.font.barlow_condensed_extra_bold_italic, FontWeight.ExtraBold, FontStyle.Italic),
+    )

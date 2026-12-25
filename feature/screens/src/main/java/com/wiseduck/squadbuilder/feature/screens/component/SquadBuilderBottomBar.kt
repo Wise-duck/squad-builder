@@ -9,27 +9,36 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wiseduck.squadbuilder.core.designsystem.DevicePreview
-import com.wiseduck.squadbuilder.core.designsystem.theme.Green500
-import com.wiseduck.squadbuilder.core.designsystem.theme.MainBg
-import com.wiseduck.squadbuilder.core.designsystem.theme.Neutral300
-import com.wiseduck.squadbuilder.core.designsystem.theme.Neutral800
+import com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadMascot
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
+import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+
+private val TabBarHeight = 60.dp
+private const val UNSELECTED_MASCOT_ALPHA = 0.4f
 
 @Composable
 fun SquadBuilderBottomBar(
@@ -41,7 +50,7 @@ fun SquadBuilderBottomBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(MainBg),
+            .background(MaterialTheme.colorScheme.background),
     ) {
         Column(
             modifier = Modifier
@@ -52,13 +61,14 @@ fun SquadBuilderBottomBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(1.dp)
-                    .background(Neutral800),
+                    .background(SquadColorTokens.Line),
             )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(60.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .height(TabBarHeight)
+                    .padding(horizontal = SquadBuilderTheme.spacing.screenX, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 tabs.forEach { tab ->
                     BottomBarItem(
@@ -80,36 +90,41 @@ private fun RowScope.BottomBarItem(
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
-    Box(
+    val color = if (isSelected) MaterialTheme.colorScheme.onSurface else SquadColorTokens.TextTertiary
+
+    Row(
         modifier = Modifier
             .weight(1f)
+            .fillMaxHeight()
+            .clip(CircleShape)
+            .background(if (isSelected) SquadColorTokens.Surface2 else Color.Transparent)
             .clickable(
                 onClick = onClick,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
             ),
-        contentAlignment = Alignment.Center,
+        horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            val color = if (isSelected) Green500 else Neutral300
-
+        val iconResId = if (isSelected) tab.selectedIconResId else tab.iconResId
+        if (iconResId != null) {
             Icon(
-                painter = painterResource(tab.iconResId),
-                contentDescription = "Bottom Tab Icon",
+                painter = painterResource(iconResId),
+                contentDescription = null,
+                modifier = Modifier.size(21.dp),
                 tint = color,
             )
-            Spacer(
-                modifier = Modifier.height(SquadBuilderTheme.spacing.spacing2),
-            )
-            Text(
-                text = stringResource(tab.labelResId),
-                color = color,
-                style = SquadBuilderTheme.typography.caption1Regular,
+        } else {
+            SquadMascot(
+                height = 28.dp,
+                modifier = Modifier.alpha(if (isSelected) 1f else UNSELECTED_MASCOT_ALPHA),
             )
         }
+        Text(
+            text = stringResource(tab.labelResId),
+            color = color,
+            style = SquadBuilderTheme.typography.label1SemiBold,
+        )
     }
 }
 

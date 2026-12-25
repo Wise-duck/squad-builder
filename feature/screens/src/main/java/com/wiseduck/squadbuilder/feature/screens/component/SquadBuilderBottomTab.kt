@@ -8,17 +8,18 @@ import com.wiseduck.squadbuilder.feature.screens.ProfileScreen
 import com.wiseduck.squadbuilder.feature.screens.R
 
 enum class SquadBuilderBottomTab(
-    @DrawableRes val iconResId: Int,
     @StringRes val labelResId: Int,
     val screen: Screen,
+    @DrawableRes val iconResId: Int? = null,
+    @DrawableRes val selectedIconResId: Int? = null,
 ) {
     HOME(
-        iconResId = R.drawable.ic_home,
         labelResId = R.string.home_label,
         screen = HomeScreen,
+        iconResId = R.drawable.ic_home,
+        selectedIconResId = R.drawable.ic_home_filled,
     ),
     PROFILE(
-        iconResId = R.drawable.ic_profile,
         labelResId = R.string.profile_label,
         screen = ProfileScreen,
     ),

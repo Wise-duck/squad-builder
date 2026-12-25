@@ -1,57 +1,75 @@
 package com.wiseduck.squadbuilder.feature.home.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import com.wiseduck.squadbuilder.core.designsystem.ComponentPreview
-import com.wiseduck.squadbuilder.core.designsystem.theme.MainBg
-import com.wiseduck.squadbuilder.core.designsystem.theme.Neutral800
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadLogo
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
-import com.wiseduck.squadbuilder.core.designsystem.theme.White
+import com.wiseduck.squadbuilder.core.ui.component.SquadTopBarHeight
 import com.wiseduck.squadbuilder.feature.home.R
 
+/**
+ * 홈 상단: 캐릭터 + "squad builder" 로고, 오른쪽에 알림.
+ * 알림 아이콘의 점은 읽지 않은 공지가 있다는 뜻이다.
+ */
 @Composable
-fun HomeHeader(modifier: Modifier = Modifier) {
-    Column(
+fun HomeHeader(
+    modifier: Modifier = Modifier,
+    hasUnreadNotice: Boolean = false,
+    onNoticeClick: () -> Unit = {},
+) {
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(MainBg),
+            .padding(bottom = 8.dp)
+            .height(SquadTopBarHeight)
+            .padding(start = SquadBuilderTheme.spacing.screenX, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = modifier.fillMaxWidth()
-                .padding(SquadBuilderTheme.spacing.spacing4),
-        ) {
-            Spacer(
-                modifier = Modifier.width(SquadBuilderTheme.spacing.spacing4),
-            )
-            Text(
-                text = stringResource(R.string.home_screen_header_title),
-                style = SquadBuilderTheme.typography.title1Bold,
-                color = White,
-            )
+        SquadLogo()
+        Spacer(modifier = Modifier.weight(1f))
+        IconButton(onClick = onNoticeClick) {
+            Box {
+                Icon(
+                    painter = painterResource(R.drawable.ic_bell),
+                    contentDescription = stringResource(R.string.home_notice_description),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+                if (hasUnreadNotice) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary),
+                    )
+                }
+            }
         }
-        Spacer(
-            modifier = modifier
-                .fillMaxWidth()
-                .height(SquadBuilderTheme.spacing.spacing05)
-                .background(Neutral800),
-        )
     }
 }
 
-@ComponentPreview
+@Preview(showBackground = true, backgroundColor = 0xFF000000)
 @Composable
 private fun HomeHeaderPreview() {
     SquadBuilderTheme {
-        HomeHeader()
+        HomeHeader(hasUnreadNotice = true)
     }
 }

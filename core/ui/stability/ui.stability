@@ -33,27 +33,76 @@ private fun com.wiseduck.squadbuilder.core.ui.component.AdBannerPreview(): kotli
   params:
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.ui.component.PlayerChip(modifier: androidx.compose.ui.Modifier, position: kotlin.String, number: kotlin.String, name: kotlin.String, shirtColor: androidx.compose.ui.graphics.Color, textColor: androidx.compose.ui.graphics.Color): kotlin.Unit
+private fun com.wiseduck.squadbuilder.core.ui.component.DialogButton(text: kotlin.String, containerColor: androidx.compose.ui.graphics.Color, contentColor: androidx.compose.ui.graphics.Color, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - modifier: STABLE (marked @Stable or @Immutable)
-    - position: STABLE (String is immutable)
-    - number: STABLE (String is immutable)
-    - name: STABLE (String is immutable)
-    - shirtColor: STABLE (marked @Stable or @Immutable)
-    - textColor: STABLE (marked @Stable or @Immutable)
+    - text: STABLE (String is immutable)
+    - containerColor: STABLE (marked @Stable or @Immutable)
+    - contentColor: STABLE (marked @Stable or @Immutable)
+    - onClick: STABLE (function type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.ui.component.SoccerField(modifier: androidx.compose.ui.Modifier, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.BoxWithConstraintsScope, kotlin.Unit>): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState(title: kotlin.String, description: kotlin.String, buttonText: kotlin.String?, onButtonClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - title: STABLE (String is immutable)
+    - description: STABLE (String is immutable)
+    - buttonText: STABLE (class with no mutable properties)
+    - onButtonClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.MiniPitch(points: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.PitchPoint>, modifier: androidx.compose.ui.Modifier, cornerRadius: androidx.compose.ui.unit.Dp, numbers: kotlinx.collections.immutable.ImmutableList<kotlin.String>?): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - points: STABLE (known stable type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - cornerRadius: STABLE (marked @Stable or @Immutable)
+    - numbers: STABLE (known stable type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.PlayerChip(position: kotlin.String, number: kotlin.String?, name: kotlin.String, modifier: androidx.compose.ui.Modifier, isEmpty: kotlin.Boolean, playedQuarters: kotlinx.collections.immutable.ImmutableSet<kotlin.Int>, kitColor: androidx.compose.ui.graphics.Color?, isSelected: kotlin.Boolean, isDragging: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - position: STABLE (String is immutable)
+    - number: STABLE (class with no mutable properties)
+    - name: STABLE (String is immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - isEmpty: STABLE (primitive type)
+    - playedQuarters: STABLE (known stable type)
+    - kitColor: STABLE (marked @Stable or @Immutable)
+    - isSelected: STABLE (primitive type)
+    - isDragging: STABLE (primitive type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.core.ui.component.PlayerChipPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.core.ui.component.QuarterBars(playedQuarters: kotlinx.collections.immutable.ImmutableSet<kotlin.Int>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - playedQuarters: STABLE (known stable type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SoccerField(modifier: androidx.compose.ui.Modifier, cornerRadius: androidx.compose.ui.unit.Dp, aspectRatio: kotlin.Float?, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.BoxWithConstraintsScope, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - modifier: STABLE (marked @Stable or @Immutable)
+    - cornerRadius: STABLE (marked @Stable or @Immutable)
+    - aspectRatio: STABLE (class with no mutable properties)
     - content: STABLE (composable function type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog(modifier: androidx.compose.ui.Modifier, onDismissRequest: kotlin.Function0<kotlin.Unit>, onConfirmRequest: kotlin.Function0<kotlin.Unit>, dismissButtonText: kotlin.String?, confirmButtonText: kotlin.String, title: kotlin.String?, description: kotlin.String?, properties: androidx.compose.ui.window.DialogProperties): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog(modifier: androidx.compose.ui.Modifier, onDismissRequest: kotlin.Function0<kotlin.Unit>, onConfirmRequest: kotlin.Function0<kotlin.Unit>, dismissButtonText: kotlin.String?, confirmButtonText: kotlin.String, title: kotlin.String?, description: kotlin.String?, isDestructive: kotlin.Boolean, properties: androidx.compose.ui.window.DialogProperties, onDismissButtonClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -64,10 +113,12 @@ public fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog(modifi
     - confirmButtonText: STABLE (String is immutable)
     - title: STABLE (class with no mutable properties)
     - description: STABLE (class with no mutable properties)
+    - isDestructive: STABLE (primitive type)
     - properties: STABLE (marked @Stable or @Immutable)
+    - onDismissButtonClick: STABLE (function type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog(modifier: androidx.compose.ui.Modifier, onDismissRequest: kotlin.Function0<kotlin.Unit>, onConfirmRequest: kotlin.Function0<kotlin.Unit>, dismissButtonText: kotlin.String?, confirmButtonText: kotlin.String, title: kotlin.String?, content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, properties: androidx.compose.ui.window.DialogProperties): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog(modifier: androidx.compose.ui.Modifier, onDismissRequest: kotlin.Function0<kotlin.Unit>, onConfirmRequest: kotlin.Function0<kotlin.Unit>, dismissButtonText: kotlin.String?, confirmButtonText: kotlin.String, title: kotlin.String?, isDestructive: kotlin.Boolean, content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, properties: androidx.compose.ui.window.DialogProperties, onDismissButtonClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -77,11 +128,25 @@ public fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog(modifi
     - dismissButtonText: STABLE (class with no mutable properties)
     - confirmButtonText: STABLE (String is immutable)
     - title: STABLE (class with no mutable properties)
+    - isDestructive: STABLE (primitive type)
     - content: STABLE (composable function type)
     - properties: STABLE (marked @Stable or @Immutable)
+    - onDismissButtonClick: STABLE (function type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialogDestructivePreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
 
 @Composable
 private fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialogPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialogSingleButtonPreview(): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -98,4 +163,92 @@ private fun com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndic
   skippable: true
   restartable: true
   params:
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadDropdownMenu(expanded: kotlin.Boolean, onDismissRequest: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - expanded: STABLE (primitive type)
+    - onDismissRequest: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - content: STABLE (composable function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadDropdownMenuDivider(modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadDropdownMenuItem(text: kotlin.String, icon: kotlin.Int, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, isDestructive: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - icon: STABLE (primitive type)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - isDestructive: STABLE (primitive type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadTopBar(modifier: androidx.compose.ui.Modifier, title: kotlin.String?, subtitle: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, navigationIcon: kotlin.Int?, navigationDescription: kotlin.String, onNavigationClick: kotlin.Function0<kotlin.Unit>, titleSideInset: androidx.compose.ui.unit.Dp, actions: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.RowScope, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - title: STABLE (class with no mutable properties)
+    - subtitle: STABLE (composable function type)
+    - navigationIcon: STABLE (class with no mutable properties)
+    - navigationDescription: STABLE (String is immutable)
+    - onNavigationClick: STABLE (function type)
+    - titleSideInset: STABLE (marked @Stable or @Immutable)
+    - actions: STABLE (composable function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadTopBarIconAction(icon: kotlin.Int, contentDescription: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - icon: STABLE (primitive type)
+    - contentDescription: STABLE (String is immutable)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadTopBarSubtitle(text: kotlin.String, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadTopBarTextAction(text: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.skeleton.ListRowSkeleton(leadingSize: androidx.compose.ui.unit.Dp, modifier: androidx.compose.ui.Modifier, showSubtitle: kotlin.Boolean, contentPadding: androidx.compose.foundation.layout.PaddingValues): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - leadingSize: STABLE (marked @Stable or @Immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - showSubtitle: STABLE (primitive type)
+    - contentPadding: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.team.TeamKitIcon(teamName: kotlin.String, modifier: androidx.compose.ui.Modifier, size: androidx.compose.ui.unit.Dp): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - teamName: STABLE (String is immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - size: STABLE (marked @Stable or @Immutable)
 

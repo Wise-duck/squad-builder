@@ -1,11 +1,21 @@
 package com.wiseduck.squadbuilder.feature.detail.team
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.common.di.AdmobBannerId
-import com.wiseduck.squadbuilder.core.model.TeamModel
+import com.wiseduck.squadbuilder.core.common.utils.handleException
+import com.wiseduck.squadbuilder.core.data.api.repository.FormationRepository
+import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
+import com.wiseduck.squadbuilder.core.data.api.repository.TeamRepository
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import com.wiseduck.squadbuilder.feature.screens.PlayerScreen
 import com.wiseduck.squadbuilder.feature.screens.TeamDetailScreen
@@ -13,11 +23,21 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.components.ActivityRetainedComponent
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 class TeamDetailPresenter @AssistedInject constructor(
     @Assisted private val navigator: Navigator,
     @Assisted private val screen: TeamDetailScreen,
     @AdmobBannerId private val admobBannerId: String,
+    private val playerRepository: PlayerRepository,
+    private val formationRepository: FormationRepository,
+    private val teamRepository: TeamRepository,
 ) : Presenter<TeamDetailUiState> {
 
     @CircuitInject(TeamDetailScreen::class, ActivityRetainedComponent::class)
@@ -31,41 +51,121 @@ class TeamDetailPresenter @AssistedInject constructor(
 
     @Composable
     override fun present(): TeamDetailUiState {
-        val teamId = screen.teamId
-        val teamName = screen.teamName
+        var isLoading by rememberRetained { mutableStateOf(true) }
+        var isDeleting by rememberRetained { mutableStateOf(false) }
+        var hasError by rememberRetained { mutableStateOf(false) }
+        var playerCount by rememberRetained { mutableStateOf(screen.playerCount) }
+        var lineups by rememberRetained { mutableStateOf<ImmutableList<LineupCard>>(persistentListOf()) }
+        var reloadKey by rememberRetained { mutableIntStateOf(0) }
+        var isDeleteDialogVisible by rememberRetained { mutableStateOf(false) }
+        var isDeleteFailed by rememberRetained { mutableStateOf(false) }
+        val scope = rememberCoroutineScope()
+
+        suspend fun load() = coroutineScope {
+            hasError = false
+            val players = async { playerRepository.getTeamPlayers(screen.teamId) }
+            val formations = async { formationRepository.getFormationList(screen.teamId) }
+
+            players.await()
+                .onSuccess { playerCount = it.size }
+                .onFailure { exception -> handleException(exception, onError = { hasError = true }) }
+
+            formations.await()
+                .onSuccess { list ->
+                    val sorted = list.sortedForLineupGrid()
+                    // 서버 썸네일이 없는 항목만, 최근 것부터 몇 개 상세를 동시에 불러 보충한다
+                    val fetched = sorted.formationIdsNeedingDetail()
+                        .map { id -> async { id to formationRepository.getFormationDetail(id).getOrNull() } }
+                        .awaitAll()
+                        .mapNotNull { (id, detail) -> detail?.let { id to it.placements.firstQuarterPoints() } }
+                        .toMap()
+
+                    lineups = sorted.map { item ->
+                        LineupCard(
+                            formationId = item.formationId,
+                            name = item.name,
+                            createdAt = item.createdAt,
+                            points = item.thumbnail.ifEmpty { fetched[item.formationId].orEmpty() }.toPersistentList(),
+                        )
+                    }.toPersistentList()
+                }
+                .onFailure { exception -> handleException(exception, onError = { hasError = true }) }
+
+            isLoading = false
+        }
+
+        // 화면에 다시 들어올 때(라인업 저장 후 돌아오기 등)마다 새로 불러온다. 이전 값은 그대로 보여준다.
+        LaunchedEffect(reloadKey) { load() }
 
         fun handleEvent(event: TeamDetailEvent) {
             when (event) {
-                is TeamDetailEvent.OnManagePlayersClick -> {
+                TeamDetailEvent.OnBackButtonClick -> navigator.pop()
+
+                TeamDetailEvent.OnManagePlayersClick -> {
+                    navigator.goTo(PlayerScreen(teamId = screen.teamId, teamName = screen.teamName, playerCount = playerCount))
+                }
+
+                TeamDetailEvent.OnRegisterPlayersClick -> {
                     navigator.goTo(
                         PlayerScreen(
                             teamId = screen.teamId,
                             teamName = screen.teamName,
+                            playerCount = playerCount,
+                            openAddSheet = true,
                         ),
                     )
                 }
 
-                is TeamDetailEvent.OnManageFormationClick -> {
+                TeamDetailEvent.OnNewLineupClick -> {
+                    navigator.goTo(FormationScreen(teamId = screen.teamId, teamName = screen.teamName))
+                }
+
+                is TeamDetailEvent.OnLineupClick -> {
                     navigator.goTo(
                         FormationScreen(
                             teamId = screen.teamId,
                             teamName = screen.teamName,
+                            initialFormationId = event.formationId,
                         ),
                     )
                 }
 
-                is TeamDetailEvent.OnBackButtonClick -> {
-                    navigator.pop()
+                TeamDetailEvent.OnRetryClick -> {
+                    isLoading = true
+                    reloadKey++
                 }
+
+                TeamDetailEvent.OnDeleteTeamClick -> isDeleteDialogVisible = true
+
+                TeamDetailEvent.OnDismissDeleteDialog -> isDeleteDialogVisible = false
+
+                TeamDetailEvent.OnDeleteTeamConfirm -> {
+                    isDeleteDialogVisible = false
+                    isDeleting = true
+                    scope.launch {
+                        // 삭제되면 홈으로 돌아간다. 홈은 다시 보일 때 팀 목록을 새로 불러온다.
+                        teamRepository.deleteTeam(screen.teamId)
+                            .onSuccess { navigator.pop() }
+                            .onFailure { exception ->
+                                handleException(exception, onError = { isDeleteFailed = true })
+                                isDeleting = false
+                            }
+                    }
+                }
+
+                TeamDetailEvent.OnDeleteErrorShown -> isDeleteFailed = false
             }
         }
 
         return TeamDetailUiState(
-            isLoading = false,
-            team = TeamModel(
-                teamId = teamId,
-                name = teamName,
-            ),
+            teamName = screen.teamName,
+            isLoading = isLoading,
+            isDeleting = isDeleting,
+            hasError = hasError,
+            playerCount = playerCount,
+            lineups = lineups,
+            isDeleteDialogVisible = isDeleteDialogVisible,
+            isDeleteFailed = isDeleteFailed,
             admobBannerId = admobBannerId,
             eventSink = ::handleEvent,
         )

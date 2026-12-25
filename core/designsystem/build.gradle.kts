@@ -6,3 +6,7 @@ plugins {
 android {
     namespace = "com.wiseduck.squadbuilder.core.designsystem"
 }
+
+dependencies {
+    implementation(libs.compose.shimmer)
+}

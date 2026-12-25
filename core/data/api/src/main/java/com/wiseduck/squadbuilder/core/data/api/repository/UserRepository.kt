@@ -11,4 +11,8 @@ interface UserRepository {
     suspend fun getUserName(): String
 
     suspend fun setUsername(username: String)
+
+    val lastSeenNoticeId: Flow<Int>
+
+    suspend fun setLastSeenNoticeId(noticeId: Int)
 }

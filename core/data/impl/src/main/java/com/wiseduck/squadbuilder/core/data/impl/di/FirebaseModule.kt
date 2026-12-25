@@ -5,6 +5,7 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.remoteConfig
 import com.google.firebase.remoteconfig.remoteConfigSettings
 import com.wiseduck.squadbuilder.core.data.impl.BuildConfig
+import com.wiseduck.squadbuilder.core.data.impl.remoteconfig.RemoteConfigKeys
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -23,6 +24,7 @@ internal object FirebaseModule {
                     minimumFetchIntervalInSeconds = if (BuildConfig.DEBUG) 0L else 3600L
                 },
             )
+            setDefaultsAsync(RemoteConfigKeys.DEFAULTS)
         }
     }
 }

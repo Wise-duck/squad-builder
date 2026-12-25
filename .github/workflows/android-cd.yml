@@ -31,7 +31,7 @@ jobs:
           cache: gradle
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v2
+        uses: android-actions/setup-android@v4
 
       - name: Generate local.properties
         run: echo '${{ secrets.LOCAL_PROPERTIES }}' | base64 -d > ./local.properties
@@ -122,4 +122,6 @@ jobs:
           releaseName: ${{ needs.cd-build.outputs.version_tag }}
           releaseFiles: app/build/outputs/bundle/release/app-release.aab
           track: production
+          status: inProgress
+          userFraction: 0.2
           whatsNewDirectory: distribution/whatsnew

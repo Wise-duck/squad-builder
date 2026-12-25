@@ -4,4 +4,7 @@
     <string name="update_dialog_title">업데이트 안내</string>
     <string name="update_dialog_description">새로운 버전이 출시되었어요!</string>
     <string name="update_dialog_confirm_text_button">업데이트 하기</string>
+    <string name="update_check_failed_dialog_title">연결 확인</string>
+    <string name="update_check_failed_dialog_description">버전 정보를 확인하지 못했어요.\n네트워크 연결을 확인한 뒤 다시 시도해 주세요.</string>
+    <string name="update_check_failed_dialog_retry_button">다시 시도</string>
 </resources>

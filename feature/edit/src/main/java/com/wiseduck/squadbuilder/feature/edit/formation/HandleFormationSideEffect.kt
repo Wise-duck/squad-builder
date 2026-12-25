@@ -1,26 +1,25 @@
 package com.wiseduck.squadbuilder.feature.edit.formation
 
-import android.content.Context
-import android.net.Uri
-import android.util.Log
 import android.widget.Toast
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import com.skydoves.compose.effects.RememberedEffect
-import com.wiseduck.squadbuilder.core.common.extensions.saveToDisk
+import com.wiseduck.squadbuilder.core.common.extensions.KAKAO_TALK_PACKAGE
+import com.wiseduck.squadbuilder.core.common.extensions.saveImagesToGallery
 import com.wiseduck.squadbuilder.core.common.extensions.shareImages
-import kotlinx.coroutines.delay
+import com.wiseduck.squadbuilder.feature.edit.R
+import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareTarget
+import kotlinx.coroutines.launch
 import java.io.File
 
 @Composable
 fun HandleFormationSideEffect(
     state: FormationUiState,
-    formationGraphicsLayer: GraphicsLayer,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     RememberedEffect(state.sideEffect) {
         val effect = state.sideEffect ?: return@RememberedEffect
@@ -30,45 +29,27 @@ fun HandleFormationSideEffect(
                 Toast.makeText(context, effect.message.asString(context), Toast.LENGTH_SHORT).show()
             }
 
-            is FormationSideEffect.ShareMultipleImages -> {
-                context.shareImages(effect.imageUris)
-            }
+            is FormationSideEffect.ExportShareImages -> {
+                val files = effect.filePaths.map(::File)
+                when (effect.target) {
+                    ShareTarget.KAKAO -> {
+                        val uris = files.map { FileProvider.getUriForFile(context, "${context.packageName}.provider", it) }
+                        context.shareImages(uris, targetPackage = KAKAO_TALK_PACKAGE)
+                    }
 
-            else -> {}
+                    ShareTarget.GALLERY -> scope.launch {
+                        val saved = context.saveImagesToGallery(files)
+                        val message = if (saved > 0) {
+                            context.getString(R.string.share_saved, saved)
+                        } else {
+                            context.getString(R.string.share_save_failed)
+                        }
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
         }
 
         state.eventSink(FormationUiEvent.InitSideEffect)
-    }
-
-    LaunchedEffect(state.currentCaptureQuarter) {
-        val quarter = state.currentCaptureQuarter ?: return@LaunchedEffect
-
-        delay(100)
-
-        val uri = captureFormationAndGetUri(
-            context = context,
-            graphicsLayer = formationGraphicsLayer,
-            quarter = quarter,
-        )
-
-        state.eventSink(FormationUiEvent.OnCaptureComplete(quarter, uri))
-    }
-}
-
-private suspend fun captureFormationAndGetUri(
-    context: Context,
-    graphicsLayer: GraphicsLayer,
-    quarter: Int,
-): Uri? {
-    return try {
-        val imageBitmap = graphicsLayer.toImageBitmap()
-
-        val filePath = imageBitmap.saveToDisk(context, "formation_q$quarter")
-
-        val file = File(filePath)
-        FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
-    } catch (e: Exception) {
-        Log.e("CaptureFormation", "Error capturing formation", e)
-        null
     }
 }

@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="team_detail_header_title">팀 관리 선택</string>
-
-    <string name="card_title_manage_players">팀 선수 관리</string>
-    <string name="card_desc_manage_players">선수를 추가, 수정, 삭제합니다.</string>
-
-    <string name="card_title_manage_formation">포메이션 관리</string>
-    <string name="card_desc_manage_formation">전술 및 기본 포메이션을 설정합니다.</string>
+    <string name="team_detail_back_description">뒤로</string>
+    <string name="team_detail_summary">선수 %1$d명 · 라인업 %2$d개</string>
+    <string name="team_detail_new_lineup">새 라인업</string>
+    <string name="team_detail_manage_players">선수 관리</string>
+    <string name="team_detail_lineup_section">라인업 %d</string>
+    <string name="team_detail_register_players">선수 등록하기</string>
+    <string name="team_detail_no_players_title">먼저 선수를 등록해 주세요</string>
+    <string name="team_detail_no_players_description">선수가 있어야 쿼터별 라인업을 짤 수 있어요</string>
+    <string name="team_detail_no_lineups_title">첫 라인업을 만들어 보세요</string>
+    <string name="team_detail_no_lineups_description">쿼터별로 선수를 배치하고 저장하면\n여기에 썸네일로 모여요</string>
+    <string name="team_detail_error">정보를 불러오지 못했어요</string>
+    <string name="team_detail_retry">다시 시도</string>
+    <string name="team_detail_more_description">더보기</string>
+    <string name="team_detail_delete">팀 삭제</string>
+    <string name="team_detail_delete_title">팀을 삭제할까요?</string>
+    <string name="team_detail_delete_description">\'%s\' 팀의 선수와 라인업이 모두 지워지고 되돌릴 수 없어요.</string>
+    <string name="team_detail_delete_confirm">삭제</string>
+    <string name="team_detail_delete_cancel">취소</string>
+    <string name="team_detail_delete_failed">팀을 삭제하지 못했어요</string>
 </resources>

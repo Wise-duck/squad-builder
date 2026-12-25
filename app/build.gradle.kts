@@ -27,9 +27,9 @@ android {
         }
 
         getByName("release") {
-            buildConfigField("String", "ADMOB_APP_ID", getApiKey("PROD_ADMOB_APP_ID"))
-            buildConfigField("String", "ADMOB_BANNER_ID", getApiKey("PROD_ADMOB_BANNER_ID"))
-            manifestPlaceholders["ADMOB_APP_ID"] = getApiKey("PROD_ADMOB_APP_ID").trim('"')
+            buildConfigField("String", "ADMOB_APP_ID", getReleaseApiKey("PROD_ADMOB_APP_ID"))
+            buildConfigField("String", "ADMOB_BANNER_ID", getReleaseApiKey("PROD_ADMOB_BANNER_ID"))
+            manifestPlaceholders["ADMOB_APP_ID"] = getReleaseApiKey("PROD_ADMOB_APP_ID").trim('"')
         }
     }
 }
@@ -73,4 +73,24 @@ dependencies {
 
 fun getApiKey(propertyKey: String): String {
     return gradleLocalProperties(rootDir, providers).getProperty(propertyKey)
+        ?: throw GradleException("local.properties에 '$propertyKey' 값이 없습니다.")
+}
+
+fun isReleaseBuildRequested(): Boolean =
+    gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }
+
+/**
+ * release 전용 키. release 태스크를 실행할 때는 반드시 있어야 하고,
+ * 그 외(Sync, debug 빌드)에는 없으면 경고만 남기고 빈 값으로 대체한다.
+ */
+fun getReleaseApiKey(propertyKey: String): String {
+    val value = gradleLocalProperties(rootDir, providers).getProperty(propertyKey)
+        ?.takeUnless { it.trim().trim('"').isBlank() }
+    if (value != null) return value
+
+    if (isReleaseBuildRequested()) {
+        throw GradleException("release 빌드에는 local.properties의 '$propertyKey' 값이 필요합니다.")
+    }
+    logger.warn("w: local.properties에 '$propertyKey'가 없어 release 설정을 빈 값으로 대체합니다. (debug 빌드에는 영향 없음)")
+    return "\"\""
 }

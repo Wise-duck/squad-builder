@@ -1,24 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_screen_header_title">Home</string>
 
-    <string name="guest_mode_team_list_empty">You cannot create teams in guest mode.\nLogin to create your own team!</string>
-    <string name="login_text_button">Login</string>
+    <string name="guest_home_title">Match this week?\nStart with the lineup</string>
+    <string name="guest_home_description">Log in to create teams and save lineups</string>
+    <string name="guest_sample_label">Example</string>
+    <string name="guest_sample_team">FC Wiseduck</string>
+    <string name="guest_sample_opponent">Gangnam United</string>
+    <string name="guest_sample_place">Tancheon futsal court</string>
+    <string name="login_text_button">Log in to get started</string>
 
-    <string name="logged_in_team_list_empty">You have not created any teams yet.</string>
+    <string name="logged_in_team_list_empty">Create your first team</string>
 
-    <string name="team_sort_label">Sort By</string>
-    <string name="team_sort_option_1">Latest</string>
-    <string name="team_sort_option_2">Alphabetical</string>
     <string name="creation_date_label">created at: %s</string>
 
-    <string name="team_create_section_title">Add Team</string>
-    <string name="team_create_text_button">ADD</string>
-    <string name="team_name_input_hint">Enter Name (e.g., FC Seoul)</string>
+    <string name="team_create_section_title">New team</string>
+    <string name="team_create_text_button">Create</string>
+    <string name="team_name_input_hint">Team name (e.g., FC Seoul)</string>
     <string name="team_limit_reached">You can only create up to 3 teams.</string>
 
-    <string name="delete_confirm_dialog_title">Confirm team deletion</string>
-    <string name="delete_confirm_dialog_description">Do you really want to delete the \'%s\' team\?</string>
-    <string name="confirm_button_label">YES</string>
-    <string name="cancel_button_label">NO</string>
+    <!-- Home redesign -->
+    <string name="home_add_team_description">Create team</string>
+    <string name="home_team_section_title">My teams</string>
+    <string name="home_team_created_at">Created %s</string>
+    <string name="home_empty_description">Create a team and add players
+to build lineups for each quarter</string>
+    <string name="home_continue_title">Continue</string>
+    <string name="home_continue_button">Open lineup</string>
+    <string name="home_elapsed_just_now">Edited just now</string>
+    <string name="home_elapsed_minutes">Edited %d min ago</string>
+    <string name="home_elapsed_hours">Edited %d h ago</string>
+    <string name="home_elapsed_days">Edited %d d ago</string>
+    <!-- Home: flags, notices, recent shares -->
+    <string name="home_logo">squad</string>
+    <string name="home_notice_description">Notifications</string>
+    <string name="home_upcoming_title">Upcoming match</string>
+    <string name="home_upcoming_empty_title">No upcoming matches</string>
+    <string name="home_upcoming_empty_description">Add a match to see the countdown and\nlineup progress here</string>
+    <string name="home_upcoming_create">Add a match</string>
+    <string name="home_upcoming_dday">D-%d</string>
+    <string name="home_upcoming_dday_today">D-DAY</string>
+    <string name="home_upcoming_date_pattern">EEE, MMM d · HH:mm</string>
+    <string name="home_upcoming_vs">vs %s</string>
+    <string name="home_upcoming_lineup_label">Lineup</string>
+    <string name="home_upcoming_quarters_done">%1$d/%2$d quarters</string>
+    <string name="home_upcoming_next_quarter">Build Q%d lineup</string>
+    <string name="home_upcoming_open">Open lineup</string>
+    <string name="home_recent_line">Last opened</string>
+    <string name="home_recent_line_open">Open</string>
+    <string name="home_team_summary">%1$d players · %2$d lineups</string>
+    <string name="home_date_today">Today</string>
+    <string name="home_date_yesterday">Yesterday</string>
+    <string name="home_date_month_day">%1$d/%2$02d</string>
+    <string name="home_recent_shares_title">Recently shared</string>
+    <string name="home_recent_share_caption">%1$d quarters · %2$s</string>
+    <string name="home_pick_team_title">Which team is playing?</string>
+    <string name="notice_title">Notifications</string>
+    <string name="notice_empty_title">No new notifications</string>
+    <string name="notice_empty_description">Updates and announcements show up here</string>
+    <string name="notice_section_new">New</string>
+    <string name="notice_section_past">Earlier</string>
+    <string name="notice_detail">View details</string>
+    <string name="notice_date_pattern">MMM d</string>
+    <string name="notice_date_pattern_with_year">MMM d, yyyy</string>
 </resources>

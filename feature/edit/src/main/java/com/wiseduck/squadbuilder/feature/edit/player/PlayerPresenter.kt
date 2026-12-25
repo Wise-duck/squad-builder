@@ -1,6 +1,5 @@
 package com.wiseduck.squadbuilder.feature.edit.player
 
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -9,12 +8,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.common.di.AdmobBannerId
 import com.wiseduck.squadbuilder.core.common.utils.handleException
 import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
-import com.wiseduck.squadbuilder.core.model.TeamPlayerModel
+import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.feature.screens.PlayerScreen
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -47,9 +47,13 @@ class PlayerPresenter @AssistedInject constructor(
         var sideEffect by remember { mutableStateOf<PlayerSideEffect?>(null) }
         var isLoading by remember { mutableStateOf(false) }
         val teamName by remember { mutableStateOf(screen.teamName) }
-        var isShowPlayerCreationSection by remember { mutableStateOf<Boolean>(false) }
-        var currentEditingPlayerId by remember { mutableStateOf<Int?>(null) }
-        var players by remember { mutableStateOf(persistentListOf<TeamPlayerModel>()) }
+        var isShowPlayerCreationSection by rememberRetained { mutableStateOf(screen.openAddSheet) }
+        var currentEditingPlayerId by rememberRetained { mutableStateOf<Int?>(null) }
+        var players by rememberRetained { mutableStateOf(persistentListOf<TeamPlayer>()) }
+        var isInitialLoading by rememberRetained { mutableStateOf(screen.playerCount != 0) }
+        var searchQuery by rememberRetained { mutableStateOf("") }
+        var positionFilter by rememberRetained { mutableStateOf<String?>(null) }
+        var playerToDelete by rememberRetained { mutableStateOf<TeamPlayer?>(null) }
 
         LaunchedEffect(Unit) {
             playerRepository.getTeamPlayers(teamId = screen.teamId)
@@ -57,13 +61,51 @@ class PlayerPresenter @AssistedInject constructor(
                     players = it.toPersistentList()
                 }
                 .onFailure { exception ->
-                    handleException(
-                        exception = exception,
-                        onError = { uiText ->
-                            PlayerSideEffect.ShowToast(uiText)
-                        },
-                    )
-                    Log.e("PlayerPresenter", "선수 목록 로드 실패: $exception")
+                    handleException(exception, onError = { sideEffect = PlayerSideEffect.ShowToast(it) })
+                }
+            isInitialLoading = false
+        }
+
+        suspend fun createPlayer(teamId: Int, name: String, position: String, backNumber: Int) {
+            playerRepository.createTeamPlayer(teamId, name, position, backNumber)
+                .onSuccess {
+                    isShowPlayerCreationSection = false
+                    players = players.add(it)
+                }
+                .onFailure { exception ->
+                    handleException(exception, onError = { sideEffect = PlayerSideEffect.ShowToast(it) })
+                }
+        }
+
+        suspend fun deletePlayer(teamId: Int, playerId: Int) {
+            playerRepository.deleteTeamPlayer(teamId, playerId)
+                .onSuccess {
+                    players = players.mutate { list -> list.removeIf { it.id == playerId } }
+                    currentEditingPlayerId = null
+                }
+                .onFailure { exception ->
+                    handleException(exception, onError = { sideEffect = PlayerSideEffect.ShowToast(it) })
+                }
+        }
+
+        suspend fun editPlayer(teamId: Int, name: String, position: String, backNumber: Int) {
+            playerRepository.updateTeamPlayer(
+                teamId = teamId,
+                playerId = currentEditingPlayerId!!,
+                name = name,
+                position = position,
+                backNumber = backNumber,
+            )
+                .onSuccess { updatedPlayer ->
+                    currentEditingPlayerId = null
+                    players = players.mutate { list ->
+                        val index = list.indexOfFirst { it.id == updatedPlayer.id }
+                        if (index != -1) list[index] = updatedPlayer
+                    }
+                }
+                .onFailure { exception ->
+                    currentEditingPlayerId = null
+                    handleException(exception, onError = { sideEffect = PlayerSideEffect.ShowToast(it) })
                 }
         }
 
@@ -78,6 +120,7 @@ class PlayerPresenter @AssistedInject constructor(
                 }
 
                 is PlayerUiEvent.OnPlayerCreationClick -> {
+                    currentEditingPlayerId = null
                     isShowPlayerCreationSection = true
                 }
 
@@ -86,92 +129,48 @@ class PlayerPresenter @AssistedInject constructor(
                 }
 
                 is PlayerUiEvent.OnPlayerCreationConfirmClick -> {
-                    isLoading = true
                     scope.launch {
-                        playerRepository.createTeamPlayer(
-                            teamId = screen.teamId,
-                            name = event.name,
-                            position = event.position,
-                            backNumber = event.backNumber,
-                        )
-                            .onSuccess {
-                                isLoading = false
-                                isShowPlayerCreationSection = false
-                                players = players.add(it)
-                            }
-                            .onFailure { exception ->
-                                isLoading = false
-                                handleException(
-                                    exception = exception,
-                                    onError = { uiText ->
-                                        sideEffect = PlayerSideEffect.ShowToast(uiText)
-                                    },
-                                )
-                                Log.e("PlayerPresenter", "선수 생성 실패: $exception")
-                            }
+                        isLoading = true
+                        createPlayer(screen.teamId, event.name, event.position, event.backNumber)
+                        isLoading = false
                     }
                 }
 
+                is PlayerUiEvent.OnPlayerDeleteRequest -> {
+                    playerToDelete = players.firstOrNull { it.id == event.playerId }
+                }
+
+                PlayerUiEvent.OnDismissDeleteDialog -> {
+                    playerToDelete = null
+                }
+
+                is PlayerUiEvent.OnSearchQueryChange -> {
+                    searchQuery = event.query
+                }
+
+                is PlayerUiEvent.OnPositionFilterSelect -> {
+                    positionFilter = event.position
+                }
+
                 is PlayerUiEvent.OnPlayerDeleteClick -> {
-                    isLoading = true
+                    playerToDelete = null
                     scope.launch {
-                        playerRepository.deleteTeamPlayer(
-                            teamId = screen.teamId,
-                            playerId = event.playerId,
-                        )
-                            .onSuccess {
-                                isLoading = false
-                                players = players.mutate { list ->
-                                    list.removeIf { it.id == event.playerId }
-                                }
-                                currentEditingPlayerId = null
-                            }
-                            .onFailure { exception ->
-                                isLoading = false
-                                handleException(
-                                    exception = exception,
-                                    onError = { uiText ->
-                                        PlayerSideEffect.ShowToast(uiText)
-                                    },
-                                )
-                                Log.e("PlayerPresenter", "선수 삭제 실패: $exception")
-                            }
+                        isLoading = true
+                        deletePlayer(screen.teamId, event.playerId)
+                        isLoading = false
                     }
                 }
 
                 is PlayerUiEvent.OnPlayerEditClick -> {
+                    isShowPlayerCreationSection = false
                     currentEditingPlayerId = event.playerId
                 }
 
                 is PlayerUiEvent.OnPlayerUpdateConfirm -> {
-                    isLoading = true
                     scope.launch {
-                        playerRepository.updateTeamPlayer(
-                            teamId = screen.teamId,
-                            playerId = currentEditingPlayerId!!,
-                            name = event.name,
-                            position = event.position,
-                            backNumber = event.backNumber,
-                        )
-                            .onSuccess { updatedPlayer ->
-                                isLoading = false
-                                currentEditingPlayerId = null
-                                players = players.mutate { list ->
-                                    val index = list.indexOfFirst { it.id == updatedPlayer.id }
-                                    if (index != -1) list[index] = updatedPlayer
-                                }
-                            }
-                            .onFailure { exception ->
-                                isLoading = false
-                                currentEditingPlayerId = null
-                                handleException(
-                                    exception = exception,
-                                    onError = { uiText ->
-                                        sideEffect = PlayerSideEffect.ShowToast(uiText)
-                                    },
-                                )
-                                Log.e("PlayerPresenter", "선수 수정 실패: $exception")
-                            }
+                        isLoading = true
+                        editPlayer(screen.teamId, event.name, event.position, event.backNumber)
+                        isLoading = false
                     }
                 }
 
@@ -187,7 +186,11 @@ class PlayerPresenter @AssistedInject constructor(
 
         return PlayerUiState(
             isLoading = isLoading,
+            isInitialLoading = isInitialLoading,
             players = players,
+            searchQuery = searchQuery,
+            positionFilter = positionFilter,
+            playerToDelete = playerToDelete,
             teamName = teamName,
             isShowPlayerCreationSection = isShowPlayerCreationSection,
             currentEditingPlayerId = currentEditingPlayerId,

@@ -104,6 +104,100 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.button.smallRou
   params:
 
 @Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.EmptyKitSlot(modifier: androidx.compose.ui.Modifier, color: androidx.compose.ui.graphics.Color): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - color: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt(number: kotlin.String?, modifier: androidx.compose.ui.Modifier, isGoalkeeper: kotlin.Boolean, kitColor: androidx.compose.ui.graphics.Color, numberColor: androidx.compose.ui.graphics.Color, castShadow: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - number: STABLE (class with no mutable properties)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - isGoalkeeper: STABLE (primitive type)
+    - kitColor: STABLE (marked @Stable or @Immutable)
+    - numberColor: STABLE (marked @Stable or @Immutable)
+    - castShadow: STABLE (primitive type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.core.designsystem.component.logo.LogoWordmark(fontSize: kotlin.Int): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - fontSize: STABLE (primitive type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadLogo(modifier: androidx.compose.ui.Modifier, size: com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadLogoSize): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - size: STABLE (class with no mutable properties)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadMascot(height: androidx.compose.ui.unit.Dp, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - height: STABLE (marked @Stable or @Immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadSplashLogo(modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.pill.SquadPill(text: kotlin.String, selected: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, role: androidx.compose.ui.semantics.Role): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - selected: STABLE (primitive type)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - role: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerBox(modifier: androidx.compose.ui.Modifier, shape: androidx.compose.ui.graphics.Shape, animate: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - shape: STABLE (marked @Stable or @Immutable)
+    - animate: STABLE (primitive type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerLine(style: androidx.compose.ui.text.TextStyle, modifier: androidx.compose.ui.Modifier, widthFraction: kotlin.Float): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - style: STABLE (marked @Stable or @Immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - widthFraction: STABLE (primitive type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerProvider(content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - content: STABLE (composable function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.tag.PositionTag(position: kotlin.String, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - position: STABLE (String is immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 public fun com.wiseduck.squadbuilder.core.designsystem.component.textfield.SquadBuilderTextField(value: kotlin.String, placeholder: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
@@ -122,12 +216,6 @@ public fun com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme(c
 
 @Composable
 public fun com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme.border(): com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderBorder
-  skippable: true
-  restartable: true
-  params:
-
-@Composable
-public fun com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme.colors(): com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderColorScheme
   skippable: true
   restartable: true
   params:

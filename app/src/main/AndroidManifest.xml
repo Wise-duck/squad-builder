@@ -3,6 +3,10 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 공유 이미지를 갤러리에 저장 (Android 9 이하만 필요, 10부터는 MediaStore로 권한 없이 저장) -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
     <application
         android:name="com.wiseduck.squadbuilder.App"
@@ -14,6 +18,11 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.SquadBuilder">
+
+        <!-- 단일 Activity라 자동 수집은 전부 MainActivity로 찍힌다. 화면 기록은 MainActivity에서 직접 남긴다 -->
+        <meta-data
+            android:name="google_analytics_automatic_screen_reporting_enabled"
+            android:value="false" />
 
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"

@@ -5,46 +5,78 @@ import com.wiseduck.squadbuilder.core.network.request.RefreshTokenRequest
 import com.wiseduck.squadbuilder.core.network.service.SquadBuilderService
 import jakarta.inject.Provider
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.Authenticator
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.Route
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class TokenAuthenticator @Inject constructor(
     private val dataSource: TokenDataSource,
     private val service: Provider<SquadBuilderService>,
 ) : Authenticator {
+
+    private val refreshMutex = Mutex()
+
     override fun authenticate(
         route: Route?,
         response: Response,
     ): Request? {
-        return runBlocking {
-            try {
-                val refreshToken = dataSource.getRefreshToken()
+        if (response.request.url.encodedPath.endsWith(REFRESH_PATH)) return null
 
+        if (response.retryCount() >= MAX_RETRY) return null
+
+        val failedToken = response.request.header(AUTHORIZATION)?.removePrefix(BEARER_PREFIX)
+
+        return runBlocking {
+            refreshMutex.withLock {
+                val latestToken = dataSource.getAccessToken()
+                if (latestToken.isNotBlank() && latestToken != failedToken) {
+                    return@withLock response.request.withToken(latestToken)
+                }
+
+                val refreshToken = dataSource.getRefreshToken()
                 if (refreshToken.isBlank()) {
                     dataSource.resetTokens()
-                    return@runBlocking null
+                    return@withLock null
                 }
 
-                val refreshTokenRequest = RefreshTokenRequest(refreshToken)
-
-                val refreshTokenResponse = service.get().refreshToken(refreshTokenRequest)
-
-                dataSource.apply {
-                    setAccessToken(refreshTokenResponse.accessToken)
-                    setRefreshToken(refreshTokenResponse.refreshToken)
+                try {
+                    val refreshed = service.get().refreshToken(RefreshTokenRequest(refreshToken))
+                    dataSource.setAccessToken(refreshed.accessToken)
+                    dataSource.setRefreshToken(refreshed.refreshToken)
+                    response.request.withToken(refreshed.accessToken)
+                } catch (e: Exception) {
+                    dataSource.resetTokens()
+                    null
                 }
-
-                response.request.newBuilder()
-                    .header("Authorization", "Bearer ${refreshTokenResponse.accessToken}")
-                    .build()
-            } catch (e: Exception) {
-                dataSource.resetTokens()
-
-                return@runBlocking null
             }
         }
+    }
+
+    private fun Request.withToken(accessToken: String): Request =
+        newBuilder()
+            .header(AUTHORIZATION, "$BEARER_PREFIX$accessToken")
+            .build()
+
+    private fun Response.retryCount(): Int {
+        var count = 0
+        var prior = priorResponse
+        while (prior != null) {
+            count++
+            prior = prior.priorResponse
+        }
+        return count
+    }
+
+    private companion object {
+        const val AUTHORIZATION = "Authorization"
+        const val BEARER_PREFIX = "Bearer "
+        const val REFRESH_PATH = "api/auth/refresh"
+        const val MAX_RETRY = 1
     }
 }

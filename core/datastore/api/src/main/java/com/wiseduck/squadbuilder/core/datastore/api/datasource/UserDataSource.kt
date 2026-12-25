@@ -13,4 +13,9 @@ interface UserDataSource {
     val onboardingState: Flow<OnboardingState>
 
     suspend fun setOnboardingCompleted(completed: Boolean)
+
+    /** 마지막으로 확인한 공지 id. 이보다 큰 공지가 있으면 알림 아이콘에 점을 띄운다. */
+    val lastSeenNoticeId: Flow<Int>
+
+    suspend fun setLastSeenNoticeId(noticeId: Int)
 }

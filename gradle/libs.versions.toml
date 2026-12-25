@@ -5,8 +5,8 @@ compileSdk = "36"
 playServicesAds = "24.8.0"
 targetSdk = "36"
 minSdk = "24"
-versionCode = "34"
-versionName = "2.1.9"
+versionCode = "35"
+versionName = "2.2.0"
 
 ## Android gradle plugin
 androidGradlePlugin = "8.13.0"
@@ -47,6 +47,7 @@ kakaoCore = "2.22.0"
 
 ## Compose
 composeBom = "2025.10.01"
+composeShimmer = "1.3.3"
 constraintlayoutCompose = "1.1.1"
 composeStableMarker = "1.0.7"
 composeEffects = "0.1.4"
@@ -77,6 +78,13 @@ detektPlugin = "1.23.8"
 # Compose Stability
 composeStabilityAnalyzer = "0.6.4"
 
+# Mockit
+mockitoCore = "5.23.0"
+mockitoKotlin = "6.3.0"
+
+# Robolectric
+robolectric = "4.16.1"
+
 [libraries]
 android-gradle-plugin = { group = "com.android.tools.build", name = "gradle", version.ref = "androidGradlePlugin" }
 kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
@@ -105,6 +113,7 @@ firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics
 firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics" }
 firebase-remote-config = { group = "com.google.firebase", name = "firebase-config" }
 
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 kotlinx-collections-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version.ref = "kotlinxCollectionsImmutable" }
@@ -133,6 +142,7 @@ androidx-constraintlayout-compose = { module = "androidx.constraintlayout:constr
 compose-system-ui-controller = { group = "tech.thdev", name = "extensions-compose-system-ui-controller", version.ref = "composeExtensions" }
 compose-stable-marker = { group = "com.github.skydoves", name = "compose-stable-marker", version.ref = "composeStableMarker" }
 compose-effects = { module = "com.github.skydoves:compose-effects", version.ref = "composeEffects" }
+compose-shimmer = { group = "com.valentinilk.shimmer", name = "compose-shimmer", version.ref = "composeShimmer" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
@@ -140,6 +150,11 @@ androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-te
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 
 detekt-formatting = { module = "io.gitlab.arturbosch.detekt:detekt-formatting", version.ref = "detektPlugin" }
+
+mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockitoCore" }
+mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version.ref = "mockitoKotlin" }
+
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 
 [bundles]
 androidx-compose = [
@@ -157,6 +172,12 @@ circuit = [
     "circuitx-effects",
     "circuit-runtime",
     "circuitx-gesture-navigation",
+]
+
+test-unit = [
+    "mockito-core",
+    "mockito-kotlin",
+    "robolectric",
 ]
 
 [plugins]
@@ -190,3 +211,4 @@ squadbuilder-jvm-library = { id = "squadbuilder.jvm.library", version = "unspeci
 squadbuilder-kotlin-library-serialization = { id = "squadbuilder.kotlin.library.serialization", version = "unspecified" }
 squadbuilder-android-retrofit = { id = "squadbuilder.android.retrofit", version = "unspecified" }
 squadbuilder-android-firebase = { id = "squadbuilder.android.firebase", version = "unspecified" }
+squadbuilder-test = { id = "squadbuilder.test", version = "unspecified" }

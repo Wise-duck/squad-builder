@@ -1,32 +1,41 @@
 package com.wiseduck.squadbuilder.feature.login
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.wiseduck.squadbuilder.core.designsystem.ComponentPreview
-import com.wiseduck.squadbuilder.core.designsystem.component.button.ButtonColorStyle
-import com.wiseduck.squadbuilder.core.designsystem.component.button.SquadBuilderButton
-import com.wiseduck.squadbuilder.core.designsystem.component.button.largeButtonStyle
-import com.wiseduck.squadbuilder.core.designsystem.theme.Neutral50
-import com.wiseduck.squadbuilder.core.designsystem.theme.Neutral800
+import com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadLogo
+import com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadLogoSize
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
+import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
+import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
+import com.wiseduck.squadbuilder.core.ui.component.MiniPitch
 import com.wiseduck.squadbuilder.feature.login.mock.loginUiStateMock
 import com.wiseduck.squadbuilder.feature.screens.LoginScreen
 import dagger.hilt.android.components.ActivityRetainedComponent
+import kotlinx.collections.immutable.persistentListOf
+import com.wiseduck.squadbuilder.core.designsystem.R as DesignSystemR
 
 @CircuitInject(LoginScreen::class, ActivityRetainedComponent::class)
 @Composable
@@ -41,56 +50,92 @@ fun LoginUi(
 
     SquadBuilderScaffold(
         modifier = modifier.fillMaxSize(),
-    ) {
-        LoginUiContent(
-            state = state,
-        )
+    ) { innerPadding ->
+        Box(modifier = Modifier.padding(innerPadding)) {
+            LoginUiContent(
+                state = state,
+            )
+        }
     }
 }
 
+// 시작 화면 미리보기용 4-3-3 배치와 등번호. 실제 보드와 같은 피치·셔츠로 앱이 무엇을 하는지 보여준다.
+private val PreviewFormation = persistentListOf(
+    PitchPoint(0.5f, 0.9f),
+    PitchPoint(0.14f, 0.71f), PitchPoint(0.37f, 0.74f), PitchPoint(0.63f, 0.74f), PitchPoint(0.86f, 0.71f),
+    PitchPoint(0.25f, 0.5f), PitchPoint(0.5f, 0.55f), PitchPoint(0.75f, 0.5f),
+    PitchPoint(0.17f, 0.24f), PitchPoint(0.5f, 0.18f), PitchPoint(0.83f, 0.24f),
+)
+
+// 시안(폭 340에서 296×250) 비율. 높이를 고정하면 넓은 화면에서 피치가 납작해지므로 비율로 맞춘다.
+private const val PREVIEW_PITCH_ASPECT_RATIO = 296f / 250f
+
+private val PreviewNumbers = persistentListOf("1", "2", "4", "5", "3", "8", "6", "10", "7", "9", "11")
+
+/**
+ * 시작 화면 겸 로그인 화면. 온보딩 직후, 게스트 홈의 로그인 버튼, 세션 만료 때 열린다.
+ * 무슨 앱인지 한 문장 + 실제 보드 모양을 보여주고, 로그인 없이 둘러보기 길도 함께 둔다.
+ */
 @Composable
 private fun LoginUiContent(
     state: LoginUiState,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(start = 22.dp, end = 22.dp, top = 32.dp, bottom = 38.dp),
     ) {
-        Icon(
-            modifier = Modifier.width(250.dp),
-            painter = painterResource(com.wiseduck.squadbuilder.core.designsystem.R.drawable.ic_app_name),
-            contentDescription = "SquadBuilder App Name",
-            tint = Neutral50,
+        SquadLogo(size = SquadLogoSize.Large)
+        Text(
+            text = stringResource(R.string.login_headline),
+            modifier = Modifier.padding(top = 28.dp),
+            style = SquadBuilderTheme.typography.display27Bold,
+            color = SquadColorTokens.TextPrimary,
         )
-        Spacer(
-            modifier = Modifier.height(SquadBuilderTheme.spacing.spacing6),
+        MiniPitch(
+            points = PreviewFormation,
+            numbers = PreviewNumbers,
+            modifier = Modifier
+                .padding(top = 28.dp)
+                .fillMaxWidth()
+                .aspectRatio(PREVIEW_PITCH_ASPECT_RATIO),
         )
-        Image(
-            modifier = Modifier.size(250.dp),
-            painter = painterResource(id = com.wiseduck.squadbuilder.core.designsystem.R.drawable.ic_launcher_foreground),
-            contentDescription = "SquadBuilder App Logo",
-        )
-        Spacer(
-            modifier = Modifier.height(SquadBuilderTheme.spacing.spacing8),
-        )
-        SquadBuilderButton(
-            onClick = {
-                state.eventSink(LoginUiEvent.OnKakaoLoginButtonClick)
-            },
-            text = stringResource(R.string.login_button_kakao),
-            sizeStyle = largeButtonStyle,
-            colorStyle = ButtonColorStyle.KAKAO,
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(R.drawable.ic_kakao),
-                    contentDescription = "KaKao Icon",
-                    tint = Neutral800,
-                )
-            },
-        )
+        Spacer(modifier = Modifier.weight(1f))
+        Button(
+            onClick = { state.eventSink(LoginUiEvent.OnKakaoLoginButtonClick) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
+            colors = ButtonDefaults.buttonColors(containerColor = SquadColorTokens.BrandKakao, contentColor = KakaoLabel),
+        ) {
+            Icon(
+                painter = painterResource(DesignSystemR.drawable.ic_kakao),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = KakaoLabel,
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(text = stringResource(R.string.login_button_kakao_start), style = SquadBuilderTheme.typography.body15Bold)
+        }
+        TextButton(
+            onClick = { state.eventSink(LoginUiEvent.OnBrowseAsGuestClick) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 6.dp)
+                .height(44.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.login_browse_as_guest),
+                style = SquadBuilderTheme.typography.label1Medium,
+                color = SquadColorTokens.TextSecondary,
+            )
+        }
     }
 }
+
+// 카카오 로그인 버튼 라벨 색 (디자인 #191600)
+private val KakaoLabel = Color(0xFF191600)
 
 @ComponentPreview
 @Composable

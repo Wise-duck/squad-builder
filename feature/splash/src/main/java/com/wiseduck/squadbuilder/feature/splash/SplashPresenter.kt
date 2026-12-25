@@ -43,22 +43,7 @@ class SplashPresenter @AssistedInject constructor(
         var sideEffect by remember { mutableStateOf<SplashSideEffect?>(null) }
         val onboardingState by userRepository.onboardingState.collectAsRetainedState(OnboardingState.NOT_YET)
         var isUpdateDialogVisible by remember { mutableStateOf(false) }
-
-        fun handleEvent(event: SplashUiEvent) {
-            when (event) {
-                SplashUiEvent.InitSideEffect -> {
-                    sideEffect = null
-                }
-
-                SplashUiEvent.OnCloseDialogButtonClick -> {
-                    isUpdateDialogVisible = false
-                }
-
-                SplashUiEvent.OnUpdateButtonClick -> {
-                    sideEffect = SplashSideEffect.OnUpdateClick
-                }
-            }
-        }
+        var isUpdateCheckFailedDialogVisible by remember { mutableStateOf(false) }
 
         fun goToNextScreen() {
             when (onboardingState) {
@@ -83,9 +68,31 @@ class SplashPresenter @AssistedInject constructor(
                         }
                     }
                     .onFailure {
+                        // 최소 버전을 확인하지 못한 채 들어가면 강제 업데이트가 우회되므로, 성공할 때까지 진입을 막는다
                         Log.e("REMOTE_CONFIG", "업데이트 여부 확인 실패: $it")
-                        goToNextScreen()
+                        isUpdateCheckFailedDialogVisible = true
                     }
+            }
+        }
+
+        fun handleEvent(event: SplashUiEvent) {
+            when (event) {
+                SplashUiEvent.InitSideEffect -> {
+                    sideEffect = null
+                }
+
+                SplashUiEvent.OnCloseDialogButtonClick -> {
+                    isUpdateDialogVisible = false
+                }
+
+                SplashUiEvent.OnUpdateButtonClick -> {
+                    sideEffect = SplashSideEffect.OnUpdateClick
+                }
+
+                SplashUiEvent.OnRetryUpdateCheckClick -> {
+                    isUpdateCheckFailedDialogVisible = false
+                    checkUpdate()
+                }
             }
         }
 
@@ -96,6 +103,7 @@ class SplashPresenter @AssistedInject constructor(
 
         return SplashUiState(
             isUpdateDialogVisible = isUpdateDialogVisible,
+            isUpdateCheckFailedDialogVisible = isUpdateCheckFailedDialogVisible,
             sideEffect = sideEffect,
             eventSink = ::handleEvent,
         )

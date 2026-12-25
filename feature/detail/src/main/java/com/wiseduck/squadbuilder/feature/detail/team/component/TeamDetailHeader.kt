@@ -1,76 +1,63 @@
 package com.wiseduck.squadbuilder.feature.detail.team.component
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.wiseduck.squadbuilder.core.designsystem.theme.MainBg
-import com.wiseduck.squadbuilder.core.designsystem.theme.Neutral800
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
-import com.wiseduck.squadbuilder.core.designsystem.theme.White
+import com.wiseduck.squadbuilder.core.ui.component.SquadDropdownMenu
+import com.wiseduck.squadbuilder.core.ui.component.SquadDropdownMenuItem
+import com.wiseduck.squadbuilder.core.ui.component.SquadTopBar
+import com.wiseduck.squadbuilder.core.ui.component.SquadTopBarIconAction
 import com.wiseduck.squadbuilder.feature.detail.R
+import com.wiseduck.squadbuilder.core.ui.R as CoreUiR
 
+/**
+ * 팀 상세 상단: 뒤로 · 더보기. 팀 삭제는 되돌릴 수 없어서 홈 목록이 아니라 이 메뉴 안에 둔다.
+ */
 @Composable
 fun TeamDetailHeader(
-    modifier: Modifier = Modifier,
     onBackClick: () -> Unit,
+    onDeleteTeamClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(MainBg),
+    var menuExpanded by remember { mutableStateOf(false) }
+
+    SquadTopBar(
+        modifier = modifier,
+        navigationDescription = stringResource(R.string.team_detail_back_description),
+        onNavigationClick = onBackClick,
     ) {
-        Row(
-            modifier = modifier.fillMaxWidth()
-                .padding(SquadBuilderTheme.spacing.spacing4),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(
-                modifier = modifier,
-                onClick = onBackClick,
-            ) {
-                Icon(
-                    painter = painterResource(com.wiseduck.squadbuilder.core.ui.R.drawable.ic_back),
-                    contentDescription = "Back Icon",
-                    tint = White,
+        Box {
+            SquadTopBarIconAction(
+                icon = CoreUiR.drawable.ic_more,
+                contentDescription = stringResource(R.string.team_detail_more_description),
+                onClick = { menuExpanded = true },
+            )
+            SquadDropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                SquadDropdownMenuItem(
+                    text = stringResource(R.string.team_detail_delete),
+                    icon = CoreUiR.drawable.ic_menu_delete,
+                    onClick = {
+                        menuExpanded = false
+                        onDeleteTeamClick()
+                    },
+                    isDestructive = true,
                 )
             }
-            Spacer(
-                modifier = Modifier.width(SquadBuilderTheme.spacing.spacing4),
-            )
-            Text(
-                text = stringResource(R.string.team_detail_header_title),
-                style = SquadBuilderTheme.typography.title1Bold,
-                color = White,
-            )
         }
-        Spacer(
-            modifier = modifier.fillMaxWidth()
-                .height(SquadBuilderTheme.spacing.spacing05)
-                .background(Neutral800),
-        )
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, backgroundColor = 0xFF000000)
 @Composable
-private fun TeamDetailPreview() {
+private fun TeamDetailHeaderPreview() {
     SquadBuilderTheme {
-        TeamDetailHeader(
-            onBackClick = {},
-        )
+        TeamDetailHeader(onBackClick = {}, onDeleteTeamClick = {})
     }
 }

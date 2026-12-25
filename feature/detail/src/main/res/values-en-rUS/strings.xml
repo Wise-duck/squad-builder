@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="team_detail_header_title">Management</string>
-
-    <string name="card_title_manage_players">Team Players</string>
-    <string name="card_desc_manage_players">Add, edit, or remove players.</string>
-
-    <string name="card_title_manage_formation">Team Formations</string>
-    <string name="card_desc_manage_formation">Set up tactics and the default formation.</string>
+    <string name="team_detail_back_description">Back</string>
+    <string name="team_detail_summary">%1$d players · %2$d lineups</string>
+    <string name="team_detail_new_lineup">New lineup</string>
+    <string name="team_detail_manage_players">Players</string>
+    <string name="team_detail_lineup_section">Lineups %d</string>
+    <string name="team_detail_register_players">Add players</string>
+    <string name="team_detail_no_players_title">Add players first</string>
+    <string name="team_detail_no_players_description">You need players to build lineups for each quarter</string>
+    <string name="team_detail_no_lineups_title">Create your first lineup</string>
+    <string name="team_detail_no_lineups_description">Saved lineups show up here\nas pitch thumbnails</string>
+    <string name="team_detail_error">Couldn\'t load team info</string>
+    <string name="team_detail_retry">Retry</string>
+    <string name="team_detail_more_description">More</string>
+    <string name="team_detail_delete">Delete team</string>
+    <string name="team_detail_delete_title">Delete this team?</string>
+    <string name="team_detail_delete_description">All players and lineups of \'%s\' will be deleted. This can\'t be undone.</string>
+    <string name="team_detail_delete_confirm">Delete</string>
+    <string name="team_detail_delete_cancel">Cancel</string>
+    <string name="team_detail_delete_failed">Couldn\'t delete the team</string>
 </resources>

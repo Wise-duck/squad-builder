@@ -1,35 +1,66 @@
 package com.wiseduck.squadbuilder.feature.home.component
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import com.wiseduck.squadbuilder.core.designsystem.ComponentPreview
-import com.wiseduck.squadbuilder.core.designsystem.theme.Neutral500
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
-import com.wiseduck.squadbuilder.core.model.TeamModel
+import com.wiseduck.squadbuilder.core.model.FeatureFlags
+import com.wiseduck.squadbuilder.core.model.RecentFormation
+import com.wiseduck.squadbuilder.core.model.RecentSharedLineup
+import com.wiseduck.squadbuilder.core.model.Team
+import com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState
 import com.wiseduck.squadbuilder.feature.home.R
-import com.wiseduck.squadbuilder.feature.home.mock.fakeTeams
+import com.wiseduck.squadbuilder.feature.home.TeamSummary
+import com.wiseduck.squadbuilder.feature.home.UpcomingMatch
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.ImmutableMap
 
+/**
+ * 홈 본문: (맨 위 칸) → 내 팀 → 최근 공유한 라인업. 비어 있으면 마스코트 빈 화면.
+ *
+ * 맨 위 칸은 Remote Config 플래그로 정한다.
+ * - 경기 일정 on: "다가오는 경기" 카드 (경기가 없으면 빈 상태 + 경기 일정 만들기)
+ * - 경기 일정 off: "이어서 짜기" 카드 (이어서 짜기 플래그가 켜져 있고 기록이 있을 때)
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TeamList(
-    modifier: Modifier = Modifier,
-    teams: ImmutableList<TeamModel>,
+    teams: ImmutableList<Team>,
+    teamSummaries: ImmutableMap<Int, TeamSummary>,
+    featureFlags: FeatureFlags,
+    recentFormation: RecentFormation?,
+    recentShares: ImmutableList<RecentSharedLineup>,
+    upcomingMatch: UpcomingMatch?,
+    nowMillis: Long,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
-    onTeamClick: (Int, String) -> Unit,
-    onTeamDeleteClick: (TeamModel) -> Unit,
+    onContinueClick: () -> Unit,
+    onCreateMatchClick: () -> Unit,
+    onUpcomingMatchClick: () -> Unit,
+    onRecentShareClick: (RecentSharedLineup) -> Unit,
+    onTeamClick: (Team) -> Unit,
+    onCreateTeamClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     PullToRefreshBox(
         modifier = modifier,
@@ -37,59 +68,110 @@ fun TeamList(
         onRefresh = onRefresh,
         isRefreshing = isRefreshing,
     ) {
-        if (teams.isEmpty()) {
-            TeamListEmptyMessage()
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                items(
-                    items = teams,
-                    key = { team -> team.teamId },
-                ) { team ->
-                    TeamCard(
-                        modifier = Modifier.padding(
-                            horizontal = SquadBuilderTheme.spacing.spacing4,
-                            vertical = SquadBuilderTheme.spacing.spacing3,
-                        ),
-                        team = team,
-                        onDeleteClick = onTeamDeleteClick,
-                        onClick = onTeamClick,
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
+            if (featureFlags.matchSchedule && teams.isNotEmpty()) {
+                item(key = "upcoming-title") { SectionTitle(stringResource(R.string.home_upcoming_title)) }
+                item(key = "upcoming") {
+                    if (upcomingMatch != null) {
+                        UpcomingMatchCard(match = upcomingMatch, onClick = onUpcomingMatchClick)
+                        return@item
+                    }
+                    UpcomingMatchEmptyCard(
+                        recentFormation = recentFormation?.takeIf { featureFlags.continueCard },
+                        onCreateClick = onCreateMatchClick,
+                        onRecentClick = onContinueClick,
+                    )
+                }
+            } else if (featureFlags.continueCard && recentFormation != null) {
+                item(key = "continue-title") { SectionTitle(stringResource(R.string.home_continue_title)) }
+                item(key = "continue") {
+                    ContinueFormationCard(
+                        recentFormation = recentFormation,
+                        nowMillis = nowMillis,
+                        onClick = onContinueClick,
                     )
                 }
             }
+
+            if (teams.isEmpty()) {
+                item(key = "empty") {
+                    MascotEmptyState(
+                        title = stringResource(R.string.logged_in_team_list_empty),
+                        description = stringResource(R.string.home_empty_description),
+                        buttonText = stringResource(R.string.team_create_section_title),
+                        onButtonClick = onCreateTeamClick,
+                        modifier = Modifier.padding(top = 84.dp),
+                    )
+                }
+            } else {
+                item(key = "teams-title") {
+                    TeamsTitle(onAddClick = onCreateTeamClick)
+                }
+                items(items = teams, key = { it.teamId }) { team ->
+                    TeamRow(
+                        team = team,
+                        summary = teamSummaries[team.teamId],
+                        onClick = { onTeamClick(team) },
+                    )
+                }
+            }
+
+            if (recentShares.isNotEmpty()) {
+                item(key = "shares-title") {
+                    SectionTitle(text = stringResource(R.string.home_recent_shares_title), topPadding = 26.dp)
+                }
+                item(key = "shares") {
+                    RecentSharesRow(shares = recentShares, onClick = onRecentShareClick)
+                }
+            }
+            item(key = "bottom") { Spacer(modifier = Modifier.height(16.dp)) }
         }
     }
 }
 
 @Composable
-private fun TeamListEmptyMessage(
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
+private fun TeamsTitle(onAddClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = SquadBuilderTheme.spacing.screenX, end = 4.dp, top = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = stringResource(R.string.logged_in_team_list_empty),
-            style = SquadBuilderTheme.typography.body1Regular,
-            color = Neutral500,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(SquadBuilderTheme.spacing.spacing8),
+            text = stringResource(R.string.home_team_section_title),
+            modifier = Modifier.weight(1f),
+            style = SquadBuilderTheme.typography.title16Bold,
+            color = MaterialTheme.colorScheme.onSurface,
         )
+        IconButton(onClick = onAddClick) {
+            Icon(
+                painter = painterResource(com.wiseduck.squadbuilder.core.designsystem.R.drawable.ic_add),
+                contentDescription = stringResource(R.string.home_add_team_description),
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
     }
 }
 
-@ComponentPreview
 @Composable
-private fun TeamListPreview() {
+private fun SectionTitle(text: String, topPadding: Dp = 12.dp) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(
+            start = SquadBuilderTheme.spacing.screenX,
+            end = SquadBuilderTheme.spacing.screenX,
+            top = topPadding,
+            bottom = 12.dp,
+        ),
+        style = SquadBuilderTheme.typography.title16Bold,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun TeamsTitlePreview() {
     SquadBuilderTheme {
-        TeamList(
-            teams = fakeTeams.toImmutableList(),
-            isRefreshing = false,
-            onRefresh = {},
-            onTeamClick = { _, _ -> },
-            onTeamDeleteClick = {},
-        )
+        TeamsTitle(onAddClick = {})
     }
 }
