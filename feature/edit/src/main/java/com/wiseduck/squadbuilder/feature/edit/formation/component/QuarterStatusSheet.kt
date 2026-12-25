@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -17,8 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -46,36 +43,31 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadDimenTokens
 import com.wiseduck.squadbuilder.core.designsystem.theme.barlowCondensedFamily
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.feature.edit.R
-import com.wiseduck.squadbuilder.feature.edit.formation.data.BALANCE_GAP_THRESHOLD
-import com.wiseduck.squadbuilder.feature.edit.formation.data.BalanceSwap
+import com.wiseduck.squadbuilder.feature.edit.formation.data.ParticipationStats
+import com.wiseduck.squadbuilder.feature.edit.formation.data.participationStats
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
 
 private val CellShape = RoundedCornerShape(5.dp)
 private val CellSize = 22.dp
+private const val LOW_HIGHLIGHT_GAP = 2
 
 /**
- * 선수별 쿼터 출전 표. 가장 적게 뛴 선수가 위로 오게 정렬하고, 교체 제안을 바로 적용할 수 있다.
- * 현황을 본 뒤 보드로 돌아가 손으로 선수를 찾지 않아도 되게 하려는 것이 목적이다.
+ * 선수별 쿼터 출전 표. 가장 적게 뛴 선수가 위로 오게 정렬한다.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuarterStatusSheet(
     roster: ImmutableList<TeamPlayer>,
     playedQuarters: ImmutableMap<Int, ImmutableSet<Int>>,
-    suggestion: BalanceSwap?,
-    onApplySuggestion: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
     val rows = roster
         .map { it to (playedQuarters[it.id] ?: emptySet()) }
         .sortedWith(compareBy({ it.second.size }, { it.first.backNumber }))
-    val fieldCounts = rows.filter { it.first.position != "GK" }.map { it.second.size }
-    val minField = fieldCounts.minOrNull() ?: 0
-    val maxField = fieldCounts.maxOrNull() ?: 0
-    val highlightLow = maxField - minField >= BALANCE_GAP_THRESHOLD
-    val average = if (rows.isEmpty()) 0.0 else rows.sumOf { it.second.size }.toDouble() / rows.size
+    val stats = participationStats(rows.map { it.second.size })
+    val highlightLow = stats.max - stats.min >= LOW_HIGHLIGHT_GAP
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -91,11 +83,9 @@ fun QuarterStatusSheet(
             modifier = Modifier.padding(horizontal = SquadBuilderTheme.spacing.screenX),
         )
         if (rows.isNotEmpty()) {
-            StatsRow(average = average, min = minField, max = maxField)
+            StatsRow(stats)
         }
         Spacer(modifier = Modifier.height(16.dp))
-        SuggestionCard(suggestion = suggestion, onApply = onApplySuggestion)
-        Spacer(modifier = Modifier.height(14.dp))
 
         if (rows.isEmpty()) {
             Text(
@@ -112,7 +102,7 @@ fun QuarterStatusSheet(
                     StatusRow(
                         player = player,
                         quarters = quarters,
-                        isLow = highlightLow && player.position != "GK" && quarters.size == minField,
+                        isLow = highlightLow && quarters.size == stats.min,
                     )
                 }
                 item { Spacer(modifier = Modifier.height(16.dp)) }
@@ -121,24 +111,18 @@ fun QuarterStatusSheet(
     }
 }
 
-/** "평균 2.4쿼터  최소 2  최대 4 ···· 필드 선수 기준". 숫자만 밝게 해서 한눈에 들어오게 한다. */
+/** "평균 2.4쿼터  최소 2  최대 4". 숫자만 밝게 해서 한눈에 들어오게 한다. */
 @Composable
-private fun StatsRow(average: Double, min: Int, max: Int) {
+private fun StatsRow(stats: ParticipationStats) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, top = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        StatText(emphasizedStringResource(R.string.quarter_status_stat_average, "%.1f".format(average)))
-        StatText(emphasizedStringResource(R.string.quarter_status_stat_min, min.toString()))
-        StatText(emphasizedStringResource(R.string.quarter_status_stat_max, max.toString()))
-        Spacer(modifier = Modifier.weight(1f))
-        Text(
-            text = stringResource(R.string.quarter_status_field_basis),
-            style = SquadBuilderTheme.typography.label2Regular,
-            color = SquadColorTokens.TextTertiary,
-        )
+        StatText(emphasizedStringResource(R.string.quarter_status_stat_average, "%.1f".format(stats.average)))
+        StatText(emphasizedStringResource(R.string.quarter_status_stat_min, stats.min.toString()))
+        StatText(emphasizedStringResource(R.string.quarter_status_stat_max, stats.max.toString()))
     }
 }
 
@@ -151,53 +135,9 @@ private fun StatText(marked: String) {
     )
 }
 
-@Composable
-private fun SuggestionCard(suggestion: BalanceSwap?, onApply: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = SquadBuilderTheme.spacing.screenX)
-            .clip(RoundedCornerShape(SquadBuilderTheme.radius.md))
-            .background(SquadColorTokens.AccentSoft)
-            .padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(
-            text = if (suggestion != null) {
-                stringResource(
-                    R.string.quarter_status_suggestion,
-                    emphasis(stringResource(R.string.quarter_status_quarter, suggestion.quarter)),
-                    emphasis(suggestion.outPlayer.name),
-                    emphasis(suggestion.inPlayer.name),
-                ).emphasized(SquadColorTokens.TextPrimary, FontWeight.SemiBold)
-            } else {
-                AnnotatedString(stringResource(R.string.quarter_status_balanced))
-            },
-            modifier = Modifier.weight(1f),
-            style = SquadBuilderTheme.typography.label2Regular.copy(lineHeight = 20.sp),
-            color = SquadColorTokens.TextSecondary,
-        )
-        if (suggestion != null) {
-            Button(
-                onClick = onApply,
-                modifier = Modifier.height(32.dp),
-                shape = RoundedCornerShape(SquadBuilderTheme.radius.sm),
-                colors = ButtonDefaults.buttonColors(containerColor = SquadColorTokens.Accent, contentColor = Color.White),
-                contentPadding = PaddingValues(horizontal = 13.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.quarter_status_apply),
-                    style = SquadBuilderTheme.typography.label13Bold,
-                )
-            }
-        }
-    }
-}
-
 // 문장 속 강조할 값 표시. 번역마다 어순이 달라서 값에 표시를 붙여 넘기고, 표시된 부분만 굵게 칠한다
-private const val EMPHASIS_START = '\u0001'
-private const val EMPHASIS_END = '\u0002'
+internal const val EMPHASIS_START = '\u0001'
+internal const val EMPHASIS_END = '\u0002'
 
 private fun emphasis(value: String): String = "$EMPHASIS_START$value$EMPHASIS_END"
 
@@ -205,18 +145,21 @@ private fun emphasis(value: String): String = "$EMPHASIS_START$value$EMPHASIS_EN
 @Composable
 private fun emphasizedStringResource(@StringRes id: Int, value: String): String = stringResource(id, emphasis(value))
 
-private fun String.emphasized(color: Color, weight: FontWeight = FontWeight.Bold): AnnotatedString = buildAnnotatedString {
-    var index = 0
-    while (index < length) {
-        val start = indexOf(EMPHASIS_START, index)
-        if (start < 0) {
-            append(substring(index))
-            break
+internal fun String.emphasized(color: Color, weight: FontWeight = FontWeight.Bold): AnnotatedString {
+    val marked = this
+    return buildAnnotatedString {
+        var index = 0
+        while (index < marked.length) {
+            val start = marked.indexOf(EMPHASIS_START, index)
+            if (start < 0) {
+                append(marked.substring(index))
+                break
+            }
+            append(marked.substring(index, start))
+            val end = marked.indexOf(EMPHASIS_END, start + 1).takeIf { it >= 0 } ?: marked.length
+            withStyle(SpanStyle(color = color, fontWeight = weight)) { append(marked.substring(start + 1, end)) }
+            index = end + 1
         }
-        append(substring(index, start))
-        val end = indexOf(EMPHASIS_END, start + 1).takeIf { it >= 0 } ?: length
-        withStyle(SpanStyle(color = color, fontWeight = weight)) { append(substring(start + 1, end)) }
-        index = end + 1
     }
 }
 

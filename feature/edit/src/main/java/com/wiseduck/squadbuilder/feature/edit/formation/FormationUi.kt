@@ -150,8 +150,6 @@ fun FormationUi(
         QuarterStatusSheet(
             roster = state.roster,
             playedQuarters = state.playedQuarters,
-            suggestion = state.balanceSwap,
-            onApplySuggestion = { state.eventSink(FormationUiEvent.OnApplyBalanceSwap) },
             onDismissRequest = { state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick) },
         )
     }

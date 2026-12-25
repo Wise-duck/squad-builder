@@ -59,4 +59,15 @@ class QuarterParticipationTest {
     fun `thumbnail is empty when nothing is assigned`() {
         assertTrue(mapOf(1 to listOf(placement(1, null, 1))).thumbnailPoints().isEmpty())
     }
+
+    @Test
+    fun `평균은 0쿼터 선수를 빼고 최소에는 넣는다`() {
+        assertEquals(ParticipationStats(average = 3.0, min = 0, max = 4), participationStats(listOf(4, 3, 2, 0, 0)))
+    }
+
+    @Test
+    fun `아무도 뛰지 않았으면 모두 0이다`() {
+        assertEquals(ParticipationStats(average = 0.0, min = 0, max = 0), participationStats(listOf(0, 0)))
+        assertEquals(ParticipationStats(average = 0.0, min = 0, max = 0), participationStats(emptyList()))
+    }
 }

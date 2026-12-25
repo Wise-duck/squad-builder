@@ -41,7 +41,6 @@ import com.wiseduck.squadbuilder.feature.edit.formation.data.mergeWithDefaultSlo
 import com.wiseduck.squadbuilder.feature.edit.formation.data.nextSlotToFill
 import com.wiseduck.squadbuilder.feature.edit.formation.data.normalized
 import com.wiseduck.squadbuilder.feature.edit.formation.data.playedQuartersByPlayer
-import com.wiseduck.squadbuilder.feature.edit.formation.data.suggestBalanceSwap
 import com.wiseduck.squadbuilder.feature.edit.formation.data.thumbnailPoints
 import com.wiseduck.squadbuilder.feature.edit.formation.data.toSaveModels
 import com.wiseduck.squadbuilder.feature.edit.formation.data.withPlayerInSlot
@@ -311,7 +310,6 @@ class FormationPresenter @AssistedInject constructor(
                 is FormationUiEvent.OnQuarterChange,
                 is FormationUiEvent.OnFormationCardClick,
                 FormationUiEvent.OnPitchClick,
-                FormationUiEvent.OnApplyBalanceSwap,
                 FormationUiEvent.OnFormationResetConfirm,
                 -> {
                     selectedBenchPlayerId = null
@@ -432,21 +430,6 @@ class FormationPresenter @AssistedInject constructor(
 
                 FormationUiEvent.OnPlayerQuarterStatusClick -> {
                     isPlayerQuarterStatusVisible = !isPlayerQuarterStatusVisible
-                }
-
-                FormationUiEvent.OnApplyBalanceSwap -> {
-                    val latest = allPlacements.put(currentQuarter, players)
-                    val swap = suggestBalanceSwap(availablePlayers, latest)
-                    val lineup = swap?.let { latest[it.quarter] }
-                    val slotId = lineup?.firstOrNull { it.playerId == swap.outPlayer.id }?.slotId
-                    if (swap != null && lineup != null && slotId != null) {
-                        val updated = lineup.withPlayerInSlot(slotId, swap.inPlayer)
-                        allPlacements = latest.put(swap.quarter, updated)
-                        if (swap.quarter == currentQuarter) players = updated
-                        sideEffect = FormationSideEffect.ShowToast(
-                            UiText.StringResource(R.string.quarter_status_applied, swap.quarter, swap.inPlayer.name),
-                        )
-                    }
                 }
 
                 FormationUiEvent.OnFormationResetConfirm -> {
@@ -662,10 +645,6 @@ class FormationPresenter @AssistedInject constructor(
             playedQuartersByPlayer(allPlacements.put(currentQuarter, players))
         }
 
-        val balanceSwap = remember(allPlacements, players, currentQuarter, availablePlayers) {
-            suggestBalanceSwap(availablePlayers, allPlacements.put(currentQuarter, players))
-        }
-
         val shareContent =
             remember(isShareSheetVisible, allPlacements, players, currentQuarter, allReferees, currentFormationName, matchInfo) {
                 if (!isShareSheetVisible) {
@@ -699,7 +678,6 @@ class FormationPresenter @AssistedInject constructor(
             isPlayerQuarterStatusVisible = isPlayerQuarterStatusVisible,
             roster = availablePlayers,
             isRosterLoaded = isRosterLoaded,
-            balanceSwap = balanceSwap,
             players = players,
             playedQuarters = playedQuarters,
             assignedCountByQuarter = assignedCountByQuarter,
