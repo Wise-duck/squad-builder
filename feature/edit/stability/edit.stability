@@ -632,13 +632,13 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.share.ShareCardPage
     - cardScale: STABLE (primitive type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.edit.formation.share.ShareOptions(selection: com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSelection, onToggleQuarter: kotlin.Function1<kotlin.Int, kotlin.Unit>, onSelectAllQuarters: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.edit.formation.share.ShareOptions(selection: com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSelection, onToggleQuarter: kotlin.Function1<kotlin.Int, kotlin.Unit>, onToggleAllQuarters: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - selection: STABLE (marked @Stable or @Immutable)
     - onToggleQuarter: STABLE (function type)
-    - onSelectAllQuarters: STABLE (function type)
+    - onToggleAllQuarters: STABLE (function type)
 
 @Composable
 private fun com.wiseduck.squadbuilder.feature.edit.formation.share.SharePitch(players: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.feature.edit.formation.share.ShareCardPlayer>, shirtSize: androidx.compose.ui.unit.Dp, showNames: kotlin.Boolean, modifier: androidx.compose.ui.Modifier): kotlin.Unit
@@ -660,7 +660,7 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.share.SharePreview(
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSheet(content: com.wiseduck.squadbuilder.feature.edit.formation.share.ShareContent, selection: com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSelection, exportTarget: com.wiseduck.squadbuilder.feature.edit.formation.share.ShareTarget?, onToggleQuarter: kotlin.Function1<kotlin.Int, kotlin.Unit>, onSelectAllQuarters: kotlin.Function0<kotlin.Unit>, onExport: kotlin.Function1<com.wiseduck.squadbuilder.feature.edit.formation.share.ShareTarget, kotlin.Unit>, onExported: kotlin.Function2<com.wiseduck.squadbuilder.feature.edit.formation.share.ShareTarget, kotlin.collections.List<kotlin.String>, kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSheet(content: com.wiseduck.squadbuilder.feature.edit.formation.share.ShareContent, selection: com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSelection, exportTarget: com.wiseduck.squadbuilder.feature.edit.formation.share.ShareTarget?, onToggleQuarter: kotlin.Function1<kotlin.Int, kotlin.Unit>, onToggleAllQuarters: kotlin.Function0<kotlin.Unit>, onExport: kotlin.Function1<com.wiseduck.squadbuilder.feature.edit.formation.share.ShareTarget, kotlin.Unit>, onExported: kotlin.Function2<com.wiseduck.squadbuilder.feature.edit.formation.share.ShareTarget, kotlin.collections.List<kotlin.String>, kotlin.Unit>, onDismiss: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -668,7 +668,7 @@ public fun com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSheet(con
     - selection: STABLE (marked @Stable or @Immutable)
     - exportTarget: STABLE (class with no mutable properties)
     - onToggleQuarter: STABLE (function type)
-    - onSelectAllQuarters: STABLE (function type)
+    - onToggleAllQuarters: STABLE (function type)
     - onExport: STABLE (function type)
     - onExported: STABLE (function type)
     - onDismiss: STABLE (function type)

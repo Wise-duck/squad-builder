@@ -22,13 +22,19 @@ class ShareContentTest {
     )
 
     @Test
-    fun `selection toggles quarters and leaves all-quarters mode`() {
-        val one = ShareSelection.Quarters(persistentSetOf(1))
-        assertEquals(setOf(1, 3), (one.toggle(3) as ShareSelection.Quarters).quarters)
-        assertEquals(emptySet<Int>(), (one.toggle(1) as ShareSelection.Quarters).quarters)
-        assertEquals(setOf(2), (ShareSelection.AllQuarters.toggle(2) as ShareSelection.Quarters).quarters)
-        assertEquals(1, ShareSelection.AllQuarters.imageCount)
-        assertEquals(0, ShareSelection.Quarters(persistentSetOf()).imageCount)
+    fun `all-quarters card and quarters toggle independently`() {
+        val default = ShareSelection()
+        assertEquals(setOf(1, 2, 3, 4), default.quarters)
+        assertEquals(4, default.imageCount)
+
+        val withAll = default.toggleAllQuarters()
+        assertEquals(setOf(1, 2, 3, 4), withAll.quarters)
+        assertEquals(5, withAll.imageCount)
+
+        val withoutThird = withAll.toggle(3)
+        assertEquals(setOf(1, 2, 4), withoutThird.quarters)
+        assertEquals(true, withoutThird.isAllQuartersOn)
+        assertEquals(0, ShareSelection(persistentSetOf()).imageCount)
     }
 
     @Test

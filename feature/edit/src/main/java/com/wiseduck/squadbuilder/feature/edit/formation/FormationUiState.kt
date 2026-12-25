@@ -106,7 +106,7 @@ sealed interface FormationUiEvent : CircuitUiEvent {
         val refereeName: String,
     ) : FormationUiEvent
     data class OnShareQuarterToggle(val quarter: Int) : FormationUiEvent
-    data object OnShareAllQuartersSelect : FormationUiEvent
+    data object OnShareAllQuartersToggle : FormationUiEvent
     data class OnShareExportRequest(val target: ShareTarget) : FormationUiEvent
     data class OnShareExported(val target: ShareTarget, val filePaths: List<String>) : FormationUiEvent
     data object OnDismissShareSheet : FormationUiEvent

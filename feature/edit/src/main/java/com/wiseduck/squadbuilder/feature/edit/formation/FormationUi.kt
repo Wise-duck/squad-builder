@@ -257,7 +257,7 @@ fun FormationUi(
             selection = sheet.selection,
             exportTarget = sheet.exportTarget,
             onToggleQuarter = { state.eventSink(FormationUiEvent.OnShareQuarterToggle(it)) },
-            onSelectAllQuarters = { state.eventSink(FormationUiEvent.OnShareAllQuartersSelect) },
+            onToggleAllQuarters = { state.eventSink(FormationUiEvent.OnShareAllQuartersToggle) },
             onExport = { state.eventSink(FormationUiEvent.OnShareExportRequest(it)) },
             onExported = { target, paths -> state.eventSink(FormationUiEvent.OnShareExported(target, paths)) },
             onDismiss = { state.eventSink(FormationUiEvent.OnDismissShareSheet) },
