@@ -9,6 +9,7 @@ import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.data.api.repository.AuthRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.UserRepository
 import com.wiseduck.squadbuilder.core.model.LoginState
+import com.wiseduck.squadbuilder.feature.onboarding.component.OnboardingStep
 import com.wiseduck.squadbuilder.feature.screens.HomeScreen
 import com.wiseduck.squadbuilder.feature.screens.LoginScreen
 import com.wiseduck.squadbuilder.feature.screens.OnboardingScreen
@@ -19,7 +20,7 @@ import dagger.hilt.android.components.ActivityRetainedComponent
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-const val ONBOARDING_STEPS = 3
+val ONBOARDING_STEPS = OnboardingStep.entries.size
 
 class OnboardingPresenter @AssistedInject constructor(
     @Assisted private val navigator: Navigator,

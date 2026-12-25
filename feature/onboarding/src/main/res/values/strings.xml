@@ -2,7 +2,27 @@
 <resources>
     <string name="onboarding_skip_button">건너뛰기</string>
     <string name="onboarding_next_button">다음</string>
-    <string name="onboarding_page_1_description">드래그 앤 드랍으로\n포메이션을 쉽고 빠르게 만들어보세요!</string>
-    <string name="onboarding_page_2_description">선수들을 등록하고 관리하세요!</string>
-    <string name="onboarding_page_3_description">직접 만든 포메이션을\n빠르게 공유하세요!</string>
+    <string name="onboarding_start_button">시작하기</string>
+    <string name="onboarding_page_indicator">%2$d장 중 %1$d번째</string>
+    <string name="onboarding_page_1_description">빈 자리를 누르고\n선수만 고르면 끝</string>
+    <string name="onboarding_page_2_description">누가 몇 쿼터 뛰는지\n한눈에 보여요</string>
+    <string name="onboarding_page_3_description">다 짠 라인업은\n단톡방에 바로 올려요</string>
+    <string name="onboarding_chat_lineup_title">일요일 라인업이에요</string>
+    <string name="onboarding_chat_lineup_caption">FC 와이즈덕 · 1쿼터</string>
+    <string name="onboarding_chat_reply_player">오 나 선발이다</string>
+    <string name="onboarding_chat_reply_player_initial">민</string>
+    <string name="onboarding_chat_reply_mascot">일요일에 봐요!</string>
+    <string-array name="onboarding_sample_players">
+        <item>박서준</item>
+        <item>김도윤</item>
+        <item>이하준</item>
+        <item>최민재</item>
+        <item>정우진</item>
+        <item>강지호</item>
+        <item>윤시우</item>
+        <item>장건우</item>
+        <item>임현우</item>
+        <item>한유찬</item>
+        <item>오태민</item>
+    </string-array>
 </resources>

@@ -2,7 +2,27 @@
 <resources>
     <string name="onboarding_skip_button">Skip</string>
     <string name="onboarding_next_button">Next</string>
-    <string name="onboarding_page_1_description">Easily and quickly create formations\nusing drag and drop!</string>
-    <string name="onboarding_page_2_description">Register and\nmanage your players!</string>
-    <string name="onboarding_page_3_description">Quickly share the formations\nyou\'ve created!</string>
+    <string name="onboarding_start_button">Get started</string>
+    <string name="onboarding_page_indicator">Page %1$d of %2$d</string>
+    <string name="onboarding_page_1_description">Tap an empty spot,\npick a player, done</string>
+    <string name="onboarding_page_2_description">See who plays\nwhich quarters</string>
+    <string name="onboarding_page_3_description">Drop the lineup\nin your group chat</string>
+    <string name="onboarding_chat_lineup_title">Sunday\'s lineup</string>
+    <string name="onboarding_chat_lineup_caption">FC Wiseduck · Q1</string>
+    <string name="onboarding_chat_reply_player">Yes, I\'m starting!</string>
+    <string name="onboarding_chat_reply_player_initial">M</string>
+    <string name="onboarding_chat_reply_mascot">See you Sunday!</string>
+    <string-array name="onboarding_sample_players">
+        <item>Park</item>
+        <item>Kim</item>
+        <item>Lee</item>
+        <item>Choi</item>
+        <item>Jung</item>
+        <item>Kang</item>
+        <item>Yoon</item>
+        <item>Jang</item>
+        <item>Lim</item>
+        <item>Han</item>
+        <item>Oh</item>
+    </string-array>
 </resources>
