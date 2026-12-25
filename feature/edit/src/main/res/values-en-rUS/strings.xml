@@ -81,15 +81,9 @@
     <string name="formation_tool_share">Share</string>
     <string name="formation_tool_save">Save</string>
     <string name="quarter_status_title">Quarter status</string>
-    <string name="quarter_status_suggestion">Put %3$s in for %2$s in %1$s to even out playing time</string>
-    <string name="quarter_status_balanced">All field players are within one quarter of each other</string>
-    <string name="quarter_status_quarter">Q%d</string>
     <string name="quarter_status_stat_average">Avg %s quarters</string>
     <string name="quarter_status_stat_min">Min %s</string>
     <string name="quarter_status_stat_max">Max %s</string>
-    <string name="quarter_status_field_basis">Field players</string>
-    <string name="quarter_status_apply">Apply</string>
-    <string name="quarter_status_applied">Put %2$s in for Q%1$d</string>
     <string name="quarter_status_col_number">No</string>
     <string name="quarter_status_col_name">Name</string>
     <string name="quarter_status_col_position">Pos</string>

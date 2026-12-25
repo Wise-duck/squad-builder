@@ -27,3 +27,19 @@ fun Map<Int, List<Placement>>.thumbnailPoints(): List<PitchPoint> {
     val quarter = (1..4).firstOrNull { q -> this[q].orEmpty().any { it.playerId != null } } ?: return emptyList()
     return this[quarter].orEmpty().filter { it.playerId != null }.map { PitchPoint(it.coordX, it.coordY) }
 }
+
+data class ParticipationStats(
+    val average: Double,
+    val min: Int,
+    val max: Int,
+)
+
+/** 선수별 출전 쿼터 수로 요약을 낸다. 평균은 한 쿼터라도 뛴 선수만, 최소와 최대는 0쿼터 선수까지 본다. */
+fun participationStats(quarterCounts: List<Int>): ParticipationStats {
+    val played = quarterCounts.filter { it > 0 }
+    return ParticipationStats(
+        average = if (played.isEmpty()) 0.0 else played.average(),
+        min = quarterCounts.minOrNull() ?: 0,
+        max = quarterCounts.maxOrNull() ?: 0,
+    )
+}

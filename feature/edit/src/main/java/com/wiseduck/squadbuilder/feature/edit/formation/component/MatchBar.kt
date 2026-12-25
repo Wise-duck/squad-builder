@@ -59,20 +59,22 @@ fun MatchBar(
     ) {
         if (onMatchClick != null) {
             val editDescription = stringResource(R.string.match_bar_edit_description)
-            Text(
-                text = matchLabel ?: stringResource(R.string.match_header_add),
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .clip(RoundedCornerShape(4.dp))
-                    .semantics { contentDescription = editDescription }
-                    .clickable(role = Role.Button, onClick = onMatchClick),
-                style = SquadBuilderTheme.typography.caption1Regular,
-                color = if (matchLabel != null) SquadColorTokens.TextSecondary else SquadColorTokens.AccentText,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Box(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = matchLabel ?: stringResource(R.string.match_header_add),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(4.dp))
+                        .semantics { contentDescription = editDescription }
+                        .clickable(role = Role.Button, onClick = onMatchClick),
+                    style = SquadBuilderTheme.typography.caption1Regular,
+                    color = if (matchLabel != null) SquadColorTokens.TextSecondary else SquadColorTokens.AccentText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        } else {
+            Spacer(modifier = Modifier.weight(1f))
         }
-        Spacer(modifier = Modifier.weight(1f))
         RefereeField(refereeName = refereeName, onRefereeNameChange = onRefereeNameChange)
     }
 }
