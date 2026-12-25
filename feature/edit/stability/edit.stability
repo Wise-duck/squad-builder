@@ -186,12 +186,11 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.component.Formation
   params:
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationSaveContent(name: kotlin.String, nameSuggestion: kotlin.String?, isMatchScheduleEnabled: kotlin.Boolean, matchInfo: com.wiseduck.squadbuilder.core.model.MatchInfo?, onNameChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onMatchInfoChange: kotlin.Function1<com.wiseduck.squadbuilder.core.model.MatchInfo?, kotlin.Unit>, onPickDateTime: kotlin.Function1<com.wiseduck.squadbuilder.feature.edit.formation.component.MatchPickerStep, kotlin.Unit>, onSave: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationSaveContent(name: kotlin.String, isMatchScheduleEnabled: kotlin.Boolean, matchInfo: com.wiseduck.squadbuilder.core.model.MatchInfo?, onNameChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onMatchInfoChange: kotlin.Function1<com.wiseduck.squadbuilder.core.model.MatchInfo?, kotlin.Unit>, onPickDateTime: kotlin.Function1<com.wiseduck.squadbuilder.feature.edit.formation.component.MatchPickerStep, kotlin.Unit>, onSave: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - name: STABLE (String is immutable)
-    - nameSuggestion: STABLE (class with no mutable properties)
     - isMatchScheduleEnabled: STABLE (primitive type)
     - matchInfo: STABLE (marked @Stable or @Immutable)
     - onNameChange: STABLE (function type)
@@ -201,12 +200,11 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.component.Formation
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationSaveSheet(name: kotlin.String, nameSuggestion: kotlin.String?, isMatchScheduleEnabled: kotlin.Boolean, matchInfo: com.wiseduck.squadbuilder.core.model.MatchInfo?, onNameChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onMatchInfoChange: kotlin.Function1<com.wiseduck.squadbuilder.core.model.MatchInfo?, kotlin.Unit>, onSave: kotlin.Function0<kotlin.Unit>, onDismissRequest: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationSaveSheet(name: kotlin.String, isMatchScheduleEnabled: kotlin.Boolean, matchInfo: com.wiseduck.squadbuilder.core.model.MatchInfo?, onNameChange: kotlin.Function1<kotlin.String, kotlin.Unit>, onMatchInfoChange: kotlin.Function1<com.wiseduck.squadbuilder.core.model.MatchInfo?, kotlin.Unit>, onSave: kotlin.Function0<kotlin.Unit>, onDismissRequest: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - name: STABLE (String is immutable)
-    - nameSuggestion: STABLE (class with no mutable properties)
     - isMatchScheduleEnabled: STABLE (primitive type)
     - matchInfo: STABLE (marked @Stable or @Immutable)
     - onNameChange: STABLE (function type)
@@ -547,7 +545,7 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.share.CardFor(conte
     - card: STABLE (marked @Stable or @Immutable)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.edit.formation.share.CardFrame(teamName: kotlin.String, title: kotlin.String, subtitle: kotlin.String, dateLabel: kotlin.String?, footerStart: kotlin.String?, footerEnd: kotlin.String?, modifier: androidx.compose.ui.Modifier, body: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.edit.formation.share.CardFrame(teamName: kotlin.String, title: kotlin.String, subtitle: kotlin.String, dateLabel: kotlin.String?, footer: kotlin.String?, modifier: androidx.compose.ui.Modifier, body: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -555,8 +553,7 @@ private fun com.wiseduck.squadbuilder.feature.edit.formation.share.CardFrame(tea
     - title: STABLE (String is immutable)
     - subtitle: STABLE (String is immutable)
     - dateLabel: STABLE (class with no mutable properties)
-    - footerStart: STABLE (class with no mutable properties)
-    - footerEnd: STABLE (class with no mutable properties)
+    - footer: STABLE (class with no mutable properties)
     - modifier: STABLE (marked @Stable or @Immutable)
     - body: STABLE (composable function type)
 
