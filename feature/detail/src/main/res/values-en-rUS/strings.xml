@@ -28,5 +28,6 @@
     <string name="team_detail_delete_lineup_title">Delete this lineup?</string>
     <string name="team_detail_delete_lineups_title">Delete %d lineups?</string>
     <string name="team_detail_delete_lineups_description">This can\'t be undone.</string>
+    <string name="team_detail_lineups_deleted">Deleted %d lineup(s)</string>
     <string name="team_detail_delete_lineups_failed">Couldn\'t delete %d lineup(s)</string>
 </resources>

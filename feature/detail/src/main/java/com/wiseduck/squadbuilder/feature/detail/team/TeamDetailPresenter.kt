@@ -12,11 +12,13 @@ import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.common.di.AdmobBannerId
+import com.wiseduck.squadbuilder.core.common.utils.UiText
 import com.wiseduck.squadbuilder.core.common.utils.handleException
 import com.wiseduck.squadbuilder.core.data.api.repository.FormationRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RemoteConfigRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.TeamRepository
+import com.wiseduck.squadbuilder.feature.detail.R
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import com.wiseduck.squadbuilder.feature.screens.PlayerScreen
 import com.wiseduck.squadbuilder.feature.screens.TeamDetailScreen
@@ -67,7 +69,7 @@ class TeamDetailPresenter @AssistedInject constructor(
         var isSelecting by rememberRetained { mutableStateOf(false) }
         var selectedLineupIds by rememberRetained { mutableStateOf<ImmutableSet<Int>>(persistentSetOf()) }
         var isLineupDeleteDialogVisible by rememberRetained { mutableStateOf(false) }
-        var failedLineupDeleteCount by rememberRetained { mutableIntStateOf(0) }
+        var lineupDeleteMessage by rememberRetained { mutableStateOf<UiText?>(null) }
         val scope = rememberCoroutineScope()
 
         fun endSelection() {
@@ -117,6 +119,7 @@ class TeamDetailPresenter @AssistedInject constructor(
         LaunchedEffect(reloadKey) { load() }
 
         suspend fun deleteSelectedLineups() {
+            val requestedCount = selectedLineupIds.size
             val failedIds = mutableSetOf<Int>()
             selectedLineupIds.chunked(FormationRepository.MAX_DELETE_COUNT).forEach { ids ->
                 formationRepository.deleteFormations(ids)
@@ -127,7 +130,11 @@ class TeamDetailPresenter @AssistedInject constructor(
                     }
             }
             if (failedIds.isEmpty()) endSelection() else selectedLineupIds = failedIds.toPersistentSet()
-            failedLineupDeleteCount = failedIds.size
+            lineupDeleteMessage = if (failedIds.isEmpty()) {
+                UiText.StringResource(R.string.team_detail_lineups_deleted, requestedCount)
+            } else {
+                UiText.StringResource(R.string.team_detail_delete_lineups_failed, failedIds.size)
+            }
             isDeleting = false
             reloadKey++
         }
@@ -211,7 +218,7 @@ class TeamDetailPresenter @AssistedInject constructor(
                     scope.launch { deleteSelectedLineups() }
                 }
 
-                TeamDetailEvent.OnLineupDeleteErrorShown -> failedLineupDeleteCount = 0
+                TeamDetailEvent.OnLineupDeleteMessageShown -> lineupDeleteMessage = null
             }
         }
 
@@ -227,7 +234,7 @@ class TeamDetailPresenter @AssistedInject constructor(
             isSelecting = isSelecting,
             selectedLineupIds = selectedLineupIds,
             isLineupDeleteDialogVisible = isLineupDeleteDialogVisible,
-            failedLineupDeleteCount = failedLineupDeleteCount,
+            lineupDeleteMessage = lineupDeleteMessage,
             admobBannerId = admobBannerId,
             eventSink = ::handleEvent,
         )

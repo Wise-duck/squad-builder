@@ -12,9 +12,11 @@ import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.common.di.AdmobBannerId
+import com.wiseduck.squadbuilder.core.common.utils.UiText
 import com.wiseduck.squadbuilder.core.common.utils.handleException
 import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
+import com.wiseduck.squadbuilder.feature.edit.R
 import com.wiseduck.squadbuilder.feature.screens.PlayerScreen
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -88,15 +90,26 @@ class PlayerPresenter @AssistedInject constructor(
         }
 
         suspend fun deletePlayers(teamId: Int, playerIds: List<Int>) {
+            val singlePlayer = players.singleOrNull { it.id in playerIds }
             playerRepository.deleteTeamPlayers(teamId, playerIds)
                 .onSuccess {
+                    sideEffect = PlayerSideEffect.ShowToast(
+                        if (singlePlayer != null) {
+                            UiText.StringResource(R.string.players_deleted_one, singlePlayer.name)
+                        } else {
+                            UiText.StringResource(R.string.players_deleted_many, playerIds.size)
+                        },
+                    )
                     players = players.mutate { list -> list.removeIf { it.id in playerIds } }
                     if (positionFilter != null && players.none { it.rosterGroup == positionFilter }) positionFilter = null
                     currentEditingPlayerId = null
                     endSelection()
                 }
                 .onFailure { exception ->
-                    handleException(exception, onError = { sideEffect = PlayerSideEffect.ShowToast(it) })
+                    handleException(
+                        exception,
+                        onError = { sideEffect = PlayerSideEffect.ShowToast(UiText.StringResource(R.string.players_delete_failed)) },
+                    )
                     playerRepository.getTeamPlayers(teamId).onSuccess {
                         players = it.toPersistentList()
                         selectedPlayerIds = selectedPlayerIds.keepExisting(players)

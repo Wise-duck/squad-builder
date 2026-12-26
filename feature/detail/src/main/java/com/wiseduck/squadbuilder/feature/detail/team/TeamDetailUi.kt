@@ -78,11 +78,10 @@ fun TeamDetailUi(
         }
     }
 
-    LaunchedEffect(state.failedLineupDeleteCount) {
-        if (state.failedLineupDeleteCount > 0) {
-            val message = context.getString(R.string.team_detail_delete_lineups_failed, state.failedLineupDeleteCount)
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-            state.eventSink(TeamDetailEvent.OnLineupDeleteErrorShown)
+    LaunchedEffect(state.lineupDeleteMessage) {
+        state.lineupDeleteMessage?.let { message ->
+            Toast.makeText(context, message.asString(context), Toast.LENGTH_SHORT).show()
+            state.eventSink(TeamDetailEvent.OnLineupDeleteMessageShown)
         }
     }
     BackHandler(enabled = state.isSelecting) { state.eventSink(TeamDetailEvent.OnBackButtonClick) }

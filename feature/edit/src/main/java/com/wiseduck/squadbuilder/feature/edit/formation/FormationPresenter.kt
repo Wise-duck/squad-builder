@@ -207,7 +207,7 @@ class FormationPresenter @AssistedInject constructor(
             formationRepository.createFormation(request)
                 .onSuccess { createdId ->
                     savedSnapshot = saving
-                    sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.success_toast_message))
+                    sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.formation_saved))
                     // 방금 만든 포메이션을 현재 포메이션으로 잡아서, 다시 저장하면 새로 만들지 않고 수정되게 한다
                     currentFormationId = createdId
                     currentFormationName = request.name
@@ -226,7 +226,7 @@ class FormationPresenter @AssistedInject constructor(
             formationRepository.updateFormation(formationId, request)
                 .onSuccess {
                     savedSnapshot = saving
-                    sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.success_toast_message))
+                    sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.formation_saved))
                     currentFormationName = request.name
                     isMatchInfoEdited = false
                     recentFormationRepository.record(teamId, teamName, formationId, request.name)
@@ -239,7 +239,7 @@ class FormationPresenter @AssistedInject constructor(
         suspend fun deleteFormation(formationId: Int) {
             formationRepository.deleteFormations(listOf(formationId))
                 .onSuccess {
-                    sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.success_toast_message))
+                    sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.formation_deleted))
                     formationList = formationList.mutate { list ->
                         list.removeIf { it.formationId == formationId }
                     }
