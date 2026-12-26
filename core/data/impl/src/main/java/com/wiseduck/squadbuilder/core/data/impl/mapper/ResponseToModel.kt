@@ -2,6 +2,7 @@ package com.wiseduck.squadbuilder.core.data.impl.mapper
 
 import com.wiseduck.squadbuilder.core.model.FormationDetail
 import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.FormationPage
 import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.model.Placement
@@ -10,6 +11,7 @@ import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.core.model.UpcomingFormation
 import com.wiseduck.squadbuilder.core.network.response.FormationDetailResponse
 import com.wiseduck.squadbuilder.core.network.response.FormationListItemResponse
+import com.wiseduck.squadbuilder.core.network.response.FormationPageResponse
 import com.wiseduck.squadbuilder.core.network.response.PlacementResponse
 import com.wiseduck.squadbuilder.core.network.response.TeamPlayerResponse
 import com.wiseduck.squadbuilder.core.network.response.TeamResponse
@@ -44,6 +46,14 @@ internal fun FormationListItemResponse.toModel(): FormationListItem {
         createdAt = createdAt,
         thumbnail = thumbnail.map { PitchPoint(x = it.coordX / COORD_SCALE, y = it.coordY / COORD_SCALE) },
         matchInfo = toMatchInfo(matchAt, matchPlace, opponent),
+    )
+}
+
+internal fun FormationPageResponse.toModel(): FormationPage {
+    return FormationPage(
+        items = content.map { it.toModel() },
+        totalCount = totalCount,
+        hasNext = hasNext,
     )
 }
 

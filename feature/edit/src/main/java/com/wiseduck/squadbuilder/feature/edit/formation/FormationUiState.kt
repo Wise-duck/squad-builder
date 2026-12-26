@@ -30,6 +30,8 @@ data class FormationUiState(
     val currentQuarter: Int = 1,
     val allReferees: PersistentMap<Int, String> = persistentMapOf(),
     val formationList: ImmutableList<FormationListItem> = persistentListOf(),
+    val hasMoreFormations: Boolean = false,
+    val isLoadMoreFailed: Boolean = false,
     val isListModalVisible: Boolean = false,
     val players: ImmutableList<Placement> = persistentListOf(),
     /** 선수 id → 이번 경기 출전 쿼터. 피치 칩의 출전 막대에 쓴다. */
@@ -91,6 +93,8 @@ sealed interface FormationUiEvent : CircuitUiEvent {
     data object OnSaveBeforeLeaving : FormationUiEvent
     data object OnDismissLeaveDialog : FormationUiEvent
     data object OnFormationListClick : FormationUiEvent
+    data object OnLoadMoreFormations : FormationUiEvent
+    data object OnRetryLoadMoreClick : FormationUiEvent
     data object OnFormationResetClick : FormationUiEvent
     data object OnFormationSaveClick : FormationUiEvent
     data object OnFormationShareClick : FormationUiEvent

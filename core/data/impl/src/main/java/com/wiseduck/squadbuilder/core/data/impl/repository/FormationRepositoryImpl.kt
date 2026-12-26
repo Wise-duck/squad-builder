@@ -7,7 +7,7 @@ import com.wiseduck.squadbuilder.core.data.impl.mapper.toRequest
 import com.wiseduck.squadbuilder.core.datastore.api.datasource.RecentFormationDataSource
 import com.wiseduck.squadbuilder.core.datastore.api.datasource.RecentShareDataSource
 import com.wiseduck.squadbuilder.core.model.FormationDetail
-import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.FormationPage
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
 import com.wiseduck.squadbuilder.core.model.UpcomingFormation
 import com.wiseduck.squadbuilder.core.network.service.SquadBuilderService
@@ -20,10 +20,12 @@ internal class FormationRepositoryImpl @Inject constructor(
     private val recentShareDataSource: RecentShareDataSource,
 ) : FormationRepository {
 
-    override suspend fun getFormationList(
+    override suspend fun getFormationPage(
         teamId: Int,
-    ): Result<List<FormationListItem>> = runSuspendCatching {
-        service.getFormationList(teamId).map { it.toModel() }
+        page: Int,
+        size: Int,
+    ): Result<FormationPage> = runSuspendCatching {
+        service.getFormationPage(teamId = teamId, page = page, size = size, sort = SORT_BY_CREATED_AT).toModel()
     }
 
     override suspend fun getUpcomingFormation(): Result<UpcomingFormation?> = runSuspendCatching {
@@ -57,5 +59,9 @@ internal class FormationRepositoryImpl @Inject constructor(
         service.deleteFormations(formationIds)
         recentFormationDataSource.clearIfFormationIn(formationIds)
         recentShareDataSource.removeFormations(formationIds)
+    }
+
+    private companion object {
+        const val SORT_BY_CREATED_AT = "createdAt"
     }
 }

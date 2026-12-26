@@ -19,6 +19,7 @@ internal val teamDetailUiStateMock = TeamDetailUiState(
         LineupCard(1, "새 포메이션", points442, opponent = "강남 유나이티드", matchAtMillis = 1_797_721_200_000L),
         LineupCard(2, "자체 청백전", persistentListOf()),
     ),
+    lineupCount = 2,
     admobBannerId = "",
     eventSink = {},
 )

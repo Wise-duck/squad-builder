@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
@@ -18,6 +19,7 @@ import com.wiseduck.squadbuilder.core.data.api.repository.FormationRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RemoteConfigRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.TeamRepository
+import com.wiseduck.squadbuilder.core.model.FormationPage
 import com.wiseduck.squadbuilder.feature.detail.R
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import com.wiseduck.squadbuilder.feature.screens.PlayerScreen
@@ -26,16 +28,14 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.components.ActivityRetainedComponent
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentSet
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class TeamDetailPresenter @AssistedInject constructor(
     @Assisted private val navigator: Navigator,
@@ -62,14 +62,21 @@ class TeamDetailPresenter @AssistedInject constructor(
         var isDeleting by rememberRetained { mutableStateOf(false) }
         var hasError by rememberRetained { mutableStateOf(false) }
         var playerCount by rememberRetained { mutableStateOf(screen.playerCount) }
-        var lineups by rememberRetained { mutableStateOf<ImmutableList<LineupCard>>(persistentListOf()) }
+        var lineupPage by rememberRetained { mutableStateOf(FormationPage()) }
+        var isLoadMoreFailed by rememberRetained { mutableStateOf(false) }
+        var isSelectingAll by remember { mutableStateOf(false) }
+        val lineupMutex = remember { Mutex() }
+        val isMatchScheduleEnabled = remember { remoteConfigRepository.getFeatureFlags().matchSchedule }
+        val lineups = remember(lineupPage) {
+            lineupPage.items.map { it.toLineupCard(isMatchScheduleEnabled) }.toPersistentList()
+        }
         var reloadKey by rememberRetained { mutableIntStateOf(0) }
         var isDeleteDialogVisible by rememberRetained { mutableStateOf(false) }
         var isDeleteFailed by rememberRetained { mutableStateOf(false) }
         var isSelecting by rememberRetained { mutableStateOf(false) }
         var selectedLineupIds by rememberRetained { mutableStateOf<ImmutableSet<Int>>(persistentSetOf()) }
         var isLineupDeleteDialogVisible by rememberRetained { mutableStateOf(false) }
-        var lineupDeleteMessage by rememberRetained { mutableStateOf<UiText?>(null) }
+        var lineupMessage by rememberRetained { mutableStateOf<UiText?>(null) }
         val scope = rememberCoroutineScope()
 
         fun endSelection() {
@@ -77,42 +84,66 @@ class TeamDetailPresenter @AssistedInject constructor(
             selectedLineupIds = persistentSetOf()
         }
 
-        suspend fun load() = coroutineScope {
+        suspend fun fetchLineups(minCount: Int): Result<FormationPage> {
+            val size = if (minCount > FormationRepository.PAGE_SIZE) FormationRepository.MAX_PAGE_SIZE else FormationRepository.PAGE_SIZE
+            var loaded = FormationPage()
+            var page = 0
+            do {
+                val next = formationRepository.getFormationPage(screen.teamId, page++, size).getOrElse { return Result.failure(it) }
+                loaded = loaded.append(next)
+            } while (loaded.hasNext && loaded.items.size < minCount)
+            return Result.success(loaded)
+        }
+
+        suspend fun load() {
             hasError = false
-            val players = async { playerRepository.getTeamPlayers(screen.teamId) }
-            val formations = async { formationRepository.getFormationList(screen.teamId) }
-
-            players.await()
-                .onSuccess { playerCount = it.size }
-                .onFailure { exception -> handleException(exception, onError = { hasError = true }) }
-
-            formations.await()
-                .onSuccess { list ->
-                    val sorted = list.sortedForLineupGrid()
-                    // 서버 썸네일이 없는 항목만, 최근 것부터 몇 개 상세를 동시에 불러 보충한다
-                    val fetched = sorted.formationIdsNeedingDetail()
-                        .map { id -> async { id to formationRepository.getFormationDetail(id).getOrNull() } }
-                        .awaitAll()
-                        .mapNotNull { (id, detail) -> detail?.let { id to it.placements.firstQuarterPoints() } }
-                        .toMap()
-
-                    val isMatchScheduleEnabled = remoteConfigRepository.getFeatureFlags().matchSchedule
-                    lineups = sorted.map { item ->
-                        val matchInfo = item.matchInfo.takeIf { isMatchScheduleEnabled }
-                        LineupCard(
-                            formationId = item.formationId,
-                            name = item.name,
-                            points = item.thumbnail.ifEmpty { fetched[item.formationId].orEmpty() }.toPersistentList(),
-                            opponent = matchInfo?.opponent?.trim()?.takeIf { it.isNotEmpty() },
-                            matchAtMillis = matchInfo?.matchAtMillis,
-                        )
-                    }.toPersistentList()
-                    selectedLineupIds = selectedLineupIds.keepExisting(lineups)
-                    if (lineups.isEmpty()) endSelection()
+            coroutineScope {
+                launch {
+                    playerRepository.getTeamPlayers(screen.teamId)
+                        .onSuccess { playerCount = it.size }
+                        .onFailure { exception -> handleException(exception, onError = { hasError = true }) }
                 }
-                .onFailure { exception -> handleException(exception, onError = { hasError = true }) }
-
+                launch {
+                    lineupMutex.withLock {
+                        fetchLineups(minCount = lineupPage.items.size)
+                            .onSuccess { loaded ->
+                                lineupPage = loaded
+                                isLoadMoreFailed = false
+                                selectedLineupIds = selectedLineupIds.keepExisting(loaded.formationIds)
+                                if (loaded.items.isEmpty()) endSelection()
+                            }
+                            .onFailure { exception -> handleException(exception, onError = { hasError = true }) }
+                    }
+                }
+            }
             isLoading = false
+        }
+
+        suspend fun loadMoreLineups() = lineupMutex.withLock {
+            if (!lineupPage.hasNext) return@withLock
+            formationRepository.getFormationPage(screen.teamId, lineupPage.nextPage(FormationRepository.PAGE_SIZE))
+                .onSuccess { lineupPage = lineupPage.append(it) }
+                .onFailure { exception ->
+                    isLoadMoreFailed = true
+                    handleException(exception, onError = {})
+                }
+        }
+
+        suspend fun selectAllLineups() {
+            isSelectingAll = true
+            try {
+                lineupMutex.withLock {
+                    fetchLineups(minCount = Int.MAX_VALUE)
+                        .onSuccess { loaded ->
+                            lineupPage = loaded
+                            isLoadMoreFailed = false
+                            selectedLineupIds = loaded.formationIds.toPersistentSet()
+                        }
+                        .onFailure { exception -> handleException(exception, onError = { lineupMessage = it }) }
+                }
+            } finally {
+                isSelectingAll = false
+            }
         }
 
         // 화면에 다시 들어올 때(라인업 저장 후 돌아오기 등)마다 새로 불러온다. 이전 값은 그대로 보여준다.
@@ -123,14 +154,14 @@ class TeamDetailPresenter @AssistedInject constructor(
             val failedIds = mutableSetOf<Int>()
             selectedLineupIds.chunked(FormationRepository.MAX_DELETE_COUNT).forEach { ids ->
                 formationRepository.deleteFormations(ids)
-                    .onSuccess { lineups = lineups.filterNot { it.formationId in ids }.toPersistentList() }
+                    .onSuccess { lineupPage = lineupPage.without(ids) }
                     .onFailure { exception ->
                         handleException(exception, onError = {})
                         failedIds += ids
                     }
             }
             if (failedIds.isEmpty()) endSelection() else selectedLineupIds = failedIds.toPersistentSet()
-            lineupDeleteMessage = if (failedIds.isEmpty()) {
+            lineupMessage = if (failedIds.isEmpty()) {
                 UiText.StringResource(R.string.team_detail_lineups_deleted, requestedCount)
             } else {
                 UiText.StringResource(R.string.team_detail_delete_lineups_failed, failedIds.size)
@@ -140,7 +171,7 @@ class TeamDetailPresenter @AssistedInject constructor(
         }
 
         fun handleEvent(event: TeamDetailEvent) {
-            if (isDeleting) return
+            if ((isDeleting || isSelectingAll) && event !is TeamDetailEvent.OnLoadMoreLineups) return
             when (event) {
                 TeamDetailEvent.OnBackButtonClick -> if (isSelecting) endSelection() else navigator.pop()
 
@@ -182,6 +213,10 @@ class TeamDetailPresenter @AssistedInject constructor(
                     reloadKey++
                 }
 
+                TeamDetailEvent.OnLoadMoreLineups -> scope.launch { loadMoreLineups() }
+
+                TeamDetailEvent.OnRetryLoadMoreClick -> isLoadMoreFailed = false
+
                 TeamDetailEvent.OnDeleteTeamClick -> isDeleteDialogVisible = true
 
                 TeamDetailEvent.OnDismissDeleteDialog -> isDeleteDialogVisible = false
@@ -204,7 +239,13 @@ class TeamDetailPresenter @AssistedInject constructor(
 
                 TeamDetailEvent.OnSelectLineupsClick -> isSelecting = true
 
-                TeamDetailEvent.OnToggleAllLineupsClick -> selectedLineupIds = selectedLineupIds.toggledAll(lineups)
+                TeamDetailEvent.OnToggleAllLineupsClick -> {
+                    if (lineupPage.hasNext) {
+                        scope.launch { selectAllLineups() }
+                    } else {
+                        selectedLineupIds = selectedLineupIds.toggledAll(lineupPage.formationIds)
+                    }
+                }
 
                 TeamDetailEvent.OnCancelSelectionClick -> endSelection()
 
@@ -218,7 +259,7 @@ class TeamDetailPresenter @AssistedInject constructor(
                     scope.launch { deleteSelectedLineups() }
                 }
 
-                TeamDetailEvent.OnLineupDeleteMessageShown -> lineupDeleteMessage = null
+                TeamDetailEvent.OnLineupMessageShown -> lineupMessage = null
             }
         }
 
@@ -229,12 +270,16 @@ class TeamDetailPresenter @AssistedInject constructor(
             hasError = hasError,
             playerCount = playerCount,
             lineups = lineups,
+            lineupCount = lineupPage.totalCount,
+            hasMoreLineups = lineupPage.hasNext,
+            isLoadMoreFailed = isLoadMoreFailed,
             isDeleteDialogVisible = isDeleteDialogVisible,
             isDeleteFailed = isDeleteFailed,
             isSelecting = isSelecting,
+            isSelectingAll = isSelectingAll,
             selectedLineupIds = selectedLineupIds,
             isLineupDeleteDialogVisible = isLineupDeleteDialogVisible,
-            lineupDeleteMessage = lineupDeleteMessage,
+            lineupMessage = lineupMessage,
             admobBannerId = admobBannerId,
             eventSink = ::handleEvent,
         )

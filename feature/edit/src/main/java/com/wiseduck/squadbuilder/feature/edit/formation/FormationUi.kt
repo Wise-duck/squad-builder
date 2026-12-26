@@ -245,6 +245,10 @@ fun FormationUi(
     if (state.isListModalVisible) {
         FormationListModal(
             formationList = state.formationList,
+            hasMore = state.hasMoreFormations,
+            isLoadMoreFailed = state.isLoadMoreFailed,
+            onLoadMore = { state.eventSink(FormationUiEvent.OnLoadMoreFormations) },
+            onRetryLoadMoreClick = { state.eventSink(FormationUiEvent.OnRetryLoadMoreClick) },
             onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissFormationListModal) },
             onFormationCardClick = { state.eventSink(FormationUiEvent.OnFormationCardClick(it)) },
             onDeleteFormationClick = { state.eventSink(FormationUiEvent.OnFormationDeleteClick(it)) },

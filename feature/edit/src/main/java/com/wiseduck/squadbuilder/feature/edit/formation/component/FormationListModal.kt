@@ -26,6 +26,7 @@ import com.wiseduck.squadbuilder.core.designsystem.component.button.SquadBuilder
 import com.wiseduck.squadbuilder.core.designsystem.component.button.smallButtonStyle
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.ui.component.LoadMoreRow
 import com.wiseduck.squadbuilder.feature.edit.R
 import com.wiseduck.squadbuilder.feature.edit.formation.mock.fakeFormationList
 import kotlinx.collections.immutable.ImmutableList
@@ -34,6 +35,10 @@ import kotlinx.collections.immutable.toPersistentList
 @Composable
 fun FormationListModal(
     formationList: ImmutableList<FormationListItem>,
+    hasMore: Boolean,
+    isLoadMoreFailed: Boolean,
+    onLoadMore: () -> Unit,
+    onRetryLoadMoreClick: () -> Unit,
     onDismissRequest: () -> Unit,
     onFormationCardClick: (Int) -> Unit,
     onDeleteFormationClick: (Int) -> Unit,
@@ -64,15 +69,29 @@ fun FormationListModal(
             Spacer(modifier = Modifier.height(SquadBuilderTheme.spacing.spacing4))
 
             LazyColumn(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(formationList) { formationItem ->
+                items(items = formationList, key = { it.formationId }) { formationItem ->
                     FormationCard(
                         formation = formationItem,
                         onClick = { onFormationCardClick(formationItem.formationId) },
                         onDeleteClick = { onDeleteFormationClick(formationItem.formationId) },
                     )
+                }
+                if (hasMore) {
+                    item(key = "load-more") {
+                        LoadMoreRow(
+                            loadedCount = formationList.size,
+                            isFailed = isLoadMoreFailed,
+                            errorText = stringResource(R.string.formation_list_load_more_failed),
+                            retryText = stringResource(R.string.formation_list_retry),
+                            onLoadMore = onLoadMore,
+                            onRetryClick = onRetryLoadMoreClick,
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(SquadBuilderTheme.spacing.spacing4))
@@ -100,6 +119,10 @@ private fun FormationListModalPreview() {
     SquadBuilderTheme {
         FormationListModal(
             formationList = fakeFormationList.toPersistentList(),
+            hasMore = true,
+            isLoadMoreFailed = false,
+            onLoadMore = {},
+            onRetryLoadMoreClick = {},
             onDismissRequest = {},
             onFormationCardClick = {},
             onDeleteFormationClick = {},
