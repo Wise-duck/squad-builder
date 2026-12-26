@@ -64,7 +64,7 @@ public fun com.wiseduck.squadbuilder.core.ui.component.MiniPitch(points: kotlinx
     - numbers: STABLE (known stable type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.ui.component.PlayerChip(position: kotlin.String, number: kotlin.String?, name: kotlin.String, modifier: androidx.compose.ui.Modifier, isEmpty: kotlin.Boolean, playedQuarters: kotlinx.collections.immutable.ImmutableSet<kotlin.Int>, kitColor: androidx.compose.ui.graphics.Color?, isSelected: kotlin.Boolean, isDragging: kotlin.Boolean): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.ui.component.PlayerChip(position: kotlin.String, number: kotlin.String?, name: kotlin.String, modifier: androidx.compose.ui.Modifier, isGuest: kotlin.Boolean, isEmpty: kotlin.Boolean, playedQuarters: kotlinx.collections.immutable.ImmutableSet<kotlin.Int>, kitColor: androidx.compose.ui.graphics.Color?, isSelected: kotlin.Boolean, isDragging: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -72,6 +72,7 @@ public fun com.wiseduck.squadbuilder.core.ui.component.PlayerChip(position: kotl
     - number: STABLE (class with no mutable properties)
     - name: STABLE (String is immutable)
     - modifier: STABLE (marked @Stable or @Immutable)
+    - isGuest: STABLE (primitive type)
     - isEmpty: STABLE (primitive type)
     - playedQuarters: STABLE (known stable type)
     - kitColor: STABLE (marked @Stable or @Immutable)
@@ -107,6 +108,31 @@ public fun com.wiseduck.squadbuilder.core.ui.component.SoccerField(modifier: and
     - modifier: STABLE (marked @Stable or @Immutable)
     - cornerRadius: STABLE (marked @Stable or @Immutable)
     - aspectRatio: STABLE (class with no mutable properties)
+    - content: STABLE (composable function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheet(title: kotlin.String, onDismissRequest: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, description: kotlin.String?, action: com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheetAction?, headerTrailing: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - title: STABLE (String is immutable)
+    - onDismissRequest: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - description: STABLE (class with no mutable properties)
+    - action: STABLE (marked @Stable or @Immutable)
+    - headerTrailing: STABLE (composable function type)
+    - content: STABLE (composable function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheetLayout(title: kotlin.String, modifier: androidx.compose.ui.Modifier, description: kotlin.String?, action: com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheetAction?, headerTrailing: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - title: STABLE (String is immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - description: STABLE (class with no mutable properties)
+    - action: STABLE (marked @Stable or @Immutable)
+    - headerTrailing: STABLE (composable function type)
     - content: STABLE (composable function type)
 
 @Composable

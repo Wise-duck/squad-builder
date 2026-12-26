@@ -723,11 +723,12 @@ private fun com.wiseduck.squadbuilder.feature.edit.player.PlayerUiPreview(): kot
   params:
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.edit.player.component.FieldLabel(text: kotlin.String): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.edit.player.component.FieldLabel(text: kotlin.String, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - text: STABLE (String is immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
 public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerFilterChips(players: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.TeamPlayer>, positionFilter: kotlin.String?, onPositionFilterSelect: kotlin.Function1<kotlin.String?, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
@@ -740,7 +741,25 @@ public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerFilterC
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerFormSheet(player: com.wiseduck.squadbuilder.core.model.TeamPlayer?, roster: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.TeamPlayer>, onSubmit: kotlin.Function3<@[ParameterName(name = \, onDismissRequest: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerForm(input: com.wiseduck.squadbuilder.feature.edit.player.PlayerFormInput, onInputChange: kotlin.Function1<com.wiseduck.squadbuilder.feature.edit.player.PlayerFormInput, kotlin.Unit>, duplicate: com.wiseduck.squadbuilder.core.model.TeamPlayer?, isAutoFocusEnabled: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - input: STABLE (marked @Stable or @Immutable)
+    - onInputChange: STABLE (function type)
+    - duplicate: STABLE (marked @Stable or @Immutable)
+    - isAutoFocusEnabled: STABLE (primitive type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerFormPreviewSheet(title: kotlin.String, input: com.wiseduck.squadbuilder.feature.edit.player.PlayerFormInput): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - title: STABLE (String is immutable)
+    - input: STABLE (marked @Stable or @Immutable)
+
+@Composable
+public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerFormSheet(player: com.wiseduck.squadbuilder.core.model.TeamPlayer?, roster: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.TeamPlayer>, onSubmit: kotlin.Function4<@[ParameterName(name = \, onDismissRequest: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -796,6 +815,14 @@ public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerSearchF
     - searchQuery: STABLE (String is immutable)
     - onSearchQueryChange: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.edit.player.component.PositionSelector(selectedPosition: kotlin.String?, onSelect: kotlin.Function1<kotlin.String, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - selectedPosition: STABLE (class with no mutable properties)
+    - onSelect: STABLE (function type)
 
 @Composable
 private fun com.wiseduck.squadbuilder.feature.edit.player.component.fieldColors(): androidx.compose.material3.TextFieldColors
