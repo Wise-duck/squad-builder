@@ -1,7 +1,6 @@
 package com.wiseduck.squadbuilder.feature.home
 
 import androidx.compose.runtime.Immutable
-import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.core.model.Placement
 import kotlinx.collections.immutable.ImmutableList
 import java.time.Instant
@@ -28,41 +27,6 @@ data class UpcomingMatch(
     val opponent: String?,
     val assignedCounts: ImmutableList<Int>? = null,
 )
-
-/** 후보: 팀별 라인업 목록에서 경기 일시가 있는 것. */
-data class UpcomingCandidate(
-    val teamId: Int,
-    val teamName: String,
-    val formationId: Int,
-    val formationName: String,
-    val matchInfo: MatchInfo?,
-)
-
-/**
- * 오늘(기기 시간대) 0시 이후 경기 중 가장 가까운 것. 오늘 경기는 이미 시작했어도 D-DAY로 남긴다.
- * 같은 시각이면 라인업 id가 작은 것(먼저 만든 것)을 고른다.
- */
-fun pickUpcomingMatch(
-    candidates: List<UpcomingCandidate>,
-    today: LocalDate,
-    zone: ZoneId,
-): UpcomingMatch? {
-    val startOfToday = today.atStartOfDay(zone).toInstant().toEpochMilli()
-    return candidates
-        .mapNotNull { c -> c.matchInfo?.matchAtMillis?.takeIf { it >= startOfToday }?.let { c to it } }
-        .minWithOrNull(compareBy<Pair<UpcomingCandidate, Long>> { it.second }.thenBy { it.first.formationId })
-        ?.let { (c, at) ->
-            UpcomingMatch(
-                teamId = c.teamId,
-                teamName = c.teamName,
-                formationId = c.formationId,
-                formationName = c.formationName,
-                matchAtMillis = at,
-                place = c.matchInfo?.place?.takeIf { it.isNotBlank() },
-                opponent = c.matchInfo?.opponent?.takeIf { it.isNotBlank() },
-            )
-        }
-}
 
 /** 경기일까지 남은 날 수. 0이면 오늘(D-DAY). */
 fun daysUntil(matchAtMillis: Long, today: LocalDate, zone: ZoneId): Long =

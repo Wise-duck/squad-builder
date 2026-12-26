@@ -42,8 +42,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.ZoneId
 
 class HomePresenter @AssistedInject constructor(
     @Assisted private val navigator: Navigator,
@@ -85,45 +83,48 @@ class HomePresenter @AssistedInject constructor(
         var isTeamPickerVisible by rememberRetained { mutableStateOf(false) }
         var upcomingMatch by rememberRetained { mutableStateOf<UpcomingMatch?>(null) }
 
-        // 가장 가까운 경기 하나만 상세를 불러와 쿼터별 진행률을 계산한다
-        suspend fun loadUpcomingMatch(candidates: List<UpcomingCandidate>) {
-            val zone = ZoneId.systemDefault()
-            val picked = pickUpcomingMatch(candidates, LocalDate.now(zone), zone)
-            if (picked == null) {
-                upcomingMatch = null
-                return
-            }
-            val counts = formationRepository.getFormationDetail(picked.formationId).getOrNull()
-                ?.let { detail -> assignedCountsByQuarter(detail.placements).toPersistentList() }
-            upcomingMatch = picked.copy(assignedCounts = counts)
+        suspend fun loadUpcomingMatch() {
+            formationRepository.getUpcomingFormation()
+                .onSuccess { formation ->
+                    upcomingMatch = formation?.let {
+                        val detail = formationRepository.getFormationDetail(it.formationId).getOrNull()
+                        UpcomingMatch(
+                            teamId = it.teamId,
+                            teamName = it.teamName,
+                            formationId = it.formationId,
+                            formationName = it.name,
+                            matchAtMillis = it.matchAtMillis,
+                            place = it.place,
+                            opponent = it.opponent,
+                            assignedCounts = detail?.let { d -> assignedCountsByQuarter(d.placements).toPersistentList() },
+                        )
+                    }
+                }
+                .onFailure { exception -> handleException(exception, onError = {}) }
         }
 
-        // 팀 행 부가 정보: 팀은 최대 3개라 팀별 선수·라인업 목록을 동시에 불러와도 요청이 많지 않다
+        // 팀 행 부가 정보: 팀 수가 적어서 팀별 선수 목록과 최근 라인업을 동시에 불러와도 요청이 많지 않다
         suspend fun loadTeamSummaries(targets: List<Team>) = coroutineScope {
             val results = targets.map { team ->
                 async {
                     val players = async { playerRepository.getTeamPlayers(team.teamId).getOrNull() }
-                    val lineups = async { formationRepository.getFormationList(team.teamId).getOrNull() }
+                    val latestLineup = async {
+                        formationRepository.getFormationPage(team.teamId, page = 0, size = 1).getOrNull()
+                    }
                     val playerList = players.await()
-                    val lineupList = lineups.await()
-                    val summary = if (playerList == null || lineupList == null) {
+                    val lineupPage = latestLineup.await()
+                    if (playerList == null || lineupPage == null) {
                         null
                     } else {
                         team.teamId to TeamSummary(
                             playerCount = playerList.size,
-                            lineupCount = lineupList.size,
-                            latestFormationAt = lineupList.maxOfOrNull { it.createdAt },
+                            lineupCount = lineupPage.totalCount,
+                            latestFormationAt = lineupPage.items.firstOrNull()?.createdAt,
                         )
                     }
-                    // 같은 목록에 경기 정보가 들어 있어서 다가오는 경기 후보도 여기서 모은다
-                    val candidates = lineupList.orEmpty().map { item ->
-                        UpcomingCandidate(team.teamId, team.name, item.formationId, item.name, item.matchInfo)
-                    }
-                    summary to candidates
                 }
             }.awaitAll()
-            teamSummaries = results.mapNotNull { it.first }.toMap().toPersistentMap()
-            if (featureFlags.matchSchedule) loadUpcomingMatch(results.flatMap { it.second })
+            teamSummaries = results.filterNotNull().toMap().toPersistentMap()
         }
 
         fun openNewLineup(team: Team) {
@@ -146,7 +147,10 @@ class HomePresenter @AssistedInject constructor(
                         teams = teamModels.sortedByDescending { it.createdAt }.toPersistentList()
                         launch {
                             try {
-                                loadTeamSummaries(teamModels)
+                                coroutineScope {
+                                    if (featureFlags.matchSchedule) launch { loadUpcomingMatch() }
+                                    loadTeamSummaries(teamModels)
+                                }
                             } finally {
                                 teamsLoadedForLogin = forLogin
                             }
@@ -162,15 +166,14 @@ class HomePresenter @AssistedInject constructor(
 
         suspend fun createTeam(teamName: String) {
             teamRepository.createTeam(teamName)
-                .onSuccess { teamModel ->
-                    teamRepository.getTeams()
-                        .onSuccess { updatedTeamList ->
-                            teams = updatedTeamList.sortedByDescending { it.createdAt }.toPersistentList()
-                            loadTeamSummaries(updatedTeamList)
-                        }
-                        .onFailure { exception ->
-                            handleException(exception, onError = { sideEffect = HomeSideEffect.ShowToast(it) })
-                        }
+                .onSuccess { team ->
+                    teams = (teams + team).sortedByDescending { it.createdAt }.toPersistentList()
+                    teamSummaries = teamSummaries.put(
+                        team.teamId,
+                        TeamSummary(playerCount = 0, lineupCount = 0, latestFormationAt = null),
+                    )
+                    isTeamCreateSheetVisible = false
+                    navigator.goTo(TeamDetailScreen(teamId = team.teamId, teamName = team.name, playerCount = 0))
                 }
                 .onFailure { exception ->
                     handleException(exception, onError = { sideEffect = HomeSideEffect.ShowToast(it) })
@@ -200,14 +203,14 @@ class HomePresenter @AssistedInject constructor(
                         return
                     }
 
-                    if (teams.size >= 3) {
-                        sideEffect = HomeSideEffect.ShowToast(UiText.StringResource(R.string.team_limit_reached))
+                    if (teams.size >= MAX_TEAMS) {
+                        sideEffect = HomeSideEffect.ShowToast(UiText.StringResource(R.string.team_limit_reached, MAX_TEAMS))
                         return
                     }
 
-                    isTeamCreateSheetVisible = false
+                    if (isLoading) return
+                    isLoading = true
                     scope.launch {
-                        isLoading = true
                         createTeam(event.teamName)
                         isLoading = false
                     }
@@ -230,7 +233,10 @@ class HomePresenter @AssistedInject constructor(
                 HomeUiEvent.OnAddTeamClick -> {
                     when {
                         !isLoggedIn -> navigator.goTo(LoginScreen)
-                        teams.size >= 3 -> sideEffect = HomeSideEffect.ShowToast(UiText.StringResource(R.string.team_limit_reached))
+                        teams.size >= MAX_TEAMS -> {
+                            sideEffect = HomeSideEffect.ShowToast(UiText.StringResource(R.string.team_limit_reached, MAX_TEAMS))
+                        }
+
                         else -> isTeamCreateSheetVisible = true
                     }
                 }

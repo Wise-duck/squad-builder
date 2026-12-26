@@ -12,16 +12,21 @@ import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.common.di.AdmobBannerId
+import com.wiseduck.squadbuilder.core.common.utils.UiText
 import com.wiseduck.squadbuilder.core.common.utils.handleException
 import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
+import com.wiseduck.squadbuilder.feature.edit.R
 import com.wiseduck.squadbuilder.feature.screens.PlayerScreen
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.components.ActivityRetainedComponent
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.launch
 
@@ -53,7 +58,14 @@ class PlayerPresenter @AssistedInject constructor(
         var isInitialLoading by rememberRetained { mutableStateOf(screen.playerCount != 0) }
         var searchQuery by rememberRetained { mutableStateOf("") }
         var positionFilter by rememberRetained { mutableStateOf<String?>(null) }
-        var playerToDelete by rememberRetained { mutableStateOf<TeamPlayer?>(null) }
+        var playersToDelete by rememberRetained { mutableStateOf<ImmutableList<TeamPlayer>>(persistentListOf()) }
+        var isSelecting by rememberRetained { mutableStateOf(false) }
+        var selectedPlayerIds by rememberRetained { mutableStateOf<ImmutableSet<Int>>(persistentSetOf()) }
+
+        fun endSelection() {
+            isSelecting = false
+            selectedPlayerIds = persistentSetOf()
+        }
 
         LaunchedEffect(Unit) {
             playerRepository.getTeamPlayers(teamId = screen.teamId)
@@ -66,8 +78,8 @@ class PlayerPresenter @AssistedInject constructor(
             isInitialLoading = false
         }
 
-        suspend fun createPlayer(teamId: Int, name: String, position: String, backNumber: Int) {
-            playerRepository.createTeamPlayer(teamId, name, position, backNumber)
+        suspend fun createPlayer(teamId: Int, name: String, position: String, backNumber: Int?, isGuest: Boolean) {
+            playerRepository.createTeamPlayer(teamId, name, position, backNumber, isGuest)
                 .onSuccess {
                     isShowPlayerCreationSection = false
                     players = players.add(it)
@@ -77,18 +89,36 @@ class PlayerPresenter @AssistedInject constructor(
                 }
         }
 
-        suspend fun deletePlayer(teamId: Int, playerId: Int) {
-            playerRepository.deleteTeamPlayer(teamId, playerId)
+        suspend fun deletePlayers(teamId: Int, playerIds: List<Int>) {
+            val singlePlayer = players.singleOrNull { it.id in playerIds }
+            playerRepository.deleteTeamPlayers(teamId, playerIds)
                 .onSuccess {
-                    players = players.mutate { list -> list.removeIf { it.id == playerId } }
+                    sideEffect = PlayerSideEffect.ShowToast(
+                        if (singlePlayer != null) {
+                            UiText.StringResource(R.string.players_deleted_one, singlePlayer.name)
+                        } else {
+                            UiText.StringResource(R.string.players_deleted_many, playerIds.size)
+                        },
+                    )
+                    players = players.mutate { list -> list.removeIf { it.id in playerIds } }
+                    if (positionFilter != null && players.none { it.rosterGroup == positionFilter }) positionFilter = null
                     currentEditingPlayerId = null
+                    endSelection()
                 }
                 .onFailure { exception ->
-                    handleException(exception, onError = { sideEffect = PlayerSideEffect.ShowToast(it) })
+                    handleException(
+                        exception,
+                        onError = { sideEffect = PlayerSideEffect.ShowToast(UiText.StringResource(R.string.players_delete_failed)) },
+                    )
+                    playerRepository.getTeamPlayers(teamId).onSuccess {
+                        players = it.toPersistentList()
+                        selectedPlayerIds = selectedPlayerIds.keepExisting(players)
+                        if (players.isEmpty()) endSelection()
+                    }
                 }
         }
 
-        suspend fun editPlayer(teamId: Int, name: String, position: String, backNumber: Int) {
+        suspend fun editPlayer(teamId: Int, name: String, position: String, backNumber: Int?) {
             playerRepository.updateTeamPlayer(
                 teamId = teamId,
                 playerId = currentEditingPlayerId!!,
@@ -116,7 +146,7 @@ class PlayerPresenter @AssistedInject constructor(
                 }
 
                 is PlayerUiEvent.OnBackClick -> {
-                    navigator.pop()
+                    if (isSelecting) endSelection() else navigator.pop()
                 }
 
                 is PlayerUiEvent.OnPlayerCreationClick -> {
@@ -131,17 +161,37 @@ class PlayerPresenter @AssistedInject constructor(
                 is PlayerUiEvent.OnPlayerCreationConfirmClick -> {
                     scope.launch {
                         isLoading = true
-                        createPlayer(screen.teamId, event.name, event.position, event.backNumber)
+                        createPlayer(screen.teamId, event.name, event.position, event.backNumber, event.isGuest)
                         isLoading = false
                     }
                 }
 
                 is PlayerUiEvent.OnPlayerDeleteRequest -> {
-                    playerToDelete = players.firstOrNull { it.id == event.playerId }
+                    playersToDelete = players.filter { it.id == event.playerId }.toPersistentList()
+                }
+
+                PlayerUiEvent.OnDeleteSelectedClick -> {
+                    playersToDelete = players.filter { it.id in selectedPlayerIds }.toPersistentList()
+                }
+
+                PlayerUiEvent.OnSelectPlayersClick -> {
+                    isSelecting = true
+                }
+
+                PlayerUiEvent.OnCancelSelectionClick -> {
+                    endSelection()
+                }
+
+                PlayerUiEvent.OnToggleAllPlayersClick -> {
+                    selectedPlayerIds = selectedPlayerIds.toggledAll(players.filterRoster(searchQuery, positionFilter))
+                }
+
+                is PlayerUiEvent.OnPlayerToggle -> {
+                    selectedPlayerIds = selectedPlayerIds.toggled(event.playerId)
                 }
 
                 PlayerUiEvent.OnDismissDeleteDialog -> {
-                    playerToDelete = null
+                    playersToDelete = persistentListOf()
                 }
 
                 is PlayerUiEvent.OnSearchQueryChange -> {
@@ -152,11 +202,12 @@ class PlayerPresenter @AssistedInject constructor(
                     positionFilter = event.position
                 }
 
-                is PlayerUiEvent.OnPlayerDeleteClick -> {
-                    playerToDelete = null
+                PlayerUiEvent.OnPlayersDeleteConfirm -> {
+                    val playerIds = playersToDelete.map { it.id }
+                    playersToDelete = persistentListOf()
                     scope.launch {
                         isLoading = true
-                        deletePlayer(screen.teamId, event.playerId)
+                        deletePlayers(screen.teamId, playerIds)
                         isLoading = false
                     }
                 }
@@ -190,7 +241,9 @@ class PlayerPresenter @AssistedInject constructor(
             players = players,
             searchQuery = searchQuery,
             positionFilter = positionFilter,
-            playerToDelete = playerToDelete,
+            playersToDelete = playersToDelete,
+            isSelecting = isSelecting,
+            selectedPlayerIds = selectedPlayerIds,
             teamName = teamName,
             isShowPlayerCreationSection = isShowPlayerCreationSection,
             currentEditingPlayerId = currentEditingPlayerId,

@@ -46,6 +46,9 @@ object SquadColorTokens {
 
     val KitGkNumber = Color(0xFF111111)
 
+    /** 용병이 유니폼 위에 입는 조끼 */
+    val KitGuestVest = Color(0xFFF2F2F4)
+
     val KitTeam1 = Color(0xFF8E4DFF)
 
     val KitTeam2 = Color(0xFFF2F2F4)

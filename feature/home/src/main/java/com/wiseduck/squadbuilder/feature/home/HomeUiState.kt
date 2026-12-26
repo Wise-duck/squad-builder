@@ -14,6 +14,8 @@ import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 
+internal const val MAX_TEAMS = 2
+
 data class HomeUiState(
     val isLoading: Boolean = false,
     /** 처음 들어와 팀 목록과 팀 요약을 아직 받지 못한 상태. 이때는 스켈레톤을 보여준다. */

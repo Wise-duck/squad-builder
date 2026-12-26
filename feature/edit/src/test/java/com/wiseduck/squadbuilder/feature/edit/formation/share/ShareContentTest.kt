@@ -22,13 +22,19 @@ class ShareContentTest {
     )
 
     @Test
-    fun `selection toggles quarters and leaves all-quarters mode`() {
-        val one = ShareSelection.Quarters(persistentSetOf(1))
-        assertEquals(setOf(1, 3), (one.toggle(3) as ShareSelection.Quarters).quarters)
-        assertEquals(emptySet<Int>(), (one.toggle(1) as ShareSelection.Quarters).quarters)
-        assertEquals(setOf(2), (ShareSelection.AllQuarters.toggle(2) as ShareSelection.Quarters).quarters)
-        assertEquals(1, ShareSelection.AllQuarters.imageCount)
-        assertEquals(0, ShareSelection.Quarters(persistentSetOf()).imageCount)
+    fun `all-quarters card and quarters toggle independently`() {
+        val default = ShareSelection()
+        assertEquals(setOf(1, 2, 3, 4), default.quarters)
+        assertEquals(4, default.imageCount)
+
+        val withAll = default.toggleAllQuarters()
+        assertEquals(setOf(1, 2, 3, 4), withAll.quarters)
+        assertEquals(5, withAll.imageCount)
+
+        val withoutThird = withAll.toggle(3)
+        assertEquals(setOf(1, 2, 4), withoutThird.quarters)
+        assertEquals(true, withoutThird.isAllQuartersOn)
+        assertEquals(0, ShareSelection(persistentSetOf()).imageCount)
     }
 
     @Test
@@ -44,11 +50,10 @@ class ShareContentTest {
     }
 
     @Test
-    fun `builds roster order, bench and referee per quarter`() {
+    fun `builds roster order and referee per quarter`() {
         val gk = player(1, "박서준", 1, "GK")
         val df = player(2, "김도윤", 2, "DF")
         val fw = player(3, "한유찬", 9, "FW")
-        val sub = player(4, "서준혁", 13, "DF")
         val content = buildShareContent(
             teamName = "FC 와이즈덕",
             formationName = "12/20 vs 강남",
@@ -60,7 +65,6 @@ class ShareContentTest {
                     placement(4, null, 1, 0.84f, 0.79f),
                 ),
             ),
-            roster = listOf(sub, fw, gk, df),
             referees = mapOf(1 to "장건우"),
         )
 
@@ -68,9 +72,9 @@ class ShareContentTest {
         assertEquals(4, content.quarters.size)
         assertEquals(listOf("박서준", "김도윤", "한유찬"), q1.players.map { it.name })
         assertEquals(listOf("GK", "DF", "FW"), q1.players.map { it.position })
-        assertEquals(listOf("서준혁"), q1.bench)
+        assertEquals(listOf("GK", "LB", "ST"), q1.players.map { it.slot })
         assertEquals("장건우", q1.referee)
-        assertEquals(listOf("박서준", "김도윤", "한유찬", "서준혁"), content.quarters[1].bench)
+        assertEquals("", content.quarters[1].referee)
     }
 
     @Test

@@ -38,6 +38,7 @@ private class KitPaths(body: String, cuffs: String, collar: String) {
 private val FieldKit by lazy {
     KitPaths(SquadKitPaths.Shirt.Body, SquadKitPaths.Shirt.Cuffs, SquadKitPaths.Shirt.Collar)
 }
+private val GuestVest by lazy { PathParser().parsePathString(SquadKitPaths.Vest.Body).toPath() }
 private val GoalkeeperKit by lazy {
     KitPaths(SquadKitPaths.ShirtGk.Body, SquadKitPaths.ShirtGk.Cuffs, SquadKitPaths.ShirtGk.Collar)
 }
@@ -70,13 +71,18 @@ fun KitShirt(
     kitColor: Color = if (isGoalkeeper) SquadColorTokens.KitGk else SquadColorTokens.KitField,
     numberColor: Color = if (isGoalkeeper) SquadColorTokens.KitGkNumber else SquadColorTokens.KitFieldNumber,
     castShadow: Boolean = false,
+    isGuest: Boolean = false,
 ) {
     val textMeasurer = rememberTextMeasurer()
     val numberStyle = SquadBuilderTheme.typography.numberBold
 
     Canvas(
         modifier = modifier.semantics {
-            contentDescription = if (number.isNullOrBlank()) "유니폼" else "등번호 $number"
+            contentDescription = when {
+                isGuest -> "용병 유니폼"
+                number.isNullOrBlank() -> "유니폼"
+                else -> "등번호 $number"
+            }
         },
     ) {
         val kit = if (isGoalkeeper) GoalkeeperKit else FieldKit
@@ -87,14 +93,18 @@ fun KitShirt(
             }
             drawPath(kit.body, kitColor)
             drawPath(kit.cuffs, CuffShade)
-            drawPath(
-                path = kit.collar,
-                color = CollarShade,
-                style = Stroke(width = COLLAR_STROKE, cap = StrokeCap.Round),
-            )
+            if (isGuest) {
+                drawPath(GuestVest, SquadColorTokens.KitGuestVest)
+            } else {
+                drawPath(
+                    path = kit.collar,
+                    color = CollarShade,
+                    style = Stroke(width = COLLAR_STROKE, cap = StrokeCap.Round),
+                )
+            }
         }
 
-        if (!number.isNullOrBlank()) {
+        if (!isGuest && !number.isNullOrBlank()) {
             val unit = size.minDimension / SquadKitPaths.VIEWPORT
             val fontPx = unit * if (number.length > 1) NUMBER_SIZE_TWO_DIGITS else NUMBER_SIZE_ONE_DIGIT
             val layout = textMeasurer.measure(
@@ -172,6 +182,8 @@ private fun KitShirtPreview() {
             KitShirt(number = "10", modifier = Modifier.size(34.dp))
             KitShirt(number = "1", isGoalkeeper = true, modifier = Modifier.size(34.dp))
             KitShirt(number = "7", kitColor = Color(0xFF2F6BFF), modifier = Modifier.size(34.dp))
+            KitShirt(number = null, isGuest = true, modifier = Modifier.size(34.dp))
+            KitShirt(number = null, isGoalkeeper = true, isGuest = true, modifier = Modifier.size(34.dp))
             EmptyKitSlot(modifier = Modifier.size(34.dp))
             KitShirt(number = "23", modifier = Modifier.size(72.dp))
         }

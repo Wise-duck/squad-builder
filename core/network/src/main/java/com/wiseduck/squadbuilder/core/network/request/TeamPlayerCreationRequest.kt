@@ -10,5 +10,7 @@ data class TeamPlayerCreationRequest(
     @SerialName("position")
     val position: String,
     @SerialName("backNumber")
-    val backNumber: Int,
+    val backNumber: Int?,
+    @SerialName("guest")
+    val guest: Boolean,
 )

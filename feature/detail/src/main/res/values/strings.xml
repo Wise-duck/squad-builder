@@ -5,12 +5,14 @@
     <string name="team_detail_new_lineup">새 라인업</string>
     <string name="team_detail_manage_players">선수 관리</string>
     <string name="team_detail_lineup_section">라인업 %d</string>
+    <string name="team_detail_lineup_opponent">vs %s</string>
     <string name="team_detail_register_players">선수 등록하기</string>
     <string name="team_detail_no_players_title">먼저 선수를 등록해 주세요</string>
     <string name="team_detail_no_players_description">선수가 있어야 쿼터별 라인업을 짤 수 있어요</string>
     <string name="team_detail_no_lineups_title">첫 라인업을 만들어 보세요</string>
     <string name="team_detail_no_lineups_description">쿼터별로 선수를 배치하고 저장하면\n여기에 썸네일로 모여요</string>
     <string name="team_detail_error">정보를 불러오지 못했어요</string>
+    <string name="team_detail_load_more_failed">라인업을 더 불러오지 못했어요</string>
     <string name="team_detail_retry">다시 시도</string>
     <string name="team_detail_more_description">더보기</string>
     <string name="team_detail_delete">팀 삭제</string>
@@ -19,4 +21,14 @@
     <string name="team_detail_delete_confirm">삭제</string>
     <string name="team_detail_delete_cancel">취소</string>
     <string name="team_detail_delete_failed">팀을 삭제하지 못했어요</string>
+    <string name="team_detail_select">선택</string>
+    <string name="team_detail_select_all">전체 선택</string>
+    <string name="team_detail_deselect_all">전체 해제</string>
+    <string name="team_detail_select_cancel">취소</string>
+    <string name="team_detail_delete_lineups">%d개 삭제</string>
+    <string name="team_detail_delete_lineup_title">라인업을 삭제할까요?</string>
+    <string name="team_detail_delete_lineups_title">라인업 %d개를 삭제할까요?</string>
+    <string name="team_detail_delete_lineups_description">지우면 되돌릴 수 없어요.</string>
+    <string name="team_detail_lineups_deleted">라인업 %d개를 삭제했어요</string>
+    <string name="team_detail_delete_lineups_failed">라인업 %d개를 삭제하지 못했어요</string>
 </resources>

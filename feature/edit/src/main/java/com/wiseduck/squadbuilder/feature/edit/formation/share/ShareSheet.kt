@@ -90,7 +90,7 @@ private val KakaoYellow = SquadColorTokens.BrandKakao
 private val KakaoText = Color(0xFF191600)
 
 /**
- * 공유 화면(전체 화면). 위에서 실제 공유될 카드를 미리 보고, 쿼터 토글 또는 4쿼터 모아보기를 고른다.
+ * 공유 화면(전체 화면). 위에서 실제 공유될 카드를 미리 보고, 쿼터별 카드와 4쿼터 모아보기를 각각 켜고 끈다.
  * 캡처는 보드가 아니라 공유 카드만 화면에 보이지 않게 그려서 하므로 편집용 UI가 찍히지 않는다.
  *
  * @param exportTarget null이 아니면 캡처를 시작한다. 끝나면 [onExported]로 캐시 파일 경로를 넘긴다.
@@ -101,16 +101,14 @@ fun ShareSheet(
     selection: ShareSelection,
     exportTarget: ShareTarget?,
     onToggleQuarter: (Int) -> Unit,
-    onSelectAllQuarters: () -> Unit,
+    onToggleAllQuarters: () -> Unit,
     onExport: (ShareTarget) -> Unit,
     onExported: (ShareTarget, List<String>) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    val cards: List<QuarterShareCard?> = when (selection) {
-        ShareSelection.AllQuarters -> listOf(null)
-        is ShareSelection.Quarters -> selection.quarters.mapNotNull { q -> content.quarters.firstOrNull { it.quarter == q } }
-    }
+    val quarterCards = content.quarters.filter { it.quarter in selection.quarters }
+    val cards: List<QuarterShareCard?> = if (selection.isAllQuartersOn) listOf(null) + quarterCards else quarterCards
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
             onExport(ShareTarget.GALLERY)
@@ -151,7 +149,7 @@ fun ShareSheet(
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                     SharePreview(content = content, cards = cards, modifier = Modifier.weight(1f, fill = false))
 
-                    ShareOptions(selection = selection, onToggleQuarter = onToggleQuarter, onSelectAllQuarters = onSelectAllQuarters)
+                    ShareOptions(selection = selection, onToggleQuarter = onToggleQuarter, onToggleAllQuarters = onToggleAllQuarters)
                 }
 
                 Row(
@@ -319,9 +317,8 @@ private fun CardFor(content: ShareContent, card: QuarterShareCard?) {
 private fun ShareOptions(
     selection: ShareSelection,
     onToggleQuarter: (Int) -> Unit,
-    onSelectAllQuarters: () -> Unit,
+    onToggleAllQuarters: () -> Unit,
 ) {
-    val selectedQuarters = (selection as? ShareSelection.Quarters)?.quarters.orEmpty()
     // 쿼터 칩은 가운데 정렬. 화면이 좁아 넘치면 가로로 스크롤된다
     Row(
         modifier = Modifier
@@ -333,16 +330,16 @@ private fun ShareOptions(
         for (quarter in 1..4) {
             SquadPill(
                 text = stringResource(R.string.share_option_quarter, quarter),
-                selected = quarter in selectedQuarters,
+                selected = quarter in selection.quarters,
                 role = Role.Checkbox,
                 onClick = { onToggleQuarter(quarter) },
             )
         }
         SquadPill(
             text = stringResource(R.string.share_option_all),
-            selected = selection == ShareSelection.AllQuarters,
-            role = Role.RadioButton,
-            onClick = onSelectAllQuarters,
+            selected = selection.isAllQuartersOn,
+            role = Role.Checkbox,
+            onClick = onToggleAllQuarters,
         )
     }
 }
@@ -402,5 +399,13 @@ private fun SharePreviewMultiplePreview() {
 private fun PageDotsPreview() {
     SquadBuilderTheme {
         PageDots(pageCount = 4, currentPage = 1, modifier = Modifier.padding(16.dp))
+    }
+}
+
+@Preview(widthDp = 360, showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun ShareOptionsPreview() {
+    SquadBuilderTheme {
+        ShareOptions(selection = ShareSelection(isAllQuartersOn = true), onToggleQuarter = {}, onToggleAllQuarters = {})
     }
 }

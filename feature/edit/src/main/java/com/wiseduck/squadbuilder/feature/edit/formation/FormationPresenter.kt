@@ -23,9 +23,10 @@ import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RecentFormationRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RecentShareRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RemoteConfigRepository
-import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
 import com.wiseduck.squadbuilder.core.model.MatchInfo
+import com.wiseduck.squadbuilder.core.model.Page
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.RecentSharedLineup
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
@@ -41,8 +42,6 @@ import com.wiseduck.squadbuilder.feature.edit.formation.data.mergeWithDefaultSlo
 import com.wiseduck.squadbuilder.feature.edit.formation.data.nextSlotToFill
 import com.wiseduck.squadbuilder.feature.edit.formation.data.normalized
 import com.wiseduck.squadbuilder.feature.edit.formation.data.playedQuartersByPlayer
-import com.wiseduck.squadbuilder.feature.edit.formation.data.suggestBalanceSwap
-import com.wiseduck.squadbuilder.feature.edit.formation.data.suggestLineupName
 import com.wiseduck.squadbuilder.feature.edit.formation.data.thumbnailPoints
 import com.wiseduck.squadbuilder.feature.edit.formation.data.toSaveModels
 import com.wiseduck.squadbuilder.feature.edit.formation.data.withPlayerInSlot
@@ -51,6 +50,7 @@ import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareTarget
 import com.wiseduck.squadbuilder.feature.edit.formation.share.buildShareContent
 import com.wiseduck.squadbuilder.feature.edit.formation.share.imageCount
 import com.wiseduck.squadbuilder.feature.edit.formation.share.toggle
+import com.wiseduck.squadbuilder.feature.edit.formation.share.toggleAllQuarters
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import com.wiseduck.squadbuilder.feature.screens.PlayerScreen
 import dagger.assisted.Assisted
@@ -61,12 +61,13 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.mutate
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
-import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class FormationPresenter @AssistedInject constructor(
     @Assisted private val navigator: Navigator,
@@ -99,7 +100,7 @@ class FormationPresenter @AssistedInject constructor(
         var isResetConfirmDialogVisible by rememberRetained { mutableStateOf(false) }
         var isPlayerQuarterStatusVisible by rememberRetained { mutableStateOf(false) }
         var isShareSheetVisible by rememberRetained { mutableStateOf(false) }
-        var shareSelection by rememberRetained { mutableStateOf<ShareSelection>(ShareSelection.Quarters(persistentSetOf(1, 2, 3, 4))) }
+        var shareSelection by rememberRetained { mutableStateOf(ShareSelection()) }
         var shareExportTarget by remember { mutableStateOf<ShareTarget?>(null) }
 
         val teamId = screen.teamId
@@ -108,7 +109,10 @@ class FormationPresenter @AssistedInject constructor(
             mutableStateOf(persistentMapOf<Int, PersistentList<Placement>>())
         }
         var allReferees by rememberRetained { mutableStateOf(persistentMapOf<Int, String>()) }
-        var formationList by rememberRetained { mutableStateOf(persistentListOf<FormationListItem>()) }
+        var formationPage by rememberRetained { mutableStateOf(Page<Formation>()) }
+        val formationList = remember(formationPage) { formationPage.items.toPersistentList() }
+        var isLoadMoreFailed by rememberRetained { mutableStateOf(false) }
+        val formationListMutex = remember { Mutex() }
         var players by rememberRetained { mutableStateOf(persistentListOf<Placement>()) }
         var availablePlayers by rememberRetained { mutableStateOf(persistentListOf<TeamPlayer>()) }
         var isRosterLoaded by rememberRetained { mutableStateOf(false) }
@@ -178,14 +182,25 @@ class FormationPresenter @AssistedInject constructor(
             savedSnapshot = currentSnapshot()
         }
 
-        suspend fun getFormationList() {
-            formationRepository.getFormationList(teamId)
-                .onSuccess { list ->
-                    formationList = list.toPersistentList()
+        suspend fun openFormationList() = formationListMutex.withLock {
+            formationRepository.getFormationPage(teamId, page = 0)
+                .onSuccess {
+                    formationPage = it
+                    isLoadMoreFailed = false
                     isListModalVisible = true
                 }
                 .onFailure { exception ->
                     handleException(exception, onError = { sideEffect = FormationSideEffect.ShowToast(it) })
+                }
+        }
+
+        suspend fun loadMoreFormations() = formationListMutex.withLock {
+            if (!formationPage.hasNext) return@withLock
+            formationRepository.getFormationPage(teamId, formationPage.nextPage(FormationRepository.PAGE_SIZE))
+                .onSuccess { next -> formationPage = formationPage.append(next) { it.formationId } }
+                .onFailure { exception ->
+                    isLoadMoreFailed = true
+                    handleException(exception, onError = {})
                 }
         }
 
@@ -196,7 +211,7 @@ class FormationPresenter @AssistedInject constructor(
 
             return FormationSaveModel(
                 teamId = teamId,
-                name = currentFormationName.trim().ifBlank { suggestLineupName(matchInfo) ?: formationDefaultName },
+                name = currentFormationName.trim().ifBlank { formationDefaultName },
                 placements = allPlacements.toSaveModels(),
                 referees = refereesMap,
                 matchInfo = matchInfo?.normalized().takeIf { isMatchScheduleEnabled },
@@ -209,13 +224,11 @@ class FormationPresenter @AssistedInject constructor(
             formationRepository.createFormation(request)
                 .onSuccess { createdId ->
                     savedSnapshot = saving
-                    sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.success_toast_message))
+                    sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.formation_saved))
                     // 방금 만든 포메이션을 현재 포메이션으로 잡아서, 다시 저장하면 새로 만들지 않고 수정되게 한다
                     currentFormationId = createdId
                     currentFormationName = request.name
                     recentFormationRepository.record(teamId, teamName, createdId, request.name)
-                    formationRepository.getFormationList(teamId)
-                        .onSuccess { list -> formationList = list.toPersistentList() }
                 }
                 .onFailure { exception ->
                     handleException(exception, onError = { sideEffect = FormationSideEffect.ShowToast(it) })
@@ -228,7 +241,7 @@ class FormationPresenter @AssistedInject constructor(
             formationRepository.updateFormation(formationId, request)
                 .onSuccess {
                     savedSnapshot = saving
-                    sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.success_toast_message))
+                    sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.formation_saved))
                     currentFormationName = request.name
                     isMatchInfoEdited = false
                     recentFormationRepository.record(teamId, teamName, formationId, request.name)
@@ -238,13 +251,11 @@ class FormationPresenter @AssistedInject constructor(
                 }
         }
 
-        suspend fun deleteFormation(formationId: Int) {
-            formationRepository.deleteFormation(formationId)
+        suspend fun deleteFormation(formationId: Int) = formationListMutex.withLock {
+            formationRepository.deleteFormations(listOf(formationId))
                 .onSuccess {
-                    sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.success_toast_message))
-                    formationList = formationList.mutate { list ->
-                        list.removeIf { it.formationId == formationId }
-                    }
+                    sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.formation_deleted))
+                    formationPage = formationPage.without(listOf(formationId)) { it.formationId }
                     if (currentFormationId == formationId) {
                         currentFormationId = null
                         currentFormationName = ""
@@ -312,7 +323,6 @@ class FormationPresenter @AssistedInject constructor(
                 is FormationUiEvent.OnQuarterChange,
                 is FormationUiEvent.OnFormationCardClick,
                 FormationUiEvent.OnPitchClick,
-                FormationUiEvent.OnApplyBalanceSwap,
                 FormationUiEvent.OnFormationResetConfirm,
                 -> {
                     selectedBenchPlayerId = null
@@ -351,7 +361,7 @@ class FormationPresenter @AssistedInject constructor(
                 }
 
                 is FormationUiEvent.OnFormationShareClick -> {
-                    shareSelection = ShareSelection.Quarters(persistentSetOf(1, 2, 3, 4))
+                    shareSelection = ShareSelection()
                     isShareSheetVisible = true
                 }
 
@@ -359,8 +369,8 @@ class FormationPresenter @AssistedInject constructor(
                     shareSelection = shareSelection.toggle(event.quarter)
                 }
 
-                FormationUiEvent.OnShareAllQuartersSelect -> {
-                    shareSelection = ShareSelection.AllQuarters
+                FormationUiEvent.OnShareAllQuartersToggle -> {
+                    shareSelection = shareSelection.toggleAllQuarters()
                 }
 
                 is FormationUiEvent.OnShareExportRequest -> {
@@ -435,21 +445,6 @@ class FormationPresenter @AssistedInject constructor(
                     isPlayerQuarterStatusVisible = !isPlayerQuarterStatusVisible
                 }
 
-                FormationUiEvent.OnApplyBalanceSwap -> {
-                    val latest = allPlacements.put(currentQuarter, players)
-                    val swap = suggestBalanceSwap(availablePlayers, latest)
-                    val lineup = swap?.let { latest[it.quarter] }
-                    val slotId = lineup?.firstOrNull { it.playerId == swap.outPlayer.id }?.slotId
-                    if (swap != null && lineup != null && slotId != null) {
-                        val updated = lineup.withPlayerInSlot(slotId, swap.inPlayer)
-                        allPlacements = latest.put(swap.quarter, updated)
-                        if (swap.quarter == currentQuarter) players = updated
-                        sideEffect = FormationSideEffect.ShowToast(
-                            UiText.StringResource(R.string.quarter_status_applied, swap.quarter, swap.inPlayer.name),
-                        )
-                    }
-                }
-
                 FormationUiEvent.OnFormationResetConfirm -> {
                     resetFormation()
                 }
@@ -461,8 +456,18 @@ class FormationPresenter @AssistedInject constructor(
 
                 FormationUiEvent.OnFormationListClick -> {
                     scope.launch {
-                        getFormationList()
+                        openFormationList()
                     }
+                }
+
+                FormationUiEvent.OnLoadMoreFormations -> {
+                    scope.launch {
+                        loadMoreFormations()
+                    }
+                }
+
+                FormationUiEvent.OnRetryLoadMoreClick -> {
+                    isLoadMoreFailed = false
                 }
 
                 is FormationUiEvent.OnFormationCardClick -> {
@@ -535,25 +540,7 @@ class FormationPresenter @AssistedInject constructor(
                     val initialPos = draggedPlayerInitialPosition
 
                     if (draggedPlayer != null && initialPos != null) {
-                        val overlappedPlayer =
-                            players.firstOrNull { otherPlayer ->
-                                if (otherPlayer.slotId == draggedPlayer.slotId) {
-                                    false
-                                } else {
-                                    val draggedLeft = draggedPlayer.coordX - event.relativeChipWidth / 2
-                                    val draggedRight = draggedPlayer.coordX + event.relativeChipWidth / 2
-                                    val draggedTop = draggedPlayer.coordY - event.relativeChipHeight / 2
-                                    val draggedBottom = draggedPlayer.coordY + event.relativeChipHeight / 2
-
-                                    val otherLeft = otherPlayer.coordX - event.relativeChipWidth / 2
-                                    val otherRight = otherPlayer.coordX + event.relativeChipWidth / 2
-                                    val otherTop = otherPlayer.coordY - event.relativeChipHeight / 2
-                                    val otherBottom = otherPlayer.coordY + event.relativeChipHeight / 2
-
-                                    draggedLeft < otherRight && draggedRight > otherLeft &&
-                                        draggedTop < otherBottom && draggedBottom > otherTop
-                                }
-                            }
+                        val overlappedPlayer = players.find { it.slotId == event.swapTargetSlotId }
 
                         players = players.mutate { list ->
                             if (overlappedPlayer != null) {
@@ -663,20 +650,15 @@ class FormationPresenter @AssistedInject constructor(
             playedQuartersByPlayer(allPlacements.put(currentQuarter, players))
         }
 
-        val balanceSwap = remember(allPlacements, players, currentQuarter, availablePlayers) {
-            suggestBalanceSwap(availablePlayers, allPlacements.put(currentQuarter, players))
-        }
-
         val shareContent =
-            remember(isShareSheetVisible, allPlacements, players, currentQuarter, availablePlayers, allReferees, currentFormationName, matchInfo) {
+            remember(isShareSheetVisible, allPlacements, players, currentQuarter, allReferees, currentFormationName, matchInfo) {
                 if (!isShareSheetVisible) {
                     null
                 } else {
                     buildShareContent(
                         teamName = teamName,
-                        formationName = currentFormationName.ifBlank { suggestLineupName(matchInfo) ?: formationDefaultName },
+                        formationName = currentFormationName.ifBlank { formationDefaultName },
                         placementsByQuarter = allPlacements.put(currentQuarter, players),
-                        roster = availablePlayers,
                         referees = allReferees,
                     ).copy(matchInfo = matchInfo?.normalized().takeIf { isMatchScheduleEnabled })
                 }
@@ -697,11 +679,12 @@ class FormationPresenter @AssistedInject constructor(
             currentQuarter = currentQuarter,
             allReferees = allReferees,
             formationList = formationList,
+            hasMoreFormations = formationPage.hasNext,
+            isLoadMoreFailed = isLoadMoreFailed,
             isListModalVisible = isListModalVisible,
             isPlayerQuarterStatusVisible = isPlayerQuarterStatusVisible,
             roster = availablePlayers,
             isRosterLoaded = isRosterLoaded,
-            balanceSwap = balanceSwap,
             players = players,
             playedQuarters = playedQuarters,
             assignedCountByQuarter = assignedCountByQuarter,
@@ -718,7 +701,6 @@ class FormationPresenter @AssistedInject constructor(
             deleteConfirmationState = deleteConfirmationState,
             isMatchScheduleEnabled = isMatchScheduleEnabled,
             matchInfo = matchInfo,
-            lineupNameSuggestion = suggestLineupName(matchInfo),
             isMatchInfoSheetVisible = isMatchInfoSheetVisible,
             shareSheet = shareContent?.let { ShareSheetUiState(it, shareSelection, shareExportTarget) },
             sideEffect = sideEffect,

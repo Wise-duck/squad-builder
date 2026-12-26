@@ -1,17 +1,21 @@
 package com.wiseduck.squadbuilder.core.data.impl.mapper
 
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.core.model.FormationDetail
-import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.MatchInfo
+import com.wiseduck.squadbuilder.core.model.Page
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.Team
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
+import com.wiseduck.squadbuilder.core.model.UpcomingFormation
 import com.wiseduck.squadbuilder.core.network.response.FormationDetailResponse
-import com.wiseduck.squadbuilder.core.network.response.FormationListItemResponse
+import com.wiseduck.squadbuilder.core.network.response.FormationResponse
+import com.wiseduck.squadbuilder.core.network.response.PageResponse
 import com.wiseduck.squadbuilder.core.network.response.PlacementResponse
 import com.wiseduck.squadbuilder.core.network.response.TeamPlayerResponse
 import com.wiseduck.squadbuilder.core.network.response.TeamResponse
+import com.wiseduck.squadbuilder.core.network.response.UpcomingFormationResponse
 import java.time.Instant
 
 internal fun TeamResponse.toModel(): Team {
@@ -31,16 +35,37 @@ internal fun TeamPlayerResponse.toModel(): TeamPlayer {
         name = name,
         backNumber = number,
         position = position,
+        isGuest = guest,
     )
 }
 
-internal fun FormationListItemResponse.toModel(): FormationListItem {
-    return FormationListItem(
+internal fun FormationResponse.toModel(): Formation {
+    return Formation(
         formationId = formationId,
         name = name,
         createdAt = createdAt,
         thumbnail = thumbnail.map { PitchPoint(x = it.coordX / COORD_SCALE, y = it.coordY / COORD_SCALE) },
         matchInfo = toMatchInfo(matchAt, matchPlace, opponent),
+    )
+}
+
+internal fun PageResponse<FormationResponse>.toModel(): Page<Formation> {
+    return Page(
+        items = content.map { it.toModel() },
+        totalCount = totalCount,
+        hasNext = hasNext,
+    )
+}
+
+internal fun UpcomingFormationResponse.toModel(): UpcomingFormation {
+    return UpcomingFormation(
+        teamId = teamId,
+        teamName = teamName,
+        formationId = formationId,
+        name = name,
+        matchAtMillis = Instant.parse(matchAt).toEpochMilli(),
+        place = matchPlace?.takeIf { it.isNotBlank() },
+        opponent = opponent?.takeIf { it.isNotBlank() },
     )
 }
 
@@ -50,10 +75,11 @@ internal fun PlacementResponse.toModel(): Placement {
         playerId = playerId,
         playerName = playerName,
         playerPosition = playerPosition,
-        playerBackNumber = playerBackNumber.toString(),
+        playerBackNumber = playerBackNumber?.toString().orEmpty(),
         quarter = quarter,
         coordX = coordX / COORD_SCALE,
         coordY = coordY / COORD_SCALE,
+        isGuest = playerGuest,
     )
 }
 

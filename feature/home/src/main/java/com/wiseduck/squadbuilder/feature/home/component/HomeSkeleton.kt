@@ -18,8 +18,7 @@ import com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerProv
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.ui.component.skeleton.ListRowSkeleton
-
-private const val SKELETON_TEAM_COUNT = 3
+import com.wiseduck.squadbuilder.feature.home.MAX_TEAMS
 
 /** 홈 첫 로딩 스켈레톤. [showTopCard]면 다가오는 경기 카드 자리도 채운다. */
 @Composable
@@ -52,7 +51,7 @@ internal fun HomeSkeleton(
                 ),
                 widthFraction = 0.25f,
             )
-            repeat(SKELETON_TEAM_COUNT) {
+            repeat(MAX_TEAMS) {
                 ListRowSkeleton(leadingSize = 44.dp)
             }
         }

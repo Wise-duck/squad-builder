@@ -94,4 +94,36 @@ class SlotAssignmentTest {
 
     private fun benchPlayer(id: Int, position: String) =
         TeamPlayer(id = id, teamId = 1, name = "P$id", backNumber = id, position = position)
+
+    @Test
+    fun `does not swap with a player in the neighboring position`() {
+        val placements = listOf(
+            slot(1, 10).copy(coordX = 0.32f),
+            slot(2, 20).copy(coordX = 0.50f),
+        )
+
+        assertNull(placements.swapTargetFor(slotId = 1, rangeX = 24f / 304f, rangeY = 24f / 400f))
+    }
+
+    @Test
+    fun `swaps with the closest player when dropped on top`() {
+        val placements = listOf(
+            slot(1, 10).copy(coordX = 0.50f),
+            slot(2, 20).copy(coordX = 0.56f),
+            slot(3, 30).copy(coordX = 0.48f),
+        )
+
+        assertEquals(3, placements.swapTargetFor(slotId = 1, rangeX = 24f / 304f, rangeY = 24f / 400f))
+    }
+
+    @Test
+    fun `guest mark follows the player in and out of a slot`() {
+        val guest = TeamPlayer(id = 50, teamId = 1, name = "김민수", backNumber = null, position = "FW", isGuest = true)
+        val filled = persistentListOf(slot(1)).withPlayerInSlot(1, guest)
+
+        assertEquals(true, filled[0].isGuest)
+        assertEquals("", filled[0].playerBackNumber)
+        assertEquals(false, filled[0].asEmptySlot().isGuest)
+        assertEquals(false, filled.withPlayerInSlot(1, newPlayer)[0].isGuest)
+    }
 }

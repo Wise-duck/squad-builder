@@ -39,4 +39,14 @@ class PlayerRosterTest {
         assertNull(roster.playerWithSameNumber(10, excludingPlayerId = 3))
         assertNull(roster.playerWithSameNumber(77, excludingPlayerId = null))
     }
+
+    @Test
+    fun `keeps guests in their own group at the end`() {
+        val guest = TeamPlayer(id = 7, teamId = 1, name = "신재원", backNumber = null, position = "MF", isGuest = true)
+        val withGuest = listOf(guest) + roster
+
+        assertEquals(listOf("GK", "DF", "MF", "FW", "ST", GUEST_GROUP), withGuest.groupByRosterPosition().map { it.first })
+        assertEquals(listOf(3), withGuest.filterRoster("", "MF").map { it.id })
+        assertEquals(listOf(7), withGuest.filterRoster("", GUEST_GROUP).map { it.id })
+    }
 }

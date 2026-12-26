@@ -4,6 +4,7 @@ import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.mutate
+import kotlin.math.hypot
 
 /**
  * [slotId] 자리에 [player]를 넣는다. 자리에 있던 선수는 벤치로 빠진다(목록에서 사라지고 availablePlayers로 돌아감).
@@ -22,7 +23,8 @@ fun PersistentList<Placement>.withPlayerInSlot(
     list[target] = list[target].copy(
         playerId = player.id,
         playerName = player.name,
-        playerBackNumber = player.backNumber.toString(),
+        playerBackNumber = player.backNumber?.toString().orEmpty(),
+        isGuest = player.isGuest,
     )
 }
 
@@ -30,7 +32,21 @@ fun Placement.asEmptySlot(): Placement = copy(
     playerId = null,
     playerName = EMPTY_SLOT_NAME,
     playerBackNumber = EMPTY_SLOT_NUMBER,
+    isGuest = false,
 )
+
+fun List<Placement>.swapTargetFor(
+    slotId: Int,
+    rangeX: Float,
+    rangeY: Float,
+): Int? {
+    val dragged = find { it.slotId == slotId } ?: return null
+    return filter { it.slotId != slotId }
+        .map { it.slotId to hypot((it.coordX - dragged.coordX) / rangeX, (it.coordY - dragged.coordY) / rangeY) }
+        .filter { (_, distance) -> distance < 1f }
+        .minByOrNull { (_, distance) -> distance }
+        ?.first
+}
 
 fun List<Placement>.nextSlotToFill(
     filledSlotId: Int,

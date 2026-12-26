@@ -4,11 +4,10 @@ import androidx.compose.runtime.Immutable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.wiseduck.squadbuilder.core.common.utils.UiText
-import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
-import com.wiseduck.squadbuilder.feature.edit.formation.data.BalanceSwap
 import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareContent
 import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSelection
 import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareTarget
@@ -30,7 +29,9 @@ data class FormationUiState(
     val isLoading: Boolean = false,
     val currentQuarter: Int = 1,
     val allReferees: PersistentMap<Int, String> = persistentMapOf(),
-    val formationList: ImmutableList<FormationListItem> = persistentListOf(),
+    val formationList: ImmutableList<Formation> = persistentListOf(),
+    val hasMoreFormations: Boolean = false,
+    val isLoadMoreFailed: Boolean = false,
     val isListModalVisible: Boolean = false,
     val players: ImmutableList<Placement> = persistentListOf(),
     /** 선수 id → 이번 경기 출전 쿼터. 피치 칩의 출전 막대에 쓴다. */
@@ -47,15 +48,11 @@ data class FormationUiState(
     /** Remote Config feature_match_schedule. 꺼져 있으면 경기 일정 화면을 모두 숨긴다. */
     val isMatchScheduleEnabled: Boolean = false,
     val matchInfo: MatchInfo? = null,
-    /** 이름 칸 힌트이자, 비워 둔 채 저장할 때 쓸 이름. */
-    val lineupNameSuggestion: String? = null,
     val isMatchInfoSheetVisible: Boolean = false,
     val isPlayerQuarterStatusVisible: Boolean = false,
     /** 팀 전체 선수. 출전 현황 표에 쓴다. */
     val roster: ImmutableList<TeamPlayer> = persistentListOf(),
     val isRosterLoaded: Boolean = true,
-    /** 출전 차이를 줄이는 교체 제안. */
-    val balanceSwap: BalanceSwap? = null,
     val currentFormationId: Int? = null,
     val currentFormationName: String = "",
     val isSaveDialogVisible: Boolean = false,
@@ -96,13 +93,14 @@ sealed interface FormationUiEvent : CircuitUiEvent {
     data object OnSaveBeforeLeaving : FormationUiEvent
     data object OnDismissLeaveDialog : FormationUiEvent
     data object OnFormationListClick : FormationUiEvent
+    data object OnLoadMoreFormations : FormationUiEvent
+    data object OnRetryLoadMoreClick : FormationUiEvent
     data object OnFormationResetClick : FormationUiEvent
     data object OnFormationSaveClick : FormationUiEvent
     data object OnFormationShareClick : FormationUiEvent
     data object OnPlayerQuarterStatusClick : FormationUiEvent
 
     data object OnRegisterPlayersClick : FormationUiEvent
-    data object OnApplyBalanceSwap : FormationUiEvent
 
     data class OnQuarterChange(
         val quarter: Int,
@@ -112,7 +110,7 @@ sealed interface FormationUiEvent : CircuitUiEvent {
         val refereeName: String,
     ) : FormationUiEvent
     data class OnShareQuarterToggle(val quarter: Int) : FormationUiEvent
-    data object OnShareAllQuartersSelect : FormationUiEvent
+    data object OnShareAllQuartersToggle : FormationUiEvent
     data class OnShareExportRequest(val target: ShareTarget) : FormationUiEvent
     data class OnShareExported(val target: ShareTarget, val filePaths: List<String>) : FormationUiEvent
     data object OnDismissShareSheet : FormationUiEvent
@@ -125,7 +123,7 @@ sealed interface FormationUiEvent : CircuitUiEvent {
     data object OnPitchClick : FormationUiEvent
     data class OnPlayerDragStart(val slotId: Int) : FormationUiEvent
     data class OnPlayerDrag(val slotId: Int, val deltaCoordX: Float, val deltaCoordY: Float) : FormationUiEvent
-    data class OnPlayerDragEnd(val slotId: Int, val relativeChipWidth: Float, val relativeChipHeight: Float) : FormationUiEvent
+    data class OnPlayerDragEnd(val slotId: Int, val swapTargetSlotId: Int?) : FormationUiEvent
 
     data object OnUnassignPlayer : FormationUiEvent
 

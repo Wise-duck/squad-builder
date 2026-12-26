@@ -104,6 +104,17 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.button.smallRou
   params:
 
 @Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.checkbox.SquadCheckbox(text: kotlin.String, checked: kotlin.Boolean, onCheckedChange: kotlin.Function1<kotlin.Boolean, kotlin.Unit>, modifier: androidx.compose.ui.Modifier, enabled: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - checked: STABLE (primitive type)
+    - onCheckedChange: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - enabled: STABLE (primitive type)
+
+@Composable
 public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.EmptyKitSlot(modifier: androidx.compose.ui.Modifier, color: androidx.compose.ui.graphics.Color): kotlin.Unit
   skippable: true
   restartable: true
@@ -112,7 +123,7 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.EmptyKitSlo
     - color: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt(number: kotlin.String?, modifier: androidx.compose.ui.Modifier, isGoalkeeper: kotlin.Boolean, kitColor: androidx.compose.ui.graphics.Color, numberColor: androidx.compose.ui.graphics.Color, castShadow: kotlin.Boolean): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt(number: kotlin.String?, modifier: androidx.compose.ui.Modifier, isGoalkeeper: kotlin.Boolean, kitColor: androidx.compose.ui.graphics.Color, numberColor: androidx.compose.ui.graphics.Color, castShadow: kotlin.Boolean, isGuest: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -122,6 +133,7 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt(nu
     - kitColor: STABLE (marked @Stable or @Immutable)
     - numberColor: STABLE (marked @Stable or @Immutable)
     - castShadow: STABLE (primitive type)
+    - isGuest: STABLE (primitive type)
 
 @Composable
 private fun com.wiseduck.squadbuilder.core.designsystem.component.logo.LogoWordmark(fontSize: kotlin.Int): kotlin.Unit
@@ -198,14 +210,27 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.tag.PositionTag
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.designsystem.component.textfield.SquadBuilderTextField(value: kotlin.String, placeholder: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+private fun com.wiseduck.squadbuilder.core.designsystem.component.textfield.FilledField(isFocused: kotlin.Boolean, label: kotlin.String?, content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - isFocused: STABLE (primitive type)
+    - label: STABLE (class with no mutable properties)
+    - content: STABLE (composable function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.textfield.SquadBuilderTextField(value: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, modifier: androidx.compose.ui.Modifier, label: kotlin.String?, placeholder: kotlin.String, textStyle: androidx.compose.ui.text.TextStyle, keyboardOptions: androidx.compose.foundation.text.KeyboardOptions, keyboardActions: androidx.compose.foundation.text.KeyboardActions): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - value: STABLE (String is immutable)
-    - placeholder: STABLE (String is immutable)
     - onValueChange: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
+    - label: STABLE (class with no mutable properties)
+    - placeholder: STABLE (String is immutable)
+    - textStyle: STABLE (marked @Stable or @Immutable)
+    - keyboardOptions: STABLE (marked @Stable or @Immutable)
+    - keyboardActions: STABLE (marked @Stable or @Immutable)
 
 @Composable
 public fun com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme(content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit

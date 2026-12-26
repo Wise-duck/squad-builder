@@ -18,7 +18,7 @@ internal class PlayerRepositoryImpl @Inject constructor(
         playerId: Int,
         name: String,
         position: String,
-        backNumber: Int,
+        backNumber: Int?,
     ): Result<TeamPlayer> = runSuspendCatching {
         service.updateTeamPlayer(
             teamId = teamId,
@@ -27,11 +27,11 @@ internal class PlayerRepositoryImpl @Inject constructor(
         ).toModel()
     }
 
-    override suspend fun deleteTeamPlayer(
+    override suspend fun deleteTeamPlayers(
         teamId: Int,
-        playerId: Int,
+        playerIds: List<Int>,
     ): Result<Unit> = runSuspendCatching {
-        service.deleteTeamPlayer(teamId, playerId)
+        service.deleteTeamPlayers(teamId, playerIds)
     }
 
     override suspend fun getTeamPlayers(
@@ -44,11 +44,12 @@ internal class PlayerRepositoryImpl @Inject constructor(
         teamId: Int,
         name: String,
         position: String,
-        backNumber: Int,
+        backNumber: Int?,
+        isGuest: Boolean,
     ): Result<TeamPlayer> = runSuspendCatching {
         service.createTeamPlayer(
             teamId = teamId,
-            TeamPlayerCreationRequest(name, position, backNumber),
+            TeamPlayerCreationRequest(name, position, backNumber, isGuest),
         ).toModel()
     }
 }

@@ -1,11 +1,19 @@
 package com.wiseduck.squadbuilder.core.data.api.repository
 
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.core.model.FormationDetail
-import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
+import com.wiseduck.squadbuilder.core.model.Page
+import com.wiseduck.squadbuilder.core.model.UpcomingFormation
 
 interface FormationRepository {
-    suspend fun getFormationList(teamId: Int): Result<List<FormationListItem>>
+    suspend fun getFormationPage(
+        teamId: Int,
+        page: Int,
+        size: Int = PAGE_SIZE,
+    ): Result<Page<Formation>>
+
+    suspend fun getUpcomingFormation(): Result<UpcomingFormation?>
 
     suspend fun getFormationDetail(formationId: Int): Result<FormationDetail>
 
@@ -17,5 +25,11 @@ interface FormationRepository {
         request: FormationSaveModel,
     ): Result<Unit>
 
-    suspend fun deleteFormation(formationId: Int): Result<Unit>
+    suspend fun deleteFormations(formationIds: List<Int>): Result<Unit>
+
+    companion object {
+        const val MAX_DELETE_COUNT = 100
+        const val PAGE_SIZE = 20
+        const val MAX_PAGE_SIZE = 50
+    }
 }

@@ -18,7 +18,7 @@ internal fun Project.configureBuildTypes(
 
         buildTypes {
             getByName("release") {
-                isMinifyEnabled = false
+                isMinifyEnabled = extensionType == ExtensionType.APPLICATION
                 proguardFiles(
                     getDefaultProguardFile("proguard-android-optimize.txt"),
                     "proguard-rules.pro"
@@ -46,7 +46,7 @@ internal fun Project.configureBuildTypes(
 
                 buildTypes {
                     getByName("release") {
-                        isShrinkResources = false
+                        isShrinkResources = true
                         signingConfig = signingConfigs.getByName("release")
                     }
                 }

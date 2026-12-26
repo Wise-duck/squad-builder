@@ -1,6 +1,7 @@
 package com.wiseduck.squadbuilder.feature.detail.team
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,18 +46,23 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import com.wiseduck.squadbuilder.core.ui.component.AdBanner
+import com.wiseduck.squadbuilder.core.ui.component.LoadMoreRow
 import com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndicator
 import com.wiseduck.squadbuilder.core.ui.team.TeamKitIcon
 import com.wiseduck.squadbuilder.feature.detail.R
+import com.wiseduck.squadbuilder.feature.detail.team.component.DeleteLineupsDialog
 import com.wiseduck.squadbuilder.feature.detail.team.component.LineupGridCard
 import com.wiseduck.squadbuilder.feature.detail.team.component.LineupGridSkeleton
+import com.wiseduck.squadbuilder.feature.detail.team.component.LineupSectionHeader
 import com.wiseduck.squadbuilder.feature.detail.team.component.TeamDetailHeader
 import com.wiseduck.squadbuilder.feature.detail.team.mock.teamDetailUiStateMock
 import com.wiseduck.squadbuilder.feature.screens.TeamDetailScreen
 import dagger.hilt.android.components.ActivityRetainedComponent
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.collections.immutable.toPersistentList
 import com.wiseduck.squadbuilder.core.designsystem.R as DesignSystemR
 
 @CircuitInject(TeamDetailScreen::class, ActivityRetainedComponent::class)
@@ -73,6 +79,14 @@ fun TeamDetailUi(
         }
     }
 
+    LaunchedEffect(state.lineupMessage) {
+        state.lineupMessage?.let { message ->
+            Toast.makeText(context, message.asString(context), Toast.LENGTH_SHORT).show()
+            state.eventSink(TeamDetailEvent.OnLineupMessageShown)
+        }
+    }
+    BackHandler(enabled = state.isSelecting) { state.eventSink(TeamDetailEvent.OnBackButtonClick) }
+
     SquadBuilderScaffold(
         modifier = modifier.fillMaxSize(),
     ) { innerPadding ->
@@ -85,12 +99,21 @@ fun TeamDetailUi(
                 TeamDetailContent(state = state, modifier = Modifier.fillMaxSize())
                 // 새 라인업은 스크롤해도 늘 닿는 오른쪽 아래 버튼으로 둔다. 선수가 없으면 라인업을 짤 수 없어서 숨긴다
                 if (state.playerCount != null && state.playerCount > 0) {
-                    NewLineupFab(
-                        onClick = { state.eventSink(TeamDetailEvent.OnNewLineupClick) },
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(end = 16.dp, bottom = 16.dp),
-                    )
+                    val fabModifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = 16.dp)
+                    if (state.isSelecting) {
+                        DeleteLineupsFab(
+                            count = state.selectedLineupIds.size,
+                            onClick = { state.eventSink(TeamDetailEvent.OnDeleteLineupsClick) },
+                            modifier = fabModifier,
+                        )
+                    } else {
+                        NewLineupFab(
+                            onClick = { state.eventSink(TeamDetailEvent.OnNewLineupClick) },
+                            modifier = fabModifier,
+                        )
+                    }
                 }
             }
             AdBanner(
@@ -101,7 +124,7 @@ fun TeamDetailUi(
             )
         }
 
-        if (state.isDeleting) {
+        if (state.isDeleting || state.isSelectingAll) {
             SquadBuilderLoadingIndicator()
         }
     }
@@ -115,6 +138,14 @@ fun TeamDetailUi(
             title = stringResource(R.string.team_detail_delete_title),
             description = stringResource(R.string.team_detail_delete_description, state.teamName),
             isDestructive = true,
+        )
+    }
+
+    if (state.isLineupDeleteDialogVisible) {
+        DeleteLineupsDialog(
+            lineups = state.lineups.filter { it.formationId in state.selectedLineupIds }.toPersistentList(),
+            onDismissRequest = { state.eventSink(TeamDetailEvent.OnDismissLineupDeleteDialog) },
+            onConfirmRequest = { state.eventSink(TeamDetailEvent.OnDeleteLineupsConfirm) },
         )
     }
 }
@@ -160,8 +191,8 @@ private fun TeamDetailContent(
                 LineupGridSkeleton()
             }
 
-            state.lineups.isEmpty() -> {
-                item(key = "section", span = { GridItemSpan(2) }) { LineupSectionTitle(count = 0) }
+            state.lineupCount == 0 -> {
+                item(key = "section", span = { GridItemSpan(2) }) { LineupSectionHeader(state) }
                 item(key = "no-lineups", span = { GridItemSpan(2) }) {
                     MascotEmptyState(
                         title = stringResource(R.string.team_detail_no_lineups_title),
@@ -173,12 +204,30 @@ private fun TeamDetailContent(
             }
 
             else -> {
-                item(key = "section", span = { GridItemSpan(2) }) { LineupSectionTitle(count = state.lineups.size) }
+                if (state.isSelecting) {
+                    stickyHeader(key = "section") { LineupSectionHeader(state) }
+                } else {
+                    item(key = "section", span = { GridItemSpan(2) }) { LineupSectionHeader(state) }
+                }
                 items(items = state.lineups, key = { it.formationId }) { lineup ->
                     LineupGridCard(
                         lineup = lineup,
+                        isSelecting = state.isSelecting,
+                        isSelected = lineup.formationId in state.selectedLineupIds,
                         onClick = { state.eventSink(TeamDetailEvent.OnLineupClick(lineup.formationId)) },
                     )
+                }
+                if (state.hasMoreLineups) {
+                    item(key = "load-more", span = { GridItemSpan(2) }) {
+                        LoadMoreRow(
+                            loadedCount = state.lineups.size,
+                            isFailed = state.isLoadMoreFailed,
+                            errorText = stringResource(R.string.team_detail_load_more_failed),
+                            retryText = stringResource(R.string.team_detail_retry),
+                            onLoadMore = { state.eventSink(TeamDetailEvent.OnLoadMoreLineups) },
+                            onRetryClick = { state.eventSink(TeamDetailEvent.OnRetryLoadMoreClick) },
+                        )
+                    }
                 }
             }
         }
@@ -186,12 +235,14 @@ private fun TeamDetailContent(
 }
 
 @Composable
-private fun LineupSectionTitle(count: Int) {
-    Text(
-        text = stringResource(R.string.team_detail_lineup_section, count),
-        style = SquadBuilderTheme.typography.title16Bold,
-        color = SquadColorTokens.TextPrimary,
-        modifier = Modifier.padding(top = 4.dp),
+private fun LineupSectionHeader(state: TeamDetailUiState) {
+    LineupSectionHeader(
+        count = state.lineupCount,
+        isSelecting = state.isSelecting,
+        isAllSelected = state.selectedLineupIds.size == state.lineupCount,
+        onSelectClick = { state.eventSink(TeamDetailEvent.OnSelectLineupsClick) },
+        onToggleAllClick = { state.eventSink(TeamDetailEvent.OnToggleAllLineupsClick) },
+        onCancelClick = { state.eventSink(TeamDetailEvent.OnCancelSelectionClick) },
     )
 }
 
@@ -215,7 +266,7 @@ private fun TeamSummary(state: TeamDetailUiState) {
             } else {
                 state.playerCount?.let { count ->
                     Text(
-                        text = stringResource(R.string.team_detail_summary, count, state.lineups.size),
+                        text = stringResource(R.string.team_detail_summary, count, state.lineupCount),
                         style = SquadBuilderTheme.typography.label2Regular,
                         color = SquadColorTokens.TextTertiary,
                     )
@@ -271,6 +322,31 @@ private fun NewLineupFab(
 }
 
 @Composable
+private fun DeleteLineupsFab(
+    count: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isEnabled = count > 0
+    Box(
+        modifier = modifier
+            .height(46.dp)
+            .shadow(elevation = 10.dp, shape = CircleShape)
+            .clip(CircleShape)
+            .background(if (isEnabled) SquadColorTokens.Danger else SquadColorTokens.Surface3)
+            .clickable(enabled = isEnabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 18.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = if (isEnabled) stringResource(R.string.team_detail_delete_lineups, count) else stringResource(R.string.team_detail_delete_confirm),
+            style = SquadBuilderTheme.typography.label14Bold,
+            color = if (isEnabled) Color.White else SquadColorTokens.TextTertiary,
+        )
+    }
+}
+
+@Composable
 private fun ErrorRow(onRetry: () -> Unit) {
     Row(
         modifier = Modifier
@@ -305,7 +381,7 @@ private fun TeamDetailUiPreview() {
 @Composable
 private fun TeamDetailUiLoadingPreview() {
     SquadBuilderTheme {
-        TeamDetailUi(state = teamDetailUiStateMock.copy(isLoading = true, playerCount = null, lineups = persistentListOf()))
+        TeamDetailUi(state = teamDetailUiStateMock.copy(isLoading = true, playerCount = null, lineups = persistentListOf(), lineupCount = 0))
     }
 }
 
@@ -313,7 +389,7 @@ private fun TeamDetailUiLoadingPreview() {
 @Composable
 private fun TeamDetailUiNoPlayersPreview() {
     SquadBuilderTheme {
-        TeamDetailUi(state = teamDetailUiStateMock.copy(playerCount = 0, lineups = persistentListOf()))
+        TeamDetailUi(state = teamDetailUiStateMock.copy(playerCount = 0, lineups = persistentListOf(), lineupCount = 0))
     }
 }
 
@@ -321,6 +397,14 @@ private fun TeamDetailUiNoPlayersPreview() {
 @Composable
 private fun TeamDetailUiNoLineupsPreview() {
     SquadBuilderTheme {
-        TeamDetailUi(state = teamDetailUiStateMock.copy(lineups = persistentListOf()))
+        TeamDetailUi(state = teamDetailUiStateMock.copy(lineups = persistentListOf(), lineupCount = 0))
+    }
+}
+
+@DevicePreview
+@Composable
+private fun TeamDetailUiSelectingPreview() {
+    SquadBuilderTheme {
+        TeamDetailUi(state = teamDetailUiStateMock.copy(isSelecting = true, selectedLineupIds = persistentSetOf(1)))
     }
 }

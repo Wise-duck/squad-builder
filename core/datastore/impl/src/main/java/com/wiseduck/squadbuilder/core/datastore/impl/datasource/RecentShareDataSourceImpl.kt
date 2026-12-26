@@ -27,7 +27,7 @@ class RecentShareDataSourceImpl @Inject constructor(
 
     override suspend fun removeTeam(teamId: Int) = update { list -> list.filterNot { it.teamId == teamId } }
 
-    override suspend fun removeFormation(formationId: Int) = update { list -> list.filterNot { it.formationId == formationId } }
+    override suspend fun removeFormations(formationIds: List<Int>) = update { list -> list.filterNot { it.formationId in formationIds } }
 
     override suspend fun clear() {
         dataStore.edit { it.remove(RECENT_SHARES) }

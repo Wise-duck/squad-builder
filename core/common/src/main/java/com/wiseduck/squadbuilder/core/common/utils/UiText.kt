@@ -3,8 +3,10 @@ package com.wiseduck.squadbuilder.core.common.utils
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.res.stringResource
 
+@Immutable
 @Suppress("SpreadOperator")
 sealed interface UiText {
     data class DynamicString(
