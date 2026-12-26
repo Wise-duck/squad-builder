@@ -825,12 +825,6 @@ private fun com.wiseduck.squadbuilder.feature.edit.player.component.PositionSele
     - onSelect: STABLE (function type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.edit.player.component.fieldColors(): androidx.compose.material3.TextFieldColors
-  skippable: true
-  restartable: true
-  params:
-
-@Composable
 private fun com.wiseduck.squadbuilder.feature.edit.player.component.groupLabel(position: kotlin.String, count: kotlin.Int): kotlin.String
   skippable: true
   restartable: true

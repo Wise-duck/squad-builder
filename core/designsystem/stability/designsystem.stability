@@ -210,14 +210,24 @@ public fun com.wiseduck.squadbuilder.core.designsystem.component.tag.PositionTag
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.designsystem.component.textfield.SquadBuilderTextField(value: kotlin.String, placeholder: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+private fun com.wiseduck.squadbuilder.core.designsystem.component.textfield.FilledField(isFocused: kotlin.Boolean, content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - isFocused: STABLE (primitive type)
+    - content: STABLE (composable function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.designsystem.component.textfield.SquadBuilderTextField(value: kotlin.String, onValueChange: kotlin.Function1<kotlin.String, kotlin.Unit>, modifier: androidx.compose.ui.Modifier, placeholder: kotlin.String, textStyle: androidx.compose.ui.text.TextStyle, keyboardOptions: androidx.compose.foundation.text.KeyboardOptions): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - value: STABLE (String is immutable)
-    - placeholder: STABLE (String is immutable)
     - onValueChange: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
+    - placeholder: STABLE (String is immutable)
+    - textStyle: STABLE (marked @Stable or @Immutable)
+    - keyboardOptions: STABLE (marked @Stable or @Immutable)
 
 @Composable
 public fun com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme(content: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>): kotlin.Unit
