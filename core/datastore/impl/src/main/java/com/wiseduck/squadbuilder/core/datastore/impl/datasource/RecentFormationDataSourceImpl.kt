@@ -45,9 +45,9 @@ class RecentFormationDataSourceImpl @Inject constructor(
         }
     }
 
-    override suspend fun clearIfFormation(formationId: Int) {
+    override suspend fun clearIfFormationIn(formationIds: List<Int>) {
         dataStore.edit { preferences ->
-            if (preferences[FORMATION_ID] == formationId) preferences.clear()
+            if (preferences[FORMATION_ID] in formationIds) preferences.clear()
         }
     }
 

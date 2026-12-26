@@ -118,12 +118,12 @@ class TeamDetailPresenter @AssistedInject constructor(
 
         suspend fun deleteSelectedLineups() {
             val failedIds = mutableSetOf<Int>()
-            selectedLineupIds.forEach { id ->
-                formationRepository.deleteFormation(id)
-                    .onSuccess { lineups = lineups.filterNot { it.formationId == id }.toPersistentList() }
+            selectedLineupIds.chunked(FormationRepository.MAX_DELETE_COUNT).forEach { ids ->
+                formationRepository.deleteFormations(ids)
+                    .onSuccess { lineups = lineups.filterNot { it.formationId in ids }.toPersistentList() }
                     .onFailure { exception ->
                         handleException(exception, onError = {})
-                        failedIds += id
+                        failedIds += ids
                     }
             }
             if (failedIds.isEmpty()) endSelection() else selectedLineupIds = failedIds.toPersistentSet()

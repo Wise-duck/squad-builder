@@ -101,8 +101,8 @@ interface SquadBuilderService {
         @Body request: FormationSaveRequest,
     ): Unit
 
-    @DELETE("api/formation/{formationId}")
-    suspend fun deleteFormation(
-        @Path("formationId") formationId: Int,
+    @DELETE("api/formation")
+    suspend fun deleteFormations(
+        @Query("ids") formationIds: List<Int>,
     ): Unit
 }

@@ -237,7 +237,7 @@ class FormationPresenter @AssistedInject constructor(
         }
 
         suspend fun deleteFormation(formationId: Int) {
-            formationRepository.deleteFormation(formationId)
+            formationRepository.deleteFormations(listOf(formationId))
                 .onSuccess {
                     sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.success_toast_message))
                     formationList = formationList.mutate { list ->

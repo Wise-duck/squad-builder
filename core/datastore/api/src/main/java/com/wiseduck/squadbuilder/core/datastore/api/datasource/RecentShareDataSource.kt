@@ -12,7 +12,7 @@ interface RecentShareDataSource {
 
     suspend fun removeTeam(teamId: Int)
 
-    suspend fun removeFormation(formationId: Int)
+    suspend fun removeFormations(formationIds: List<Int>)
 
     suspend fun clear()
 }
