@@ -18,14 +18,18 @@ data class TeamDetailUiState(
     /** 아직 불러오지 않았으면 null. */
     val playerCount: Int? = null,
     val lineups: ImmutableList<LineupCard> = persistentListOf(),
+    val lineupCount: Int = 0,
+    val hasMoreLineups: Boolean = false,
+    val isLoadMoreFailed: Boolean = false,
     /** 더보기 > 팀 삭제를 눌러 확인 창이 떠 있다. */
     val isDeleteDialogVisible: Boolean = false,
     /** 팀 삭제 요청이 실패했다. 화면이 토스트를 띄운 뒤 [TeamDetailEvent.OnDeleteErrorShown]을 보낸다. */
     val isDeleteFailed: Boolean = false,
     val isSelecting: Boolean = false,
+    val isSelectingAll: Boolean = false,
     val selectedLineupIds: ImmutableSet<Int> = persistentSetOf(),
     val isLineupDeleteDialogVisible: Boolean = false,
-    val lineupDeleteMessage: UiText? = null,
+    val lineupMessage: UiText? = null,
     val admobBannerId: String,
     val eventSink: (TeamDetailEvent) -> Unit,
 ) : CircuitUiState
@@ -53,6 +57,10 @@ sealed interface TeamDetailEvent : CircuitUiEvent {
 
     data object OnRetryClick : TeamDetailEvent
 
+    data object OnLoadMoreLineups : TeamDetailEvent
+
+    data object OnRetryLoadMoreClick : TeamDetailEvent
+
     data object OnDeleteTeamClick : TeamDetailEvent
 
     data object OnDismissDeleteDialog : TeamDetailEvent
@@ -73,5 +81,5 @@ sealed interface TeamDetailEvent : CircuitUiEvent {
 
     data object OnDeleteLineupsConfirm : TeamDetailEvent
 
-    data object OnLineupDeleteMessageShown : TeamDetailEvent
+    data object OnLineupMessageShown : TeamDetailEvent
 }

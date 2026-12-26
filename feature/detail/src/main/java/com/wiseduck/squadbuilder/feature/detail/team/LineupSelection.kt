@@ -7,8 +7,8 @@ import kotlinx.collections.immutable.toPersistentSet
 internal fun ImmutableSet<Int>.toggled(formationId: Int): ImmutableSet<Int> =
     (if (formationId in this) this - formationId else this + formationId).toPersistentSet()
 
-internal fun ImmutableSet<Int>.toggledAll(lineups: List<LineupCard>): ImmutableSet<Int> =
-    if (size == lineups.size) persistentSetOf() else lineups.map { it.formationId }.toPersistentSet()
+internal fun ImmutableSet<Int>.toggledAll(formationIds: List<Int>): ImmutableSet<Int> =
+    if (size == formationIds.size) persistentSetOf() else formationIds.toPersistentSet()
 
-internal fun ImmutableSet<Int>.keepExisting(lineups: List<LineupCard>): ImmutableSet<Int> =
-    lineups.map { it.formationId }.filter { it in this }.toPersistentSet()
+internal fun ImmutableSet<Int>.keepExisting(formationIds: List<Int>): ImmutableSet<Int> =
+    formationIds.filter { it in this }.toPersistentSet()

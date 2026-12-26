@@ -3,11 +3,11 @@ package com.wiseduck.squadbuilder.core.model
 import androidx.compose.runtime.Immutable
 
 @Immutable
-data class FormationListItem(
+data class Formation(
     val formationId: Int,
     val name: String,
     val createdAt: String,
-    /** 1쿼터 선수 위치(0~1). 서버가 썸네일을 내려주지 않으면 빈 목록이다. */
+    /** 1쿼터 선수 위치(0~1). 1쿼터 배치가 없으면 빈 목록이다. */
     val thumbnail: List<PitchPoint> = emptyList(),
     val matchInfo: MatchInfo? = null,
 )

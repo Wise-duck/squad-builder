@@ -26,6 +26,8 @@
     <string name="formation_created_at_label">created at: %s</string>
 
     <string name="formation_list_modal_title">Formation List</string>
+    <string name="formation_list_load_more_failed">Couldn\'t load more lineups</string>
+    <string name="formation_list_retry">Retry</string>
     <string name="formation_list_modal_close_button">Close</string>
 
     <string name="referee_input_placeholder">Enter Name</string>

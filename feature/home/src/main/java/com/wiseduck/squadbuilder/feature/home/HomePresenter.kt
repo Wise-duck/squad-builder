@@ -103,21 +103,23 @@ class HomePresenter @AssistedInject constructor(
                 .onFailure { exception -> handleException(exception, onError = {}) }
         }
 
-        // 팀 행 부가 정보: 팀 수가 적어서 팀별 선수·라인업 목록을 동시에 불러와도 요청이 많지 않다
+        // 팀 행 부가 정보: 팀 수가 적어서 팀별 선수 목록과 최근 라인업을 동시에 불러와도 요청이 많지 않다
         suspend fun loadTeamSummaries(targets: List<Team>) = coroutineScope {
             val results = targets.map { team ->
                 async {
                     val players = async { playerRepository.getTeamPlayers(team.teamId).getOrNull() }
-                    val lineups = async { formationRepository.getFormationList(team.teamId).getOrNull() }
+                    val latestLineup = async {
+                        formationRepository.getFormationPage(team.teamId, page = 0, size = 1).getOrNull()
+                    }
                     val playerList = players.await()
-                    val lineupList = lineups.await()
-                    if (playerList == null || lineupList == null) {
+                    val lineupPage = latestLineup.await()
+                    if (playerList == null || lineupPage == null) {
                         null
                     } else {
                         team.teamId to TeamSummary(
                             playerCount = playerList.size,
-                            lineupCount = lineupList.size,
-                            latestFormationAt = lineupList.maxOfOrNull { it.createdAt },
+                            lineupCount = lineupPage.totalCount,
+                            latestFormationAt = lineupPage.items.firstOrNull()?.createdAt,
                         )
                     }
                 }

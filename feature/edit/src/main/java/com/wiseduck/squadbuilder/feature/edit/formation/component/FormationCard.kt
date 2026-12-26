@@ -25,14 +25,14 @@ import com.wiseduck.squadbuilder.core.common.extensions.DateFormats
 import com.wiseduck.squadbuilder.core.common.extensions.toFormattedDate
 import com.wiseduck.squadbuilder.core.designsystem.ComponentPreview
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
-import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.feature.edit.R
-import com.wiseduck.squadbuilder.feature.edit.formation.mock.fakeFormationListItem
+import com.wiseduck.squadbuilder.feature.edit.formation.mock.fakeFormation
 
 @Composable
 fun FormationCard(
     modifier: Modifier = Modifier,
-    formation: FormationListItem,
+    formation: Formation,
     onDeleteClick: (Int) -> Unit,
     onClick: (Int) -> Unit,
 ) {
@@ -92,7 +92,7 @@ fun FormationCard(
 private fun FormationCardPreview() {
     SquadBuilderTheme {
         FormationCard(
-            formation = fakeFormationListItem,
+            formation = fakeFormation,
             onDeleteClick = {},
             onClick = {},
         )

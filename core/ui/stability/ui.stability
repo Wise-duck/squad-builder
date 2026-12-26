@@ -43,6 +43,31 @@ private fun com.wiseduck.squadbuilder.core.ui.component.DialogButton(text: kotli
     - onClick: STABLE (function type)
 
 @Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.LoadMoreRow(loadedCount: kotlin.Int, isFailed: kotlin.Boolean, errorText: kotlin.String, retryText: kotlin.String, onLoadMore: kotlin.Function0<kotlin.Unit>, onRetryClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - loadedCount: STABLE (primitive type)
+    - isFailed: STABLE (primitive type)
+    - errorText: STABLE (String is immutable)
+    - retryText: STABLE (String is immutable)
+    - onLoadMore: STABLE (function type)
+    - onRetryClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.core.ui.component.LoadMoreRowFailedPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.core.ui.component.LoadMoreRowLoadingPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
 public fun com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState(title: kotlin.String, description: kotlin.String, buttonText: kotlin.String?, onButtonClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true

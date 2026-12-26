@@ -21,6 +21,8 @@
     <string name="formation_created_at_label">생성일: %s</string>
 
     <string name="formation_list_modal_title">포메이션 목록</string>
+    <string name="formation_list_load_more_failed">라인업을 더 불러오지 못했어요</string>
+    <string name="formation_list_retry">다시 시도</string>
     <string name="formation_list_modal_close_button">닫기</string>
 
     <string name="referee_input_placeholder">이름 입력</string>

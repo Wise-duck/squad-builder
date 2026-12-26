@@ -4,14 +4,13 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class FormationListItemResponse(
+data class FormationResponse(
     @SerialName("formationId")
     val formationId: Int,
     @SerialName("name")
     val name: String,
     @SerialName("createdAt")
     val createdAt: String,
-    // 서버 썸네일 필드. 배포 전 서버는 내려주지 않으므로 기본값을 둔다.
     @SerialName("thumbnail")
     val thumbnail: List<FormationThumbnailPointResponse> = emptyList(),
     @SerialName("matchAt")

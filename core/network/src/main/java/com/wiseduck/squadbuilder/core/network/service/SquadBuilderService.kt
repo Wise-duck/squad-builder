@@ -7,8 +7,9 @@ import com.wiseduck.squadbuilder.core.network.request.TeamCreationRequest
 import com.wiseduck.squadbuilder.core.network.request.TeamPlayerCreationRequest
 import com.wiseduck.squadbuilder.core.network.request.TeamPlayerUpdateRequest
 import com.wiseduck.squadbuilder.core.network.response.FormationDetailResponse
-import com.wiseduck.squadbuilder.core.network.response.FormationListItemResponse
+import com.wiseduck.squadbuilder.core.network.response.FormationResponse
 import com.wiseduck.squadbuilder.core.network.response.LoginResponse
+import com.wiseduck.squadbuilder.core.network.response.PageResponse
 import com.wiseduck.squadbuilder.core.network.response.RefreshTokenResponse
 import com.wiseduck.squadbuilder.core.network.response.TeamPlayerResponse
 import com.wiseduck.squadbuilder.core.network.response.TeamResponse
@@ -81,10 +82,13 @@ interface SquadBuilderService {
     ): TeamPlayerResponse
 
     // [FORMATION] [PRIVATE] ENDPOINTS
-    @GET("api/formation")
-    suspend fun getFormationList(
+    @GET("api/formation/page")
+    suspend fun getFormationPage(
         @Query("teamId") teamId: Int,
-    ): List<FormationListItemResponse>
+        @Query("page") page: Int,
+        @Query("size") size: Int,
+        @Query("sort") sort: String,
+    ): PageResponse<FormationResponse>
 
     @GET("api/formation/upcoming")
     suspend fun getUpcomingFormation(): Response<UpcomingFormationResponse>

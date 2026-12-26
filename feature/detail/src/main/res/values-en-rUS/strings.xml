@@ -12,6 +12,7 @@
     <string name="team_detail_no_lineups_title">Create your first lineup</string>
     <string name="team_detail_no_lineups_description">Saved lineups show up here\nas pitch thumbnails</string>
     <string name="team_detail_error">Couldn\'t load team info</string>
+    <string name="team_detail_load_more_failed">Couldn\'t load more lineups</string>
     <string name="team_detail_retry">Retry</string>
     <string name="team_detail_more_description">More</string>
     <string name="team_detail_delete">Delete team</string>

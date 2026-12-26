@@ -23,9 +23,10 @@ import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RecentFormationRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RecentShareRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RemoteConfigRepository
-import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
 import com.wiseduck.squadbuilder.core.model.MatchInfo
+import com.wiseduck.squadbuilder.core.model.Page
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.RecentSharedLineup
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
@@ -65,6 +66,8 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class FormationPresenter @AssistedInject constructor(
     @Assisted private val navigator: Navigator,
@@ -106,7 +109,10 @@ class FormationPresenter @AssistedInject constructor(
             mutableStateOf(persistentMapOf<Int, PersistentList<Placement>>())
         }
         var allReferees by rememberRetained { mutableStateOf(persistentMapOf<Int, String>()) }
-        var formationList by rememberRetained { mutableStateOf(persistentListOf<FormationListItem>()) }
+        var formationPage by rememberRetained { mutableStateOf(Page<Formation>()) }
+        val formationList = remember(formationPage) { formationPage.items.toPersistentList() }
+        var isLoadMoreFailed by rememberRetained { mutableStateOf(false) }
+        val formationListMutex = remember { Mutex() }
         var players by rememberRetained { mutableStateOf(persistentListOf<Placement>()) }
         var availablePlayers by rememberRetained { mutableStateOf(persistentListOf<TeamPlayer>()) }
         var isRosterLoaded by rememberRetained { mutableStateOf(false) }
@@ -176,14 +182,25 @@ class FormationPresenter @AssistedInject constructor(
             savedSnapshot = currentSnapshot()
         }
 
-        suspend fun getFormationList() {
-            formationRepository.getFormationList(teamId)
-                .onSuccess { list ->
-                    formationList = list.toPersistentList()
+        suspend fun openFormationList() = formationListMutex.withLock {
+            formationRepository.getFormationPage(teamId, page = 0)
+                .onSuccess {
+                    formationPage = it
+                    isLoadMoreFailed = false
                     isListModalVisible = true
                 }
                 .onFailure { exception ->
                     handleException(exception, onError = { sideEffect = FormationSideEffect.ShowToast(it) })
+                }
+        }
+
+        suspend fun loadMoreFormations() = formationListMutex.withLock {
+            if (!formationPage.hasNext) return@withLock
+            formationRepository.getFormationPage(teamId, formationPage.nextPage(FormationRepository.PAGE_SIZE))
+                .onSuccess { next -> formationPage = formationPage.append(next) { it.formationId } }
+                .onFailure { exception ->
+                    isLoadMoreFailed = true
+                    handleException(exception, onError = {})
                 }
         }
 
@@ -212,8 +229,6 @@ class FormationPresenter @AssistedInject constructor(
                     currentFormationId = createdId
                     currentFormationName = request.name
                     recentFormationRepository.record(teamId, teamName, createdId, request.name)
-                    formationRepository.getFormationList(teamId)
-                        .onSuccess { list -> formationList = list.toPersistentList() }
                 }
                 .onFailure { exception ->
                     handleException(exception, onError = { sideEffect = FormationSideEffect.ShowToast(it) })
@@ -236,13 +251,11 @@ class FormationPresenter @AssistedInject constructor(
                 }
         }
 
-        suspend fun deleteFormation(formationId: Int) {
+        suspend fun deleteFormation(formationId: Int) = formationListMutex.withLock {
             formationRepository.deleteFormations(listOf(formationId))
                 .onSuccess {
                     sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.formation_deleted))
-                    formationList = formationList.mutate { list ->
-                        list.removeIf { it.formationId == formationId }
-                    }
+                    formationPage = formationPage.without(listOf(formationId)) { it.formationId }
                     if (currentFormationId == formationId) {
                         currentFormationId = null
                         currentFormationName = ""
@@ -443,8 +456,18 @@ class FormationPresenter @AssistedInject constructor(
 
                 FormationUiEvent.OnFormationListClick -> {
                     scope.launch {
-                        getFormationList()
+                        openFormationList()
                     }
+                }
+
+                FormationUiEvent.OnLoadMoreFormations -> {
+                    scope.launch {
+                        loadMoreFormations()
+                    }
+                }
+
+                FormationUiEvent.OnRetryLoadMoreClick -> {
+                    isLoadMoreFailed = false
                 }
 
                 is FormationUiEvent.OnFormationCardClick -> {
@@ -656,6 +679,8 @@ class FormationPresenter @AssistedInject constructor(
             currentQuarter = currentQuarter,
             allReferees = allReferees,
             formationList = formationList,
+            hasMoreFormations = formationPage.hasNext,
+            isLoadMoreFailed = isLoadMoreFailed,
             isListModalVisible = isListModalVisible,
             isPlayerQuarterStatusVisible = isPlayerQuarterStatusVisible,
             roster = availablePlayers,

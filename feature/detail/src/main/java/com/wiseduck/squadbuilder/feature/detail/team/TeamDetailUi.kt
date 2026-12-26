@@ -46,6 +46,7 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import com.wiseduck.squadbuilder.core.ui.component.AdBanner
+import com.wiseduck.squadbuilder.core.ui.component.LoadMoreRow
 import com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderLoadingIndicator
@@ -78,10 +79,10 @@ fun TeamDetailUi(
         }
     }
 
-    LaunchedEffect(state.lineupDeleteMessage) {
-        state.lineupDeleteMessage?.let { message ->
+    LaunchedEffect(state.lineupMessage) {
+        state.lineupMessage?.let { message ->
             Toast.makeText(context, message.asString(context), Toast.LENGTH_SHORT).show()
-            state.eventSink(TeamDetailEvent.OnLineupDeleteMessageShown)
+            state.eventSink(TeamDetailEvent.OnLineupMessageShown)
         }
     }
     BackHandler(enabled = state.isSelecting) { state.eventSink(TeamDetailEvent.OnBackButtonClick) }
@@ -123,7 +124,7 @@ fun TeamDetailUi(
             )
         }
 
-        if (state.isDeleting) {
+        if (state.isDeleting || state.isSelectingAll) {
             SquadBuilderLoadingIndicator()
         }
     }
@@ -190,7 +191,7 @@ private fun TeamDetailContent(
                 LineupGridSkeleton()
             }
 
-            state.lineups.isEmpty() -> {
+            state.lineupCount == 0 -> {
                 item(key = "section", span = { GridItemSpan(2) }) { LineupSectionHeader(state) }
                 item(key = "no-lineups", span = { GridItemSpan(2) }) {
                     MascotEmptyState(
@@ -216,6 +217,18 @@ private fun TeamDetailContent(
                         onClick = { state.eventSink(TeamDetailEvent.OnLineupClick(lineup.formationId)) },
                     )
                 }
+                if (state.hasMoreLineups) {
+                    item(key = "load-more", span = { GridItemSpan(2) }) {
+                        LoadMoreRow(
+                            loadedCount = state.lineups.size,
+                            isFailed = state.isLoadMoreFailed,
+                            errorText = stringResource(R.string.team_detail_load_more_failed),
+                            retryText = stringResource(R.string.team_detail_retry),
+                            onLoadMore = { state.eventSink(TeamDetailEvent.OnLoadMoreLineups) },
+                            onRetryClick = { state.eventSink(TeamDetailEvent.OnRetryLoadMoreClick) },
+                        )
+                    }
+                }
             }
         }
     }
@@ -224,9 +237,9 @@ private fun TeamDetailContent(
 @Composable
 private fun LineupSectionHeader(state: TeamDetailUiState) {
     LineupSectionHeader(
-        count = state.lineups.size,
+        count = state.lineupCount,
         isSelecting = state.isSelecting,
-        isAllSelected = state.selectedLineupIds.size == state.lineups.size,
+        isAllSelected = state.selectedLineupIds.size == state.lineupCount,
         onSelectClick = { state.eventSink(TeamDetailEvent.OnSelectLineupsClick) },
         onToggleAllClick = { state.eventSink(TeamDetailEvent.OnToggleAllLineupsClick) },
         onCancelClick = { state.eventSink(TeamDetailEvent.OnCancelSelectionClick) },
@@ -253,7 +266,7 @@ private fun TeamSummary(state: TeamDetailUiState) {
             } else {
                 state.playerCount?.let { count ->
                     Text(
-                        text = stringResource(R.string.team_detail_summary, count, state.lineups.size),
+                        text = stringResource(R.string.team_detail_summary, count, state.lineupCount),
                         style = SquadBuilderTheme.typography.label2Regular,
                         color = SquadColorTokens.TextTertiary,
                     )
@@ -368,7 +381,7 @@ private fun TeamDetailUiPreview() {
 @Composable
 private fun TeamDetailUiLoadingPreview() {
     SquadBuilderTheme {
-        TeamDetailUi(state = teamDetailUiStateMock.copy(isLoading = true, playerCount = null, lineups = persistentListOf()))
+        TeamDetailUi(state = teamDetailUiStateMock.copy(isLoading = true, playerCount = null, lineups = persistentListOf(), lineupCount = 0))
     }
 }
 
@@ -376,7 +389,7 @@ private fun TeamDetailUiLoadingPreview() {
 @Composable
 private fun TeamDetailUiNoPlayersPreview() {
     SquadBuilderTheme {
-        TeamDetailUi(state = teamDetailUiStateMock.copy(playerCount = 0, lineups = persistentListOf()))
+        TeamDetailUi(state = teamDetailUiStateMock.copy(playerCount = 0, lineups = persistentListOf(), lineupCount = 0))
     }
 }
 
@@ -384,7 +397,7 @@ private fun TeamDetailUiNoPlayersPreview() {
 @Composable
 private fun TeamDetailUiNoLineupsPreview() {
     SquadBuilderTheme {
-        TeamDetailUi(state = teamDetailUiStateMock.copy(lineups = persistentListOf()))
+        TeamDetailUi(state = teamDetailUiStateMock.copy(lineups = persistentListOf(), lineupCount = 0))
     }
 }
 

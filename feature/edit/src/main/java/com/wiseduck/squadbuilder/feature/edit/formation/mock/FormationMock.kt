@@ -1,6 +1,6 @@
 package com.wiseduck.squadbuilder.feature.edit.formation.mock
 
-import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.core.model.PlayerQuarterStatus
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.feature.edit.formation.FormationUiState
@@ -13,12 +13,12 @@ val fakeTeamPlayers = listOf(
     TeamPlayer(teamId = 1, id = 4, name = "조현우", backNumber = 1, position = "GK"),
 )
 
-val fakeFormationListItem = FormationListItem(1, "4-3-3", "2026-01-01T00:00:00Z")
+val fakeFormation = Formation(1, "4-3-3", "2026-01-01T00:00:00Z")
 
 val fakeFormationList = listOf(
-    FormationListItem(1, "4-3-3", "2026-01-01T00:00:00Z"),
-    FormationListItem(2, "4-4-2", "2026-01-02T00:00:00Z"),
-    FormationListItem(3, "3-5-2", "2026-01-03T00:00:00Z"),
+    Formation(1, "4-3-3", "2026-01-01T00:00:00Z"),
+    Formation(2, "4-4-2", "2026-01-02T00:00:00Z"),
+    Formation(3, "3-5-2", "2026-01-03T00:00:00Z"),
 )
 
 val dummyPlayers = createDefaultPlayers()
