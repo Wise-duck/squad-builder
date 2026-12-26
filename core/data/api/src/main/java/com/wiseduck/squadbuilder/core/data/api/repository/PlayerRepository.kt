@@ -8,7 +8,7 @@ interface PlayerRepository {
         playerId: Int,
         name: String,
         position: String,
-        backNumber: Int,
+        backNumber: Int?,
     ): Result<TeamPlayer>
 
     suspend fun deleteTeamPlayer(
@@ -22,6 +22,7 @@ interface PlayerRepository {
         teamId: Int,
         name: String,
         position: String,
-        backNumber: Int,
+        backNumber: Int?,
+        isGuest: Boolean,
     ): Result<TeamPlayer>
 }

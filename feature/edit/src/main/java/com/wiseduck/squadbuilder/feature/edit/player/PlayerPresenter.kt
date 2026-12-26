@@ -66,8 +66,8 @@ class PlayerPresenter @AssistedInject constructor(
             isInitialLoading = false
         }
 
-        suspend fun createPlayer(teamId: Int, name: String, position: String, backNumber: Int) {
-            playerRepository.createTeamPlayer(teamId, name, position, backNumber)
+        suspend fun createPlayer(teamId: Int, name: String, position: String, backNumber: Int?, isGuest: Boolean) {
+            playerRepository.createTeamPlayer(teamId, name, position, backNumber, isGuest)
                 .onSuccess {
                     isShowPlayerCreationSection = false
                     players = players.add(it)
@@ -81,6 +81,7 @@ class PlayerPresenter @AssistedInject constructor(
             playerRepository.deleteTeamPlayer(teamId, playerId)
                 .onSuccess {
                     players = players.mutate { list -> list.removeIf { it.id == playerId } }
+                    if (positionFilter == GUEST_GROUP && players.none { it.isGuest }) positionFilter = null
                     currentEditingPlayerId = null
                 }
                 .onFailure { exception ->
@@ -88,7 +89,7 @@ class PlayerPresenter @AssistedInject constructor(
                 }
         }
 
-        suspend fun editPlayer(teamId: Int, name: String, position: String, backNumber: Int) {
+        suspend fun editPlayer(teamId: Int, name: String, position: String, backNumber: Int?) {
             playerRepository.updateTeamPlayer(
                 teamId = teamId,
                 playerId = currentEditingPlayerId!!,
@@ -131,7 +132,7 @@ class PlayerPresenter @AssistedInject constructor(
                 is PlayerUiEvent.OnPlayerCreationConfirmClick -> {
                     scope.launch {
                         isLoading = true
-                        createPlayer(screen.teamId, event.name, event.position, event.backNumber)
+                        createPlayer(screen.teamId, event.name, event.position, event.backNumber, event.isGuest)
                         isLoading = false
                     }
                 }

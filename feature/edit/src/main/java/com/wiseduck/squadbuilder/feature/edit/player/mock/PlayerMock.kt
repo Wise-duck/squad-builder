@@ -26,6 +26,14 @@ internal val fakePlayers = listOf(
         backNumber = 3,
         position = "FD",
     ),
+    TeamPlayer(
+        id = 3,
+        teamId = 3,
+        name = "신재원",
+        backNumber = null,
+        position = "MF",
+        isGuest = true,
+    ),
 )
 
 internal val fakePlayerUiStateMock =

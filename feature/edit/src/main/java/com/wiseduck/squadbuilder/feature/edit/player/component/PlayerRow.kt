@@ -53,7 +53,8 @@ fun PlayerRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         KitShirt(
-            number = player.backNumber.toString(),
+            number = player.backNumber?.toString(),
+            isGuest = player.isGuest,
             isGoalkeeper = player.position == "GK",
             modifier = Modifier.size(36.dp),
         )
@@ -97,6 +98,18 @@ fun PlayerRow(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun PlayerRowGuestPreview() {
+    SquadBuilderTheme {
+        PlayerRow(
+            player = TeamPlayer(id = 2, teamId = 1, name = "신재원", backNumber = null, position = "MF", isGuest = true),
+            onEditClick = {},
+            onDeleteClick = {},
+        )
     }
 }
 

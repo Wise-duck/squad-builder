@@ -125,10 +125,15 @@ private fun PlayerContent(
         PlayerFormSheet(
             player = editingPlayer,
             roster = state.players,
-            onSubmit = { name, position, backNumber ->
+            onSubmit = { name, position, backNumber, isGuest ->
                 state.eventSink(
                     if (editingPlayer == null) {
-                        PlayerUiEvent.OnPlayerCreationConfirmClick(name = name, position = position, backNumber = backNumber)
+                        PlayerUiEvent.OnPlayerCreationConfirmClick(
+                            name = name,
+                            position = position,
+                            backNumber = backNumber,
+                            isGuest = isGuest,
+                        )
                     } else {
                         PlayerUiEvent.OnPlayerUpdateConfirm(
                             playerId = editingPlayer.id,
@@ -154,7 +159,9 @@ private fun PlayerContent(
             dismissButtonText = stringResource(R.string.players_delete_cancel),
             confirmButtonText = stringResource(R.string.players_delete_confirm),
             title = stringResource(R.string.players_delete_title),
-            description = stringResource(R.string.players_delete_description, player.backNumber, player.name),
+            description = player.backNumber
+                ?.let { stringResource(R.string.players_delete_description, it, player.name) }
+                ?: stringResource(R.string.players_delete_guest_description, player.name),
             isDestructive = true,
         )
     }

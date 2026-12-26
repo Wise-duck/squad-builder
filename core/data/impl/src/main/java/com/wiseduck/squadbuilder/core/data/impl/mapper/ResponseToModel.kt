@@ -31,6 +31,7 @@ internal fun TeamPlayerResponse.toModel(): TeamPlayer {
         name = name,
         backNumber = number,
         position = position,
+        isGuest = guest,
     )
 }
 
@@ -50,10 +51,11 @@ internal fun PlacementResponse.toModel(): Placement {
         playerId = playerId,
         playerName = playerName,
         playerPosition = playerPosition,
-        playerBackNumber = playerBackNumber.toString(),
+        playerBackNumber = playerBackNumber?.toString().orEmpty(),
         quarter = quarter,
         coordX = coordX / COORD_SCALE,
         coordY = coordY / COORD_SCALE,
+        isGuest = playerGuest,
     )
 }
 

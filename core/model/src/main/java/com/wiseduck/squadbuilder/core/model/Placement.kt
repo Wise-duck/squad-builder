@@ -12,4 +12,5 @@ data class Placement(
     val quarter: Int,
     val coordX: Float,
     val coordY: Float,
+    val isGuest: Boolean = false,
 )

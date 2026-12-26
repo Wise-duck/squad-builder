@@ -37,9 +37,11 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.feature.edit.R
+import com.wiseduck.squadbuilder.feature.edit.player.GUEST_GROUP
 import com.wiseduck.squadbuilder.feature.edit.player.ROSTER_POSITIONS
 import com.wiseduck.squadbuilder.feature.edit.player.filterRoster
 import com.wiseduck.squadbuilder.feature.edit.player.groupByRosterPosition
+import com.wiseduck.squadbuilder.feature.edit.player.rosterGroup
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import com.wiseduck.squadbuilder.core.ui.R as CoreUiR
@@ -100,8 +102,14 @@ fun PlayerFilterChips(
     onPositionFilterSelect: (String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val chips = listOf<Pair<String?, String>>(null to stringResource(R.string.players_filter_all, players.size)) +
-        ROSTER_POSITIONS.map { pos -> pos to stringResource(R.string.players_filter_position, pos, players.count { it.position == pos }) }
+    val guestCount = players.count { it.isGuest }
+    val chips = buildList<Pair<String?, String>> {
+        add(null to stringResource(R.string.players_filter_all, players.size))
+        ROSTER_POSITIONS.forEach { pos ->
+            add(pos to stringResource(R.string.players_filter_position, pos, players.count { it.rosterGroup == pos }))
+        }
+        if (guestCount > 0) add(GUEST_GROUP to stringResource(R.string.players_group_guest, guestCount))
+    }
     LazyRow(
         modifier = modifier,
         contentPadding = PaddingValues(
@@ -194,6 +202,7 @@ private fun groupLabel(position: String, count: Int): String = when (position) {
     "DF" -> stringResource(R.string.players_group_df, count)
     "MF" -> stringResource(R.string.players_group_mf, count)
     "FW" -> stringResource(R.string.players_group_fw, count)
+    GUEST_GROUP -> stringResource(R.string.players_group_guest, count)
     else -> stringResource(R.string.players_group_other, count)
 }
 

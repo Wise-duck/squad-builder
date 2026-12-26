@@ -18,7 +18,7 @@ internal class PlayerRepositoryImpl @Inject constructor(
         playerId: Int,
         name: String,
         position: String,
-        backNumber: Int,
+        backNumber: Int?,
     ): Result<TeamPlayer> = runSuspendCatching {
         service.updateTeamPlayer(
             teamId = teamId,
@@ -44,11 +44,12 @@ internal class PlayerRepositoryImpl @Inject constructor(
         teamId: Int,
         name: String,
         position: String,
-        backNumber: Int,
+        backNumber: Int?,
+        isGuest: Boolean,
     ): Result<TeamPlayer> = runSuspendCatching {
         service.createTeamPlayer(
             teamId = teamId,
-            TeamPlayerCreationRequest(name, position, backNumber),
+            TeamPlayerCreationRequest(name, position, backNumber, isGuest),
         ).toModel()
     }
 }

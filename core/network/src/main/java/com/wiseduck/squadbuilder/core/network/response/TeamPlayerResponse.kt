@@ -14,5 +14,7 @@ data class TeamPlayerResponse(
     @SerialName("position")
     val position: String,
     @SerialName("number")
-    val number: Int,
+    val number: Int? = null,
+    @SerialName("guest")
+    val guest: Boolean = false,
 )

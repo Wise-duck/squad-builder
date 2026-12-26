@@ -75,7 +75,8 @@ fun PlayerChip(
     number: String?,
     name: String,
     modifier: Modifier = Modifier,
-    isEmpty: Boolean = number.isNullOrBlank(),
+    isGuest: Boolean = false,
+    isEmpty: Boolean = number.isNullOrBlank() && !isGuest,
     playedQuarters: ImmutableSet<Int> = persistentSetOf(),
     kitColor: Color? = null,
     isSelected: Boolean = false,
@@ -91,10 +92,10 @@ fun PlayerChip(
             .size(width = PlayerChipWidth, height = PlayerChipHeight)
             .semantics {
                 selected = isSelected
-                contentDescription = if (isEmpty) {
-                    "$position 빈 자리"
-                } else {
-                    "$position $number 번 $name, ${playedQuarters.size}쿼터 출전"
+                contentDescription = when {
+                    isEmpty -> "$position 빈 자리"
+                    isGuest -> "$position 용병 $name, ${playedQuarters.size}쿼터 출전"
+                    else -> "$position $number 번 $name, ${playedQuarters.size}쿼터 출전"
                 }
             },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -109,6 +110,7 @@ fun PlayerChip(
                     isGoalkeeper = isGoalkeeper,
                     kitColor = kitColor ?: if (isGoalkeeper) SquadColorTokens.KitGk else SquadColorTokens.KitField,
                     castShadow = true,
+                    isGuest = isGuest,
                     modifier = Modifier
                         .padding(top = PositionTagHeight - PositionTagOverlap)
                         .then(shirtModifier),
@@ -206,6 +208,7 @@ private fun PlayerChipPreview() {
             PlayerChip(position = "CM", number = "10", name = "장건우", playedQuarters = persistentSetOf(1, 2, 3))
             PlayerChip(position = "GK", number = "1", name = "박서준", playedQuarters = persistentSetOf(1, 2, 3, 4), isSelected = true)
             PlayerChip(position = "RW", number = "7", name = "임현우", playedQuarters = persistentSetOf(1), isDragging = true)
+            PlayerChip(position = "LCM", number = null, name = "신재원", isGuest = true, playedQuarters = persistentSetOf(2))
             PlayerChip(position = "LW", number = null, name = "Player")
         }
     }

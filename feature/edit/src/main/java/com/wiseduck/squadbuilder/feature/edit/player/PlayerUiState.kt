@@ -46,7 +46,8 @@ sealed interface PlayerUiEvent : CircuitUiEvent {
     data class OnPlayerCreationConfirmClick(
         val name: String,
         val position: String,
-        val backNumber: Int,
+        val backNumber: Int?,
+        val isGuest: Boolean,
     ) : PlayerUiEvent
 
     data class OnPlayerEditClick(
@@ -57,7 +58,7 @@ sealed interface PlayerUiEvent : CircuitUiEvent {
         val playerId: Int,
         val name: String,
         val position: String,
-        val backNumber: Int,
+        val backNumber: Int?,
     ) : PlayerUiEvent
 
     data object OnPlayerUpdateCancel : PlayerUiEvent

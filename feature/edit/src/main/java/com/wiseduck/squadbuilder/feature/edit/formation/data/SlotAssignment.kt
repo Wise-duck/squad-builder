@@ -23,7 +23,8 @@ fun PersistentList<Placement>.withPlayerInSlot(
     list[target] = list[target].copy(
         playerId = player.id,
         playerName = player.name,
-        playerBackNumber = player.backNumber.toString(),
+        playerBackNumber = player.backNumber?.toString().orEmpty(),
+        isGuest = player.isGuest,
     )
 }
 
@@ -31,6 +32,7 @@ fun Placement.asEmptySlot(): Placement = copy(
     playerId = null,
     playerName = EMPTY_SLOT_NAME,
     playerBackNumber = EMPTY_SLOT_NUMBER,
+    isGuest = false,
 )
 
 fun List<Placement>.swapTargetFor(
