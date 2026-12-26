@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.wiseduck.squadbuilder.core.designsystem.component.checkbox.SquadCheckbox
+import com.wiseduck.squadbuilder.core.designsystem.component.textfield.SquadBuilderTextField
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
@@ -123,28 +122,22 @@ private fun PlayerForm(
         if (!input.isGuest) {
             Column(modifier = Modifier.width(84.dp)) {
                 FieldLabel(stringResource(R.string.players_sheet_number))
-                OutlinedTextField(
+                SquadBuilderTextField(
                     value = input.numberText,
                     onValueChange = { onInputChange(input.copy(numberText = it.filter(Char::isDigit).take(MAX_BACK_NUMBER_DIGITS))) },
                     modifier = Modifier.focusRequester(numberFocus),
-                    singleLine = true,
                     textStyle = SquadBuilderTheme.typography.heading2SemiBold.copy(textAlign = TextAlign.Center),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
-                    shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
-                    colors = fieldColors(),
                 )
             }
         }
         Column(modifier = Modifier.weight(1f)) {
             FieldLabel(stringResource(R.string.players_sheet_name))
-            OutlinedTextField(
+            SquadBuilderTextField(
                 value = input.name,
                 onValueChange = { onInputChange(input.copy(name = it)) },
-                singleLine = true,
-                placeholder = { Text(stringResource(R.string.players_sheet_name_hint)) },
+                placeholder = stringResource(R.string.players_sheet_name_hint),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
-                colors = fieldColors(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(nameFocus),
@@ -205,14 +198,6 @@ private fun FieldLabel(text: String, modifier: Modifier = Modifier) {
         color = SquadColorTokens.TextTertiary,
     )
 }
-
-@Composable
-private fun fieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = MaterialTheme.colorScheme.onSurface,
-    unfocusedBorderColor = SquadColorTokens.Surface3,
-    focusedPlaceholderColor = SquadColorTokens.TextTertiary,
-    unfocusedPlaceholderColor = SquadColorTokens.TextTertiary,
-)
 
 @Preview
 @Composable
