@@ -12,6 +12,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +35,7 @@ import com.wiseduck.squadbuilder.core.ui.component.PlayerChip
 import com.wiseduck.squadbuilder.core.ui.component.PlayerChipHeight
 import com.wiseduck.squadbuilder.core.ui.component.PlayerChipWidth
 import com.wiseduck.squadbuilder.feature.edit.formation.data.standingPosition
+import com.wiseduck.squadbuilder.feature.edit.formation.data.swapTargetFor
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
@@ -45,7 +47,7 @@ private val PlacementSpring = spring<Dp>(dampingRatio = 0.65f, stiffness = Sprin
 private const val DIMMED_CHIP_ALPHA = 0.45f
 private const val DIM_DURATION_MS = 150
 
-private val SwapAreaHeight = 56.dp
+private val SwapDistance = 24.dp
 
 @Composable
 fun PlayerPlacementLayer(
@@ -56,7 +58,7 @@ fun PlayerPlacementLayer(
     isDimmingEnabled: Boolean,
     onPlayerDragStart: (Int) -> Unit,
     onPlayerDrag: (Int, Float, Float) -> Unit,
-    onPlayerDragEnd: (Int, Float, Float) -> Unit,
+    onPlayerDragEnd: (Int, Int?) -> Unit,
     onPlayerClick: (Int) -> Unit,
     soccerFieldWidth: Dp,
     soccerFieldHeight: Dp,
@@ -66,13 +68,27 @@ fun PlayerPlacementLayer(
 
     val currentFieldWidth by rememberUpdatedState(soccerFieldWidth)
     val currentFieldHeight by rememberUpdatedState(soccerFieldHeight)
-    val currentScaleFactor by rememberUpdatedState(scaleFactor)
     val currentOnDragStart by rememberUpdatedState(onPlayerDragStart)
     val currentOnDrag by rememberUpdatedState(onPlayerDrag)
     val currentOnDragEnd by rememberUpdatedState(onPlayerDragEnd)
     val currentOnClick by rememberUpdatedState(onPlayerClick)
     val haptic = LocalHapticFeedback.current
     var draggingSlotId by remember { mutableStateOf<Int?>(null) }
+    val swapTargetSlotId = draggingSlotId?.let { slotId ->
+        val swapDistance = SwapDistance * scaleFactor
+        players.swapTargetFor(
+            slotId = slotId,
+            rangeX = swapDistance / soccerFieldWidth,
+            rangeY = swapDistance / soccerFieldHeight,
+        )
+    }
+    val currentSwapTargetSlotId by rememberUpdatedState(swapTargetSlotId)
+
+    LaunchedEffect(swapTargetSlotId) {
+        if (swapTargetSlotId != null) {
+            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+        }
+    }
 
     players.forEach { player ->
         key(player.slotId) {
@@ -128,12 +144,10 @@ fun PlayerPlacementLayer(
                                 },
                                 onDragCancel = { draggingSlotId = null },
                                 onDragEnd = {
+                                    val targetSlotId = currentSwapTargetSlotId
                                     draggingSlotId = null
                                     haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                    val chipScale = currentScaleFactor
-                                    val relativeChipWidth = (originalChipWidth.toPx() * chipScale) / currentFieldWidth.toPx()
-                                    val relativeChipHeight = (SwapAreaHeight.toPx() * chipScale) / currentFieldHeight.toPx()
-                                    currentOnDragEnd(player.slotId, relativeChipWidth, relativeChipHeight)
+                                    currentOnDragEnd(player.slotId, targetSlotId)
                                 },
                             )
                         },
@@ -144,7 +158,7 @@ fun PlayerPlacementLayer(
                     name = player.playerName,
                     playedQuarters = player.playerId?.let { playedQuarters[it] } ?: persistentSetOf(),
                     isSelected = player.slotId == selectedSlotId,
-                    isDragging = isDragging,
+                    isDragging = isDragging || player.slotId == swapTargetSlotId,
                 )
             }
         }
