@@ -32,7 +32,7 @@ fun FormationBoard(
     onPlayerClick: (Int) -> Unit,
     onPlayerDragStart: (Int) -> Unit,
     onPlayerDrag: (Int, Float, Float) -> Unit,
-    onPlayerDragEnd: (Int, Float, Float) -> Unit,
+    onPlayerDragEnd: (Int, Int?) -> Unit,
     onPitchClick: () -> Unit = {},
     selectedSlotId: Int? = null,
     isDimmingEnabled: Boolean = true,
@@ -75,7 +75,7 @@ private fun FormationBoardPreview() {
             onPlayerClick = {},
             onPlayerDragStart = {},
             onPlayerDrag = { _, _, _ -> },
-            onPlayerDragEnd = { _, _, _ -> },
+            onPlayerDragEnd = { _, _ -> },
         )
     }
 }

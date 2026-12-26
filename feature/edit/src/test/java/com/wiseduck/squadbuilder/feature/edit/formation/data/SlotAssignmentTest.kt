@@ -94,4 +94,25 @@ class SlotAssignmentTest {
 
     private fun benchPlayer(id: Int, position: String) =
         TeamPlayer(id = id, teamId = 1, name = "P$id", backNumber = id, position = position)
+
+    @Test
+    fun `does not swap with a player in the neighboring position`() {
+        val placements = listOf(
+            slot(1, 10).copy(coordX = 0.32f),
+            slot(2, 20).copy(coordX = 0.50f),
+        )
+
+        assertNull(placements.swapTargetFor(slotId = 1, rangeX = 24f / 304f, rangeY = 24f / 400f))
+    }
+
+    @Test
+    fun `swaps with the closest player when dropped on top`() {
+        val placements = listOf(
+            slot(1, 10).copy(coordX = 0.50f),
+            slot(2, 20).copy(coordX = 0.56f),
+            slot(3, 30).copy(coordX = 0.48f),
+        )
+
+        assertEquals(3, placements.swapTargetFor(slotId = 1, rangeX = 24f / 304f, rangeY = 24f / 400f))
+    }
 }

@@ -5,6 +5,7 @@ import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.feature.edit.formation.data.getPositionForCoordinates
+import com.wiseduck.squadbuilder.feature.edit.formation.data.standingPosition
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
@@ -15,11 +16,12 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** 공유 카드에 그릴 선수. [position]은 지금 서 있는 자리에서 판단한 GK/DF/MF/FW. */
+/** 공유 카드에 그릴 선수. [slot]은 지금 서 있는 자리(LCM, CDM …), [position]은 그 자리를 묶은 GK/DF/MF/FW. */
 @Immutable
 data class ShareCardPlayer(
     val number: String,
     val name: String,
+    val slot: String,
     val position: String,
     val point: PitchPoint,
 )
@@ -97,6 +99,7 @@ fun buildShareContent(
                 ShareCardPlayer(
                     number = placement.playerBackNumber,
                     name = placement.playerName,
+                    slot = placement.standingPosition(),
                     position = slotGroup(
                         getPositionForCoordinates(placement.coordX, placement.coordY),
                         placement.playerPosition,

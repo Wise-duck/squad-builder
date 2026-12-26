@@ -38,12 +38,14 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadDimenTokens
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 
-/** 칩 전체 크기. 드래그 경계 계산에서도 같은 값을 쓴다. */
+/** 칩 전체 크기. 경기장 밖으로 나가지 않게 막을 때도 같은 값을 쓴다. */
 val PlayerChipWidth = 62.dp
-val PlayerChipHeight = 56.dp
+val PlayerChipHeight = 64.dp
 
 private val ShirtSize = SquadDimenTokens.SizeChipShirt
 private const val QUARTER_COUNT = 4
+private val PositionTagHeight = 12.dp
+private val PositionTagOverlap = 4.dp
 
 // 이름표: 잔디 줄무늬가 어떤 색이어도 이름이 읽히도록 반투명 검정 바탕
 private val NameTagBackground = Color.Black.copy(alpha = 0.55f)
@@ -52,16 +54,16 @@ private val NameTagShape = RoundedCornerShape(4.dp)
 // 드래그 중인 셔츠는 손가락 위로 들어 올린 것처럼 키우고 띄운다
 private const val DRAG_SCALE = 1.15f
 private val DragLift = 3.dp
+private val PositionTagLift = 5.dp
 
 // 출전 막대: 채운 칸 = 출전한 쿼터. 빈 칸은 흰색 22%라 색 없이도 채움/비움이 구분된다
 private val QuarterOn = SquadColorTokens.ShareLabel
 private val QuarterOff = Color.White.copy(alpha = 0.22f)
 
 /**
- * 피치 위 선수 칩 = 셔츠 + 이름표 + 출전 막대.
+ * 피치 위 선수 칩 = 포지션 태그 + 셔츠 + 이름표 + 출전 막대.
  *
- * 포지션 글자는 피치 위 위치가 이미 말해 주므로 표시하지 않는다. 빈 자리에서만 어느 자리인지 알 수 있게
- * 포지션을 이름표에 쓴다.
+ * 빈 자리는 태그 없이 포지션을 이름표에 쓴다.
  *
  * @param number 등번호. 비어 있으면 빈 자리(EmptyKitSlot)로 그린다.
  * @param playedQuarters 이번 경기에서 출전한 쿼터 번호(1~4).
@@ -92,7 +94,7 @@ fun PlayerChip(
                 contentDescription = if (isEmpty) {
                     "$position 빈 자리"
                 } else {
-                    "$number 번 $name, ${playedQuarters.size}쿼터 출전"
+                    "$position $number 번 $name, ${playedQuarters.size}쿼터 출전"
                 }
             },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -101,13 +103,20 @@ fun PlayerChip(
         if (isEmpty) {
             EmptyKitSlot(modifier = shirtModifier)
         } else {
-            KitShirt(
-                number = number,
-                isGoalkeeper = isGoalkeeper,
-                kitColor = kitColor ?: if (isGoalkeeper) SquadColorTokens.KitGk else SquadColorTokens.KitField,
-                castShadow = true,
-                modifier = shirtModifier,
-            )
+            Box(contentAlignment = Alignment.TopCenter) {
+                KitShirt(
+                    number = number,
+                    isGoalkeeper = isGoalkeeper,
+                    kitColor = kitColor ?: if (isGoalkeeper) SquadColorTokens.KitGk else SquadColorTokens.KitField,
+                    castShadow = true,
+                    modifier = Modifier
+                        .padding(top = PositionTagHeight - PositionTagOverlap)
+                        .then(shirtModifier),
+                )
+                if (position.isNotEmpty()) {
+                    PositionLabel(position = position, isLifted = isDragging || isSelected)
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(2.dp))
@@ -130,6 +139,28 @@ fun PlayerChip(
             QuarterBars(playedQuarters = playedQuarters)
         }
     }
+}
+
+@Composable
+private fun PositionLabel(position: String, isLifted: Boolean) {
+    val lift by animateFloatAsState(
+        targetValue = if (isLifted) 1f else 0f,
+        animationSpec = tween(150),
+        label = "position-lift",
+    )
+    Text(
+        text = position,
+        modifier = Modifier
+            .graphicsLayer { translationY = -PositionTagLift.toPx() * lift }
+            .height(PositionTagHeight)
+            .background(NameTagBackground, NameTagShape)
+            .padding(horizontal = 4.dp),
+        color = Color.White.copy(alpha = 0.78f),
+        fontSize = 9.sp,
+        lineHeight = 12.sp,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+    )
 }
 
 @Composable

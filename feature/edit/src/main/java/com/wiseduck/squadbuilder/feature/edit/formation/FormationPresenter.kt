@@ -517,25 +517,7 @@ class FormationPresenter @AssistedInject constructor(
                     val initialPos = draggedPlayerInitialPosition
 
                     if (draggedPlayer != null && initialPos != null) {
-                        val overlappedPlayer =
-                            players.firstOrNull { otherPlayer ->
-                                if (otherPlayer.slotId == draggedPlayer.slotId) {
-                                    false
-                                } else {
-                                    val draggedLeft = draggedPlayer.coordX - event.relativeChipWidth / 2
-                                    val draggedRight = draggedPlayer.coordX + event.relativeChipWidth / 2
-                                    val draggedTop = draggedPlayer.coordY - event.relativeChipHeight / 2
-                                    val draggedBottom = draggedPlayer.coordY + event.relativeChipHeight / 2
-
-                                    val otherLeft = otherPlayer.coordX - event.relativeChipWidth / 2
-                                    val otherRight = otherPlayer.coordX + event.relativeChipWidth / 2
-                                    val otherTop = otherPlayer.coordY - event.relativeChipHeight / 2
-                                    val otherBottom = otherPlayer.coordY + event.relativeChipHeight / 2
-
-                                    draggedLeft < otherRight && draggedRight > otherLeft &&
-                                        draggedTop < otherBottom && draggedBottom > otherTop
-                                }
-                            }
+                        val overlappedPlayer = players.find { it.slotId == event.swapTargetSlotId }
 
                         players = players.mutate { list ->
                             if (overlappedPlayer != null) {

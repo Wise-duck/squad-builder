@@ -72,6 +72,7 @@ class ShareContentTest {
         assertEquals(4, content.quarters.size)
         assertEquals(listOf("박서준", "김도윤", "한유찬"), q1.players.map { it.name })
         assertEquals(listOf("GK", "DF", "FW"), q1.players.map { it.position })
+        assertEquals(listOf("GK", "LB", "ST"), q1.players.map { it.slot })
         assertEquals("장건우", q1.referee)
         assertEquals("", content.quarters[1].referee)
     }

@@ -120,7 +120,7 @@ fun FormationUi(
                     onPlayerClick = { state.eventSink(FormationUiEvent.OnPlayerClick(it)) },
                     onPlayerDragStart = { state.eventSink(FormationUiEvent.OnPlayerDragStart(it)) },
                     onPlayerDrag = { id, x, y -> state.eventSink(FormationUiEvent.OnPlayerDrag(id, x, y)) },
-                    onPlayerDragEnd = { id, rx, ry -> state.eventSink(FormationUiEvent.OnPlayerDragEnd(id, rx, ry)) },
+                    onPlayerDragEnd = { id, targetId -> state.eventSink(FormationUiEvent.OnPlayerDragEnd(id, targetId)) },
                     background = { _, _ ->
                         SoccerField(
                             modifier = Modifier.fillMaxSize(),

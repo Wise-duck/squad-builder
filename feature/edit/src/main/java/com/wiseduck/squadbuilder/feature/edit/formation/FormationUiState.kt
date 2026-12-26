@@ -119,7 +119,7 @@ sealed interface FormationUiEvent : CircuitUiEvent {
     data object OnPitchClick : FormationUiEvent
     data class OnPlayerDragStart(val slotId: Int) : FormationUiEvent
     data class OnPlayerDrag(val slotId: Int, val deltaCoordX: Float, val deltaCoordY: Float) : FormationUiEvent
-    data class OnPlayerDragEnd(val slotId: Int, val relativeChipWidth: Float, val relativeChipHeight: Float) : FormationUiEvent
+    data class OnPlayerDragEnd(val slotId: Int, val swapTargetSlotId: Int?) : FormationUiEvent
 
     data object OnUnassignPlayer : FormationUiEvent
 

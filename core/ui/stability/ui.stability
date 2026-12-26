@@ -85,6 +85,14 @@ private fun com.wiseduck.squadbuilder.core.ui.component.PlayerChipPreview(): kot
   params:
 
 @Composable
+private fun com.wiseduck.squadbuilder.core.ui.component.PositionLabel(position: kotlin.String, isLifted: kotlin.Boolean): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - position: STABLE (String is immutable)
+    - isLifted: STABLE (primitive type)
+
+@Composable
 private fun com.wiseduck.squadbuilder.core.ui.component.QuarterBars(playedQuarters: kotlinx.collections.immutable.ImmutableSet<kotlin.Int>): kotlin.Unit
   skippable: true
   restartable: true
