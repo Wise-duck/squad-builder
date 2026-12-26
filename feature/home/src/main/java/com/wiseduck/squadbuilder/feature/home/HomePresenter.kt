@@ -42,8 +42,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.ZoneId
 
 class HomePresenter @AssistedInject constructor(
     @Assisted private val navigator: Navigator,
@@ -85,17 +83,24 @@ class HomePresenter @AssistedInject constructor(
         var isTeamPickerVisible by rememberRetained { mutableStateOf(false) }
         var upcomingMatch by rememberRetained { mutableStateOf<UpcomingMatch?>(null) }
 
-        // 가장 가까운 경기 하나만 상세를 불러와 쿼터별 진행률을 계산한다
-        suspend fun loadUpcomingMatch(candidates: List<UpcomingCandidate>) {
-            val zone = ZoneId.systemDefault()
-            val picked = pickUpcomingMatch(candidates, LocalDate.now(zone), zone)
-            if (picked == null) {
-                upcomingMatch = null
-                return
-            }
-            val counts = formationRepository.getFormationDetail(picked.formationId).getOrNull()
-                ?.let { detail -> assignedCountsByQuarter(detail.placements).toPersistentList() }
-            upcomingMatch = picked.copy(assignedCounts = counts)
+        suspend fun loadUpcomingMatch() {
+            formationRepository.getUpcomingFormation()
+                .onSuccess { formation ->
+                    upcomingMatch = formation?.let {
+                        val detail = formationRepository.getFormationDetail(it.formationId).getOrNull()
+                        UpcomingMatch(
+                            teamId = it.teamId,
+                            teamName = it.teamName,
+                            formationId = it.formationId,
+                            formationName = it.name,
+                            matchAtMillis = it.matchAtMillis,
+                            place = it.place,
+                            opponent = it.opponent,
+                            assignedCounts = detail?.let { d -> assignedCountsByQuarter(d.placements).toPersistentList() },
+                        )
+                    }
+                }
+                .onFailure { exception -> handleException(exception, onError = {}) }
         }
 
         // 팀 행 부가 정보: 팀 수가 적어서 팀별 선수·라인업 목록을 동시에 불러와도 요청이 많지 않다
@@ -106,7 +111,7 @@ class HomePresenter @AssistedInject constructor(
                     val lineups = async { formationRepository.getFormationList(team.teamId).getOrNull() }
                     val playerList = players.await()
                     val lineupList = lineups.await()
-                    val summary = if (playerList == null || lineupList == null) {
+                    if (playerList == null || lineupList == null) {
                         null
                     } else {
                         team.teamId to TeamSummary(
@@ -115,15 +120,9 @@ class HomePresenter @AssistedInject constructor(
                             latestFormationAt = lineupList.maxOfOrNull { it.createdAt },
                         )
                     }
-                    // 같은 목록에 경기 정보가 들어 있어서 다가오는 경기 후보도 여기서 모은다
-                    val candidates = lineupList.orEmpty().map { item ->
-                        UpcomingCandidate(team.teamId, team.name, item.formationId, item.name, item.matchInfo)
-                    }
-                    summary to candidates
                 }
             }.awaitAll()
-            teamSummaries = results.mapNotNull { it.first }.toMap().toPersistentMap()
-            if (featureFlags.matchSchedule) loadUpcomingMatch(results.flatMap { it.second })
+            teamSummaries = results.filterNotNull().toMap().toPersistentMap()
         }
 
         fun openNewLineup(team: Team) {
@@ -146,7 +145,10 @@ class HomePresenter @AssistedInject constructor(
                         teams = teamModels.sortedByDescending { it.createdAt }.toPersistentList()
                         launch {
                             try {
-                                loadTeamSummaries(teamModels)
+                                coroutineScope {
+                                    if (featureFlags.matchSchedule) launch { loadUpcomingMatch() }
+                                    loadTeamSummaries(teamModels)
+                                }
                             } finally {
                                 teamsLoadedForLogin = forLogin
                             }

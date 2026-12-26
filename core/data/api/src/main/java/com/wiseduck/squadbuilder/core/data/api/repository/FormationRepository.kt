@@ -3,9 +3,12 @@ package com.wiseduck.squadbuilder.core.data.api.repository
 import com.wiseduck.squadbuilder.core.model.FormationDetail
 import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
+import com.wiseduck.squadbuilder.core.model.UpcomingFormation
 
 interface FormationRepository {
     suspend fun getFormationList(teamId: Int): Result<List<FormationListItem>>
+
+    suspend fun getUpcomingFormation(): Result<UpcomingFormation?>
 
     suspend fun getFormationDetail(formationId: Int): Result<FormationDetail>
 
