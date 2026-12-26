@@ -43,7 +43,9 @@ import com.wiseduck.squadbuilder.feature.edit.player.filterRoster
 import com.wiseduck.squadbuilder.feature.edit.player.groupByRosterPosition
 import com.wiseduck.squadbuilder.feature.edit.player.rosterGroup
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
 import com.wiseduck.squadbuilder.core.ui.R as CoreUiR
 
 private val TopFadeHeight = 12.dp
@@ -139,6 +141,9 @@ fun PlayerList(
     onEditClick: (Int) -> Unit,
     onDeleteClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    isSelecting: Boolean = false,
+    selectedPlayerIds: ImmutableSet<Int> = persistentSetOf(),
+    onToggle: (Int) -> Unit = {},
 ) {
     val groups = players.filterRoster(searchQuery, positionFilter).groupByRosterPosition()
 
@@ -178,6 +183,9 @@ fun PlayerList(
                     player = player,
                     onEditClick = { onEditClick(player.id) },
                     onDeleteClick = { onDeleteClick(player.id) },
+                    isSelecting = isSelecting,
+                    isSelected = player.id in selectedPlayerIds,
+                    onToggle = { onToggle(player.id) },
                 )
             }
         }

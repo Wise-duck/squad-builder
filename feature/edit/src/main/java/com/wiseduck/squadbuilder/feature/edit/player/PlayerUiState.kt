@@ -7,7 +7,9 @@ import com.slack.circuit.runtime.screen.Screen
 import com.wiseduck.squadbuilder.core.common.utils.UiText
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
 
 data class PlayerUiState(
     val isLoading: Boolean = false,
@@ -22,7 +24,9 @@ data class PlayerUiState(
     /** null이면 전체. */
     val positionFilter: String? = null,
     /** 삭제 확인 다이얼로그 대상. */
-    val playerToDelete: TeamPlayer? = null,
+    val playersToDelete: ImmutableList<TeamPlayer> = persistentListOf(),
+    val isSelecting: Boolean = false,
+    val selectedPlayerIds: ImmutableSet<Int> = persistentSetOf(),
     val sideEffect: PlayerSideEffect? = null,
     val eventSink: (PlayerUiEvent) -> Unit,
 ) : CircuitUiState
@@ -67,14 +71,22 @@ sealed interface PlayerUiEvent : CircuitUiEvent {
 
     data class OnPositionFilterSelect(val position: String?) : PlayerUiEvent
 
-    /** ⋯ 메뉴의 삭제. 확인 다이얼로그를 띄운다. 실제 삭제는 [OnPlayerDeleteClick]. */
+    /** ⋯ 메뉴의 삭제. 확인 다이얼로그를 띄운다. 실제 삭제는 [OnPlayersDeleteConfirm]. */
     data class OnPlayerDeleteRequest(val playerId: Int) : PlayerUiEvent
 
     data object OnDismissDeleteDialog : PlayerUiEvent
 
-    data class OnPlayerDeleteClick(
-        val playerId: Int,
-    ) : PlayerUiEvent
+    data object OnPlayersDeleteConfirm : PlayerUiEvent
+
+    data object OnSelectPlayersClick : PlayerUiEvent
+
+    data object OnCancelSelectionClick : PlayerUiEvent
+
+    data object OnToggleAllPlayersClick : PlayerUiEvent
+
+    data class OnPlayerToggle(val playerId: Int) : PlayerUiEvent
+
+    data object OnDeleteSelectedClick : PlayerUiEvent
 
     data class OnTabSelect(
         val screen: Screen,

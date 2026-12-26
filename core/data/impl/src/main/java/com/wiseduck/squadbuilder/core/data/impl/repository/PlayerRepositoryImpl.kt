@@ -27,11 +27,11 @@ internal class PlayerRepositoryImpl @Inject constructor(
         ).toModel()
     }
 
-    override suspend fun deleteTeamPlayer(
+    override suspend fun deleteTeamPlayers(
         teamId: Int,
-        playerId: Int,
+        playerIds: List<Int>,
     ): Result<Unit> = runSuspendCatching {
-        service.deleteTeamPlayer(teamId, playerId)
+        service.deleteTeamPlayers(teamId, playerIds)
     }
 
     override suspend fun getTeamPlayers(

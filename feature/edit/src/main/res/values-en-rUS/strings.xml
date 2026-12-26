@@ -121,9 +121,14 @@
     <string name="players_sheet_duplicate">#%1$d %2$s already uses this number.</string>
     <string name="players_sheet_submit_add">Add</string>
     <string name="players_sheet_submit_edit">Save</string>
-    <string name="players_delete_title">Delete player</string>
-    <string name="players_delete_description">Delete #%1$d %2$s?\nThis player may also be removed from saved lineups.</string>
-    <string name="players_delete_guest_description">Delete guest %s?\nThis player may also be removed from saved lineups.</string>
+    <string name="players_select">Select</string>
+    <string name="players_select_all">Select all</string>
+    <string name="players_deselect_all">Clear</string>
+    <string name="players_select_cancel">Cancel</string>
+    <string name="players_delete_count">Delete %d</string>
+    <string name="players_delete_one_title">Delete %s?</string>
+    <string name="players_delete_many_title">Delete %d players?</string>
+    <string name="players_delete_description">They will also be removed from saved lineups.\nThis can\'t be undone.</string>
     <string name="players_delete_confirm">Delete</string>
     <string name="players_delete_cancel">Cancel</string>
     <!-- Share redesign -->

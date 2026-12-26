@@ -120,9 +120,14 @@
     <string name="players_sheet_duplicate">이미 %1$d번 %2$s 선수가 있어요.</string>
     <string name="players_sheet_submit_add">추가</string>
     <string name="players_sheet_submit_edit">저장</string>
-    <string name="players_delete_title">선수 삭제</string>
-    <string name="players_delete_description">%1$d번 %2$s 선수를 삭제할까요?\n저장된 라인업에서도 이 선수가 빠질 수 있어요.</string>
-    <string name="players_delete_guest_description">용병 %s 선수를 삭제할까요?\n저장된 라인업에서도 이 선수가 빠질 수 있어요.</string>
+    <string name="players_select">선택</string>
+    <string name="players_select_all">전체 선택</string>
+    <string name="players_deselect_all">전체 해제</string>
+    <string name="players_select_cancel">취소</string>
+    <string name="players_delete_count">%d명 삭제</string>
+    <string name="players_delete_one_title">%s 선수를 삭제할까요?</string>
+    <string name="players_delete_many_title">선수 %d명을 삭제할까요?</string>
+    <string name="players_delete_description">저장한 라인업에서도 빠져요.\n지우면 되돌릴 수 없어요.</string>
     <string name="players_delete_confirm">삭제</string>
     <string name="players_delete_cancel">취소</string>
     <!-- 공유 리디자인 -->
