@@ -11,7 +11,7 @@ import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.core.model.UpcomingFormation
 import com.wiseduck.squadbuilder.core.network.response.FormationDetailResponse
 import com.wiseduck.squadbuilder.core.network.response.FormationListItemResponse
-import com.wiseduck.squadbuilder.core.network.response.FormationPageResponse
+import com.wiseduck.squadbuilder.core.network.response.PageResponse
 import com.wiseduck.squadbuilder.core.network.response.PlacementResponse
 import com.wiseduck.squadbuilder.core.network.response.TeamPlayerResponse
 import com.wiseduck.squadbuilder.core.network.response.TeamResponse
@@ -49,7 +49,7 @@ internal fun FormationListItemResponse.toModel(): FormationListItem {
     )
 }
 
-internal fun FormationPageResponse.toModel(): FormationPage {
+internal fun PageResponse<FormationListItemResponse>.toModel(): FormationPage {
     return FormationPage(
         items = content.map { it.toModel() },
         totalCount = totalCount,

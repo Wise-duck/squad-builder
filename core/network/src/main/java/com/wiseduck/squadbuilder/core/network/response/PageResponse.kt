@@ -4,9 +4,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class FormationPageResponse(
+data class PageResponse<T>(
     @SerialName("content")
-    val content: List<FormationListItemResponse>,
+    val content: List<T>,
     @SerialName("hasNext")
     val hasNext: Boolean,
     @SerialName("totalCount")
