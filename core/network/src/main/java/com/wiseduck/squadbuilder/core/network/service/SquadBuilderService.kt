@@ -61,10 +61,10 @@ interface SquadBuilderService {
         @Body() teamPlayerUpdateRequest: TeamPlayerUpdateRequest,
     ): TeamPlayerResponse
 
-    @DELETE("api/teams/{teamId}/players/{playerId}")
-    suspend fun deleteTeamPlayer(
+    @DELETE("api/teams/{teamId}/players")
+    suspend fun deleteTeamPlayers(
         @Path("teamId") teamId: Int,
-        @Path("playerId") playerId: Int,
+        @Query("ids") playerIds: List<Int>,
     )
 
     @GET("api/teams/{teamId}/players")
@@ -101,8 +101,8 @@ interface SquadBuilderService {
         @Body request: FormationSaveRequest,
     ): Unit
 
-    @DELETE("api/formation/{formationId}")
-    suspend fun deleteFormation(
-        @Path("formationId") formationId: Int,
+    @DELETE("api/formation")
+    suspend fun deleteFormations(
+        @Query("ids") formationIds: List<Int>,
     ): Unit
 }

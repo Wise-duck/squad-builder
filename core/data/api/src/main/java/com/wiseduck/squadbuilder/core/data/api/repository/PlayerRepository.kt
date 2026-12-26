@@ -11,9 +11,9 @@ interface PlayerRepository {
         backNumber: Int?,
     ): Result<TeamPlayer>
 
-    suspend fun deleteTeamPlayer(
+    suspend fun deleteTeamPlayers(
         teamId: Int,
-        playerId: Int,
+        playerIds: List<Int>,
     ): Result<Unit>
 
     suspend fun getTeamPlayers(teamId: Int): Result<List<TeamPlayer>>

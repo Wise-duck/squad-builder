@@ -3,6 +3,7 @@ package com.wiseduck.squadbuilder.feature.detail.team
 import androidx.compose.runtime.Immutable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
+import com.wiseduck.squadbuilder.core.common.utils.UiText
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
@@ -24,7 +25,7 @@ data class TeamDetailUiState(
     val isSelecting: Boolean = false,
     val selectedLineupIds: ImmutableSet<Int> = persistentSetOf(),
     val isLineupDeleteDialogVisible: Boolean = false,
-    val failedLineupDeleteCount: Int = 0,
+    val lineupDeleteMessage: UiText? = null,
     val admobBannerId: String,
     val eventSink: (TeamDetailEvent) -> Unit,
 ) : CircuitUiState
@@ -72,5 +73,5 @@ sealed interface TeamDetailEvent : CircuitUiEvent {
 
     data object OnDeleteLineupsConfirm : TeamDetailEvent
 
-    data object OnLineupDeleteErrorShown : TeamDetailEvent
+    data object OnLineupDeleteMessageShown : TeamDetailEvent
 }

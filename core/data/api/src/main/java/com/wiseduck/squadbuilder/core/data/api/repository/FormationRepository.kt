@@ -17,5 +17,9 @@ interface FormationRepository {
         request: FormationSaveModel,
     ): Result<Unit>
 
-    suspend fun deleteFormation(formationId: Int): Result<Unit>
+    suspend fun deleteFormations(formationIds: List<Int>): Result<Unit>
+
+    companion object {
+        const val MAX_DELETE_COUNT = 100
+    }
 }

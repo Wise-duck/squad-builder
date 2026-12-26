@@ -3,12 +3,14 @@ package com.wiseduck.squadbuilder.core.ui.component
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -113,18 +115,23 @@ fun SquadTopBarIconAction(
     }
 }
 
-/** 상단 바 오른쪽의 글자 버튼 (보라 글자). */
+/** 상단 바 오른쪽의 글자 버튼 (보라 글자). 보조 동작은 [isSecondary]로 회색 글자를 쓴다. */
 @Composable
 fun SquadTopBarTextAction(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isSecondary: Boolean = false,
 ) {
-    TextButton(onClick = onClick, modifier = modifier) {
+    TextButton(
+        onClick = onClick,
+        modifier = modifier,
+        contentPadding = if (isSecondary) PaddingValues(horizontal = 8.dp) else ButtonDefaults.TextButtonContentPadding,
+    ) {
         Text(
             text = text,
-            style = SquadBuilderTheme.typography.body15SemiBold,
-            color = SquadColorTokens.AccentText,
+            style = if (isSecondary) SquadBuilderTheme.typography.label1SemiBold else SquadBuilderTheme.typography.body15SemiBold,
+            color = if (isSecondary) SquadColorTokens.TextSecondary else SquadColorTokens.AccentText,
         )
     }
 }
@@ -153,7 +160,10 @@ private fun SquadTopBarPreview() {
             )
             SquadTopBar(
                 title = "선수 관리",
-                actions = { SquadTopBarTextAction(text = "추가", onClick = {}) },
+                actions = {
+                    SquadTopBarTextAction(text = "선택", onClick = {}, isSecondary = true)
+                    SquadTopBarTextAction(text = "추가", onClick = {})
+                },
             )
             SquadTopBar(
                 actions = { SquadTopBarIconAction(icon = R.drawable.ic_more, contentDescription = "더보기", onClick = {}) },

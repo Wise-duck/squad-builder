@@ -1,19 +1,28 @@
 package com.wiseduck.squadbuilder.feature.edit.player
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.wiseduck.squadbuilder.core.designsystem.DevicePreview
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
+import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import com.wiseduck.squadbuilder.core.ui.component.AdBanner
 import com.wiseduck.squadbuilder.core.ui.component.MascotEmptyState
@@ -30,6 +39,7 @@ import com.wiseduck.squadbuilder.feature.edit.player.mock.fakePlayerUiStateMock
 import com.wiseduck.squadbuilder.feature.screens.PlayerScreen
 import dagger.hilt.android.components.ActivityRetainedComponent
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
 
 @CircuitInject(PlayerScreen::class, ActivityRetainedComponent::class)
 @Composable
@@ -41,6 +51,7 @@ fun PlayerUi(
         state = state,
         eventSink = state.eventSink,
     )
+    BackHandler(enabled = state.isSelecting) { state.eventSink(PlayerUiEvent.OnBackClick) }
 
     SquadBuilderScaffold(
         modifier = modifier.fillMaxSize(),
@@ -72,6 +83,12 @@ private fun PlayerContent(
         PlayerHeader(
             onBackClick = { state.eventSink(PlayerUiEvent.OnBackClick) },
             onAddClick = { state.eventSink(PlayerUiEvent.OnPlayerCreationClick) },
+            isSelecting = state.isSelecting,
+            isAllSelected = state.selectedPlayerIds.coversAll(state.players.filterRoster(state.searchQuery, state.positionFilter)),
+            onSelectClick = { state.eventSink(PlayerUiEvent.OnSelectPlayersClick) },
+            onToggleAllClick = { state.eventSink(PlayerUiEvent.OnToggleAllPlayersClick) },
+            onCancelSelectionClick = { state.eventSink(PlayerUiEvent.OnCancelSelectionClick) },
+            showSelectButton = state.players.isNotEmpty(),
             showAddButton = !isRosterEmpty,
         )
 
@@ -108,8 +125,18 @@ private fun PlayerContent(
                     positionFilter = state.positionFilter,
                     onEditClick = { state.eventSink(PlayerUiEvent.OnPlayerEditClick(it)) },
                     onDeleteClick = { state.eventSink(PlayerUiEvent.OnPlayerDeleteRequest(it)) },
+                    isSelecting = state.isSelecting,
+                    selectedPlayerIds = state.selectedPlayerIds,
+                    onToggle = { state.eventSink(PlayerUiEvent.OnPlayerToggle(it)) },
                 )
             }
+        }
+
+        if (state.isSelecting) {
+            DeletePlayersButton(
+                count = state.selectedPlayerIds.size,
+                onClick = { state.eventSink(PlayerUiEvent.OnDeleteSelectedClick) },
+            )
         }
 
         AdBanner(
@@ -152,17 +179,45 @@ private fun PlayerContent(
         )
     }
 
-    state.playerToDelete?.let { player ->
+    if (state.playersToDelete.isNotEmpty()) {
         SquadBuilderDialog(
             onDismissRequest = { state.eventSink(PlayerUiEvent.OnDismissDeleteDialog) },
-            onConfirmRequest = { state.eventSink(PlayerUiEvent.OnPlayerDeleteClick(player.id)) },
+            onConfirmRequest = { state.eventSink(PlayerUiEvent.OnPlayersDeleteConfirm) },
             dismissButtonText = stringResource(R.string.players_delete_cancel),
             confirmButtonText = stringResource(R.string.players_delete_confirm),
-            title = stringResource(R.string.players_delete_title),
-            description = player.backNumber
-                ?.let { stringResource(R.string.players_delete_description, it, player.name) }
-                ?: stringResource(R.string.players_delete_guest_description, player.name),
+            title = state.playersToDelete.singleOrNull()
+                ?.let { stringResource(R.string.players_delete_one_title, it.name) }
+                ?: stringResource(R.string.players_delete_many_title, state.playersToDelete.size),
+            description = stringResource(R.string.players_delete_description),
             isDestructive = true,
+        )
+    }
+}
+
+@Composable
+private fun DeletePlayersButton(
+    count: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Button(
+        onClick = onClick,
+        enabled = count > 0,
+        modifier = modifier
+            .padding(horizontal = SquadBuilderTheme.spacing.screenX, vertical = 10.dp)
+            .fillMaxWidth()
+            .height(50.dp),
+        shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = SquadColorTokens.Danger,
+            contentColor = Color.White,
+            disabledContainerColor = SquadColorTokens.Surface2,
+            disabledContentColor = SquadColorTokens.TextTertiary,
+        ),
+    ) {
+        Text(
+            text = if (count > 0) stringResource(R.string.players_delete_count, count) else stringResource(R.string.players_delete),
+            style = SquadBuilderTheme.typography.body1Bold,
         )
     }
 }
@@ -193,6 +248,16 @@ private fun PlayerUiEmptyPreview() {
     SquadBuilderTheme {
         PlayerUi(
             state = fakePlayerUiStateMock.copy(players = persistentListOf()),
+        )
+    }
+}
+
+@DevicePreview
+@Composable
+private fun PlayerUiSelectingPreview() {
+    SquadBuilderTheme {
+        PlayerUi(
+            state = fakePlayerUiStateMock.copy(isSelecting = true, selectedPlayerIds = persistentSetOf(3)),
         )
     }
 }

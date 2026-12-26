@@ -240,6 +240,15 @@ public fun com.wiseduck.squadbuilder.core.ui.component.SquadDropdownMenuItem(tex
     - isDestructive: STABLE (primitive type)
 
 @Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadSelectionMark(isSelected: kotlin.Boolean, modifier: androidx.compose.ui.Modifier, outlineColor: androidx.compose.ui.graphics.Color): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - isSelected: STABLE (primitive type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - outlineColor: STABLE (marked @Stable or @Immutable)
+
+@Composable
 public fun com.wiseduck.squadbuilder.core.ui.component.SquadTopBar(modifier: androidx.compose.ui.Modifier, title: kotlin.String?, subtitle: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, navigationIcon: kotlin.Int?, navigationDescription: kotlin.String, onNavigationClick: kotlin.Function0<kotlin.Unit>, titleSideInset: androidx.compose.ui.unit.Dp, actions: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.RowScope, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
@@ -272,13 +281,14 @@ public fun com.wiseduck.squadbuilder.core.ui.component.SquadTopBarSubtitle(text:
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.ui.component.SquadTopBarTextAction(text: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadTopBarTextAction(text: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, isSecondary: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - text: STABLE (String is immutable)
     - onClick: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
+    - isSecondary: STABLE (primitive type)
 
 @Composable
 public fun com.wiseduck.squadbuilder.core.ui.component.skeleton.ListRowSkeleton(leadingSize: androidx.compose.ui.unit.Dp, modifier: androidx.compose.ui.Modifier, showSubtitle: kotlin.Boolean, contentPadding: androidx.compose.foundation.layout.PaddingValues): kotlin.Unit

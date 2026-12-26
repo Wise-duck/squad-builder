@@ -43,11 +43,11 @@ internal class FormationRepositoryImpl @Inject constructor(
         service.updateFormation(formationId, request.toRequest())
     }
 
-    override suspend fun deleteFormation(
-        formationId: Int,
+    override suspend fun deleteFormations(
+        formationIds: List<Int>,
     ): Result<Unit> = runSuspendCatching {
-        service.deleteFormation(formationId)
-        recentFormationDataSource.clearIfFormation(formationId)
-        recentShareDataSource.removeFormation(formationId)
+        service.deleteFormations(formationIds)
+        recentFormationDataSource.clearIfFormationIn(formationIds)
+        recentShareDataSource.removeFormations(formationIds)
     }
 }
