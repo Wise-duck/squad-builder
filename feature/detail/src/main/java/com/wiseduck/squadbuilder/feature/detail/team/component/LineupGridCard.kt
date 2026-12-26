@@ -1,6 +1,5 @@
 package com.wiseduck.squadbuilder.feature.detail.team.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -9,19 +8,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,12 +26,12 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.ui.component.MiniPitch
+import com.wiseduck.squadbuilder.core.ui.component.SquadSelectionMark
 import com.wiseduck.squadbuilder.feature.detail.R
 import com.wiseduck.squadbuilder.feature.detail.team.LineupCard
 import com.wiseduck.squadbuilder.feature.detail.team.dateLabel
 import kotlinx.collections.immutable.persistentListOf
 import java.time.LocalDate
-import com.wiseduck.squadbuilder.core.designsystem.R as DesignSystemR
 
 /** 라인업 그리드 한 칸: 1쿼터 대형 썸네일 + 이름 + 상대 팀 · 경기 날짜. 누르면 그 라인업이 바로 열리고, 선택 중이면 고르거나 뺀다. */
 @Composable
@@ -69,7 +63,7 @@ fun LineupGridCard(
                     .then(if (isSelected) Modifier.border(2.dp, SquadColorTokens.Accent, shape) else Modifier),
             )
             if (isSelecting) {
-                SelectionMark(
+                SquadSelectionMark(
                     isSelected = isSelected,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
@@ -106,29 +100,6 @@ fun LineupGridCard(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun SelectionMark(
-    isSelected: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .size(24.dp)
-            .background(if (isSelected) SquadColorTokens.Accent else Color.Black.copy(alpha = 0.45f), CircleShape)
-            .then(if (isSelected) Modifier else Modifier.border(1.5.dp, Color.White.copy(alpha = 0.7f), CircleShape)),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (isSelected) {
-            Icon(
-                painter = painterResource(DesignSystemR.drawable.ic_check),
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = Color.White,
-            )
         }
     }
 }
