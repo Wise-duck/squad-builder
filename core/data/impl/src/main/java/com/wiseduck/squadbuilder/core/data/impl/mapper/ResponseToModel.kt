@@ -2,8 +2,8 @@ package com.wiseduck.squadbuilder.core.data.impl.mapper
 
 import com.wiseduck.squadbuilder.core.model.FormationDetail
 import com.wiseduck.squadbuilder.core.model.FormationListItem
-import com.wiseduck.squadbuilder.core.model.FormationPage
 import com.wiseduck.squadbuilder.core.model.MatchInfo
+import com.wiseduck.squadbuilder.core.model.Page
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.Team
@@ -49,8 +49,8 @@ internal fun FormationListItemResponse.toModel(): FormationListItem {
     )
 }
 
-internal fun PageResponse<FormationListItemResponse>.toModel(): FormationPage {
-    return FormationPage(
+internal fun PageResponse<FormationListItemResponse>.toModel(): Page<FormationListItem> {
+    return Page(
         items = content.map { it.toModel() },
         totalCount = totalCount,
         hasNext = hasNext,

@@ -23,9 +23,10 @@ import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RecentFormationRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RecentShareRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RemoteConfigRepository
-import com.wiseduck.squadbuilder.core.model.FormationPage
+import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
 import com.wiseduck.squadbuilder.core.model.MatchInfo
+import com.wiseduck.squadbuilder.core.model.Page
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.RecentSharedLineup
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
@@ -108,7 +109,7 @@ class FormationPresenter @AssistedInject constructor(
             mutableStateOf(persistentMapOf<Int, PersistentList<Placement>>())
         }
         var allReferees by rememberRetained { mutableStateOf(persistentMapOf<Int, String>()) }
-        var formationPage by rememberRetained { mutableStateOf(FormationPage()) }
+        var formationPage by rememberRetained { mutableStateOf(Page<FormationListItem>()) }
         val formationList = remember(formationPage) { formationPage.items.toPersistentList() }
         var isLoadMoreFailed by rememberRetained { mutableStateOf(false) }
         val formationListMutex = remember { Mutex() }
@@ -196,7 +197,7 @@ class FormationPresenter @AssistedInject constructor(
         suspend fun loadMoreFormations() = formationListMutex.withLock {
             if (!formationPage.hasNext) return@withLock
             formationRepository.getFormationPage(teamId, formationPage.nextPage(FormationRepository.PAGE_SIZE))
-                .onSuccess { formationPage = formationPage.append(it) }
+                .onSuccess { next -> formationPage = formationPage.append(next) { it.formationId } }
                 .onFailure { exception ->
                     isLoadMoreFailed = true
                     handleException(exception, onError = {})
@@ -254,7 +255,7 @@ class FormationPresenter @AssistedInject constructor(
             formationRepository.deleteFormations(listOf(formationId))
                 .onSuccess {
                     sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.formation_deleted))
-                    formationPage = formationPage.without(listOf(formationId))
+                    formationPage = formationPage.without(listOf(formationId)) { it.formationId }
                     if (currentFormationId == formationId) {
                         currentFormationId = null
                         currentFormationName = ""

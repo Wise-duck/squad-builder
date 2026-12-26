@@ -19,7 +19,8 @@ import com.wiseduck.squadbuilder.core.data.api.repository.FormationRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RemoteConfigRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.TeamRepository
-import com.wiseduck.squadbuilder.core.model.FormationPage
+import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.Page
 import com.wiseduck.squadbuilder.feature.detail.R
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
 import com.wiseduck.squadbuilder.feature.screens.PlayerScreen
@@ -62,7 +63,7 @@ class TeamDetailPresenter @AssistedInject constructor(
         var isDeleting by rememberRetained { mutableStateOf(false) }
         var hasError by rememberRetained { mutableStateOf(false) }
         var playerCount by rememberRetained { mutableStateOf(screen.playerCount) }
-        var lineupPage by rememberRetained { mutableStateOf(FormationPage()) }
+        var lineupPage by rememberRetained { mutableStateOf(Page<FormationListItem>()) }
         var isLoadMoreFailed by rememberRetained { mutableStateOf(false) }
         var isSelectingAll by remember { mutableStateOf(false) }
         val lineupMutex = remember { Mutex() }
@@ -84,13 +85,13 @@ class TeamDetailPresenter @AssistedInject constructor(
             selectedLineupIds = persistentSetOf()
         }
 
-        suspend fun fetchLineups(minCount: Int): Result<FormationPage> {
+        suspend fun fetchLineups(minCount: Int): Result<Page<FormationListItem>> {
             val size = if (minCount > FormationRepository.PAGE_SIZE) FormationRepository.MAX_PAGE_SIZE else FormationRepository.PAGE_SIZE
-            var loaded = FormationPage()
+            var loaded = Page<FormationListItem>()
             var page = 0
             do {
                 val next = formationRepository.getFormationPage(screen.teamId, page++, size).getOrElse { return Result.failure(it) }
-                loaded = loaded.append(next)
+                loaded = loaded.append(next) { it.formationId }
             } while (loaded.hasNext && loaded.items.size < minCount)
             return Result.success(loaded)
         }
@@ -109,7 +110,7 @@ class TeamDetailPresenter @AssistedInject constructor(
                             .onSuccess { loaded ->
                                 lineupPage = loaded
                                 isLoadMoreFailed = false
-                                selectedLineupIds = selectedLineupIds.keepExisting(loaded.formationIds)
+                                selectedLineupIds = selectedLineupIds.keepExisting(loaded.items.map { it.formationId })
                                 if (loaded.items.isEmpty()) endSelection()
                             }
                             .onFailure { exception -> handleException(exception, onError = { hasError = true }) }
@@ -122,7 +123,7 @@ class TeamDetailPresenter @AssistedInject constructor(
         suspend fun loadMoreLineups() = lineupMutex.withLock {
             if (!lineupPage.hasNext) return@withLock
             formationRepository.getFormationPage(screen.teamId, lineupPage.nextPage(FormationRepository.PAGE_SIZE))
-                .onSuccess { lineupPage = lineupPage.append(it) }
+                .onSuccess { next -> lineupPage = lineupPage.append(next) { it.formationId } }
                 .onFailure { exception ->
                     isLoadMoreFailed = true
                     handleException(exception, onError = {})
@@ -137,7 +138,7 @@ class TeamDetailPresenter @AssistedInject constructor(
                         .onSuccess { loaded ->
                             lineupPage = loaded
                             isLoadMoreFailed = false
-                            selectedLineupIds = loaded.formationIds.toPersistentSet()
+                            selectedLineupIds = loaded.items.map { it.formationId }.toPersistentSet()
                         }
                         .onFailure { exception -> handleException(exception, onError = { lineupMessage = it }) }
                 }
@@ -154,7 +155,7 @@ class TeamDetailPresenter @AssistedInject constructor(
             val failedIds = mutableSetOf<Int>()
             selectedLineupIds.chunked(FormationRepository.MAX_DELETE_COUNT).forEach { ids ->
                 formationRepository.deleteFormations(ids)
-                    .onSuccess { lineupPage = lineupPage.without(ids) }
+                    .onSuccess { lineupPage = lineupPage.without(ids) { it.formationId } }
                     .onFailure { exception ->
                         handleException(exception, onError = {})
                         failedIds += ids
@@ -243,7 +244,7 @@ class TeamDetailPresenter @AssistedInject constructor(
                     if (lineupPage.hasNext) {
                         scope.launch { selectAllLineups() }
                     } else {
-                        selectedLineupIds = selectedLineupIds.toggledAll(lineupPage.formationIds)
+                        selectedLineupIds = selectedLineupIds.toggledAll(lineupPage.items.map { it.formationId })
                     }
                 }
 
