@@ -199,13 +199,13 @@ private fun FieldLabel(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-@Preview
+@Preview(showBackground = true, backgroundColor = 0xFF111113)
 @Composable
 private fun PlayerFormRegularPreview() {
     PlayerFormPreviewSheet(title = "선수 추가", input = PlayerFormInput())
 }
 
-@Preview
+@Preview(showBackground = true, backgroundColor = 0xFF111113)
 @Composable
 private fun PlayerFormGuestPreview() {
     PlayerFormPreviewSheet(title = "선수 추가", input = PlayerFormInput(name = "신재원", position = "MF", isGuest = true))

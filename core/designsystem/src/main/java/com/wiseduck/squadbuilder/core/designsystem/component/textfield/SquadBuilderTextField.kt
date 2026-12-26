@@ -12,12 +12,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
@@ -31,9 +31,11 @@ fun SquadBuilderTextField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    label: String? = null,
     placeholder: String = "",
     textStyle: TextStyle = SquadBuilderTheme.typography.body1Regular,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -44,11 +46,12 @@ fun SquadBuilderTextField(
         modifier = modifier,
         textStyle = textStyle.copy(color = SquadColorTokens.TextPrimary),
         keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
         singleLine = true,
         interactionSource = interactionSource,
         cursorBrush = SolidColor(SquadColorTokens.Accent),
         decorationBox = { innerTextField ->
-            FilledField(isFocused = isFocused) {
+            FilledField(isFocused = isFocused, label = label) {
                 if (value.isEmpty() && placeholder.isNotEmpty()) {
                     Text(
                         text = placeholder,
@@ -67,21 +70,24 @@ fun SquadBuilderTextField(
 }
 
 @Composable
-private fun FilledField(isFocused: Boolean, content: @Composable () -> Unit) {
+private fun FilledField(isFocused: Boolean, label: String?, content: @Composable () -> Unit) {
     val containerColor by animateColorAsState(
         targetValue = if (isFocused) SquadColorTokens.Surface3 else SquadColorTokens.Surface2,
         label = "textFieldContainer",
     )
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
             .background(containerColor, RoundedCornerShape(SquadBuilderTheme.radius.md))
-            .padding(horizontal = 14.dp),
-        contentAlignment = Alignment.CenterStart,
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.Center,
     ) {
-        content()
+        label?.let {
+            Text(text = it, style = SquadBuilderTheme.typography.caption2Regular, color = SquadColorTokens.TextTertiary)
+        }
+        Box { content() }
     }
 }
 
@@ -97,7 +103,8 @@ private fun SquadBuilderTextFieldPreview() {
         ) {
             SquadBuilderTextField(value = "", onValueChange = {}, placeholder = "예: 손흥민")
             SquadBuilderTextField(value = "신재원", onValueChange = {})
-            FilledField(isFocused = true) {
+            SquadBuilderTextField(value = "", onValueChange = {}, label = "장소", placeholder = "예: 탄천 풋살장")
+            FilledField(isFocused = true, label = null) {
                 Text(text = "포커스", style = SquadBuilderTheme.typography.body1Regular, color = SquadColorTokens.TextPrimary)
             }
         }
