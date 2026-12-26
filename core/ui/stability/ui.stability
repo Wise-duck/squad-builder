@@ -111,7 +111,7 @@ public fun com.wiseduck.squadbuilder.core.ui.component.SoccerField(modifier: and
     - content: STABLE (composable function type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheet(title: kotlin.String, onDismissRequest: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, description: kotlin.String?, action: com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheetAction?, headerTrailing: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheet(title: kotlin.String, onDismissRequest: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, description: kotlin.String?, action: com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheetAction?, isContentFullBleed: kotlin.Boolean, headerTrailing: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -120,11 +120,23 @@ public fun com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheet(title: k
     - modifier: STABLE (marked @Stable or @Immutable)
     - description: STABLE (class with no mutable properties)
     - action: STABLE (marked @Stable or @Immutable)
+    - isContentFullBleed: STABLE (primitive type)
     - headerTrailing: STABLE (composable function type)
     - content: STABLE (composable function type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheetLayout(title: kotlin.String, modifier: androidx.compose.ui.Modifier, description: kotlin.String?, action: com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheetAction?, headerTrailing: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheetContainer(onDismissRequest: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, scrimColor: androidx.compose.ui.graphics.Color, contentWindowInsets: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<androidx.compose.foundation.layout.WindowInsets>, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - onDismissRequest: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+    - scrimColor: STABLE (marked @Stable or @Immutable)
+    - contentWindowInsets: STABLE (composable function type)
+    - content: STABLE (composable function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheetLayout(title: kotlin.String, modifier: androidx.compose.ui.Modifier, description: kotlin.String?, action: com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheetAction?, isContentFullBleed: kotlin.Boolean, headerTrailing: @[Composable] androidx.compose.runtime.internal.ComposableFunction0<kotlin.Unit>?, content: @[Composable] @[ExtensionFunctionType] androidx.compose.runtime.internal.ComposableFunction1<androidx.compose.foundation.layout.ColumnScope, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -132,6 +144,7 @@ public fun com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheetLayout(ti
     - modifier: STABLE (marked @Stable or @Immutable)
     - description: STABLE (class with no mutable properties)
     - action: STABLE (marked @Stable or @Immutable)
+    - isContentFullBleed: STABLE (primitive type)
     - headerTrailing: STABLE (composable function type)
     - content: STABLE (composable function type)
 

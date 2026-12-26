@@ -16,12 +16,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,9 +37,9 @@ import com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt
 import com.wiseduck.squadbuilder.core.designsystem.component.tag.PositionTag
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
-import com.wiseduck.squadbuilder.core.designsystem.theme.SquadDimenTokens
 import com.wiseduck.squadbuilder.core.designsystem.theme.barlowCondensedFamily
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
+import com.wiseduck.squadbuilder.core.ui.component.SquadBottomSheet
 import com.wiseduck.squadbuilder.feature.edit.R
 import com.wiseduck.squadbuilder.feature.edit.formation.data.ParticipationStats
 import com.wiseduck.squadbuilder.feature.edit.formation.data.participationStats
@@ -57,7 +54,6 @@ private const val LOW_HIGHLIGHT_GAP = 2
 /**
  * 선수별 쿼터 출전 표. 가장 적게 뛴 선수가 위로 오게 정렬한다.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuarterStatusSheet(
     roster: ImmutableList<TeamPlayer>,
@@ -70,19 +66,11 @@ fun QuarterStatusSheet(
     val stats = participationStats(rows.map { it.second.size })
     val highlightLow = stats.max - stats.min >= LOW_HIGHLIGHT_GAP
 
-    ModalBottomSheet(
+    SquadBottomSheet(
+        title = stringResource(R.string.quarter_status_title),
         onDismissRequest = onDismissRequest,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = SquadColorTokens.Surface1,
-        shape = RoundedCornerShape(topStart = SquadDimenTokens.RadiusSheet, topEnd = SquadDimenTokens.RadiusSheet),
-        dragHandle = { SheetGrabber() },
+        isContentFullBleed = true,
     ) {
-        Text(
-            text = stringResource(R.string.quarter_status_title),
-            style = SquadBuilderTheme.typography.headline18Bold,
-            color = SquadColorTokens.TextPrimary,
-            modifier = Modifier.padding(horizontal = SquadBuilderTheme.spacing.screenX),
-        )
         if (rows.isNotEmpty()) {
             StatsRow(stats)
         }
@@ -91,7 +79,7 @@ fun QuarterStatusSheet(
         if (rows.isEmpty()) {
             Text(
                 text = stringResource(R.string.quarter_status_empty),
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.navigationBarsPadding().padding(horizontal = SquadBuilderTheme.spacing.screenX).padding(bottom = 16.dp),
                 style = SquadBuilderTheme.typography.body2Regular,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -118,7 +106,7 @@ private fun StatsRow(stats: ParticipationStats) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, top = 10.dp),
+            .padding(horizontal = SquadBuilderTheme.spacing.screenX),
         horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         StatText(emphasizedStringResource(R.string.quarter_status_stat_average, "%.1f".format(stats.average)))
@@ -236,17 +224,6 @@ private fun StatusRow(player: TeamPlayer, quarters: Set<Int>, isLow: Boolean) {
             }
         }
     }
-}
-
-@Composable
-internal fun SheetGrabber() {
-    Box(
-        modifier = Modifier
-            .padding(top = 8.dp, bottom = 14.dp)
-            .size(width = 36.dp, height = 5.dp)
-            .clip(RoundedCornerShape(3.dp))
-            .background(SquadColorTokens.Surface3),
-    )
 }
 
 @Composable
