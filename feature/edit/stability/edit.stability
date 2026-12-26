@@ -175,11 +175,15 @@ public fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationH
     - onBackClick: STABLE (function type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationListModal(formationList: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.FormationListItem>, onDismissRequest: kotlin.Function0<kotlin.Unit>, onFormationCardClick: kotlin.Function1<kotlin.Int, kotlin.Unit>, onDeleteFormationClick: kotlin.Function1<kotlin.Int, kotlin.Unit>): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.edit.formation.component.FormationListModal(formationList: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.FormationListItem>, hasMore: kotlin.Boolean, isLoadMoreFailed: kotlin.Boolean, onLoadMore: kotlin.Function0<kotlin.Unit>, onRetryLoadMoreClick: kotlin.Function0<kotlin.Unit>, onDismissRequest: kotlin.Function0<kotlin.Unit>, onFormationCardClick: kotlin.Function1<kotlin.Int, kotlin.Unit>, onDeleteFormationClick: kotlin.Function1<kotlin.Int, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - formationList: STABLE (known stable type)
+    - hasMore: STABLE (primitive type)
+    - isLoadMoreFailed: STABLE (primitive type)
+    - onLoadMore: STABLE (function type)
+    - onRetryLoadMoreClick: STABLE (function type)
     - onDismissRequest: STABLE (function type)
     - onFormationCardClick: STABLE (function type)
     - onDeleteFormationClick: STABLE (function type)
