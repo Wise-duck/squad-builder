@@ -45,6 +45,8 @@ private val PlacementSpring = spring<Dp>(dampingRatio = 0.65f, stiffness = Sprin
 private const val DIMMED_CHIP_ALPHA = 0.45f
 private const val DIM_DURATION_MS = 150
 
+private val SwapAreaHeight = 56.dp
+
 @Composable
 fun PlayerPlacementLayer(
     players: ImmutableList<Placement>,
@@ -130,7 +132,7 @@ fun PlayerPlacementLayer(
                                     haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
                                     val chipScale = currentScaleFactor
                                     val relativeChipWidth = (originalChipWidth.toPx() * chipScale) / currentFieldWidth.toPx()
-                                    val relativeChipHeight = (originalChipHeight.toPx() * chipScale) / currentFieldHeight.toPx()
+                                    val relativeChipHeight = (SwapAreaHeight.toPx() * chipScale) / currentFieldHeight.toPx()
                                     currentOnDragEnd(player.slotId, relativeChipWidth, relativeChipHeight)
                                 },
                             )

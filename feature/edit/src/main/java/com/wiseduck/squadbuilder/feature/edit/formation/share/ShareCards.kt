@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -65,6 +66,9 @@ private val DisplayStyle = TextStyle(
 private val CardPaddingX = 14.dp
 private val RosterWidth = 92.dp
 private val CardPitchRadius = 6.dp
+private val SlotTagHeight = 8.dp
+private val SlotTagOverlap = 2.dp
+private val SlotTagShape = RoundedCornerShape(2.5.dp)
 
 /**
  * 쿼터 공유 카드: 중계 화면 선발 라인업 그래픽 톤.
@@ -95,7 +99,7 @@ fun QuarterShareCardView(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(modifier = Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                SharePitch(players = card.players, shirtSize = 20.dp, showNames = true, modifier = Modifier.fillMaxHeight())
+                SharePitch(players = card.players, shirtSize = 20.dp, showLabels = true, modifier = Modifier.fillMaxHeight())
             }
             Column(
                 modifier = Modifier.width(RosterWidth).fillMaxHeight().padding(vertical = 2.dp),
@@ -154,7 +158,7 @@ fun AllQuartersShareCardView(
                                 color = SquadColorTokens.ShareLabel,
                             )
                             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                SharePitch(players = card.players, shirtSize = 14.dp, showNames = false, modifier = Modifier.fillMaxHeight())
+                                SharePitch(players = card.players, shirtSize = 14.dp, showLabels = false, modifier = Modifier.fillMaxHeight())
                             }
                         }
                     }
@@ -238,29 +242,48 @@ private fun CardFrame(
     }
 }
 
-/** 공유 카드용 피치: 보드와 같은 잔디·라인 위에 셔츠(+ 이름표). */
+/** 공유 카드용 피치: 보드와 같은 잔디·라인 위에 셔츠(+ 포지션 태그와 이름표). */
 @Composable
 private fun SharePitch(
     players: ImmutableList<ShareCardPlayer>,
     shirtSize: Dp,
-    showNames: Boolean,
+    showLabels: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val shirtTop = if (showLabels) SlotTagHeight - SlotTagOverlap else 0.dp
     SoccerField(modifier = modifier, cornerRadius = CardPitchRadius) {
         players.forEach { player ->
             Column(
                 modifier = Modifier
                     .wrapContentSize(unbounded = true)
-                    .offset(x = maxWidth * player.point.x - shirtSize, y = maxHeight * player.point.y - shirtSize / 2)
+                    .offset(x = maxWidth * player.point.x - shirtSize, y = maxHeight * player.point.y - shirtSize / 2 - shirtTop)
                     .width(shirtSize * 2),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                KitShirt(
-                    number = player.number,
-                    isGoalkeeper = player.position == "GK",
-                    modifier = Modifier.size(shirtSize),
-                )
-                if (showNames) {
+                Box(contentAlignment = Alignment.TopCenter) {
+                    KitShirt(
+                        number = player.number,
+                        isGoalkeeper = player.position == "GK",
+                        modifier = Modifier
+                            .padding(top = shirtTop)
+                            .size(shirtSize),
+                    )
+                    if (showLabels && player.slot.isNotEmpty()) {
+                        Text(
+                            text = player.slot,
+                            modifier = Modifier
+                                .height(SlotTagHeight)
+                                .background(NameLabelBackground, SlotTagShape)
+                                .padding(horizontal = 2.5.dp),
+                            fontSize = 6.sp,
+                            lineHeight = 8.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White.copy(alpha = 0.8f),
+                            maxLines = 1,
+                        )
+                    }
+                }
+                if (showLabels) {
                     Text(
                         text = player.name,
                         modifier = Modifier
@@ -284,12 +307,12 @@ internal val previewContent = ShareContent(
         QuarterShareCard(
             quarter = 1,
             players = persistentListOf(
-                ShareCardPlayer("1", "박서준", "GK", PitchPoint(0.5f, 0.86f)),
-                ShareCardPlayer("2", "김도윤", "DF", PitchPoint(0.16f, 0.72f)),
-                ShareCardPlayer("4", "이하준", "DF", PitchPoint(0.38f, 0.76f)),
-                ShareCardPlayer("10", "장건우", "MF", PitchPoint(0.5f, 0.5f)),
-                ShareCardPlayer("9", "한유찬", "FW", PitchPoint(0.38f, 0.2f)),
-                ShareCardPlayer("11", "오태민", "FW", PitchPoint(0.62f, 0.2f)),
+                ShareCardPlayer("1", "박서준", "GK", "GK", PitchPoint(0.5f, 0.86f)),
+                ShareCardPlayer("2", "김도윤", "LB", "DF", PitchPoint(0.16f, 0.72f)),
+                ShareCardPlayer("4", "이하준", "LCB", "DF", PitchPoint(0.38f, 0.76f)),
+                ShareCardPlayer("10", "장건우", "CM", "MF", PitchPoint(0.5f, 0.5f)),
+                ShareCardPlayer("9", "한유찬", "LF", "FW", PitchPoint(0.38f, 0.2f)),
+                ShareCardPlayer("11", "오태민", "RF", "FW", PitchPoint(0.62f, 0.2f)),
             ),
             referee = "장건우",
         ),
