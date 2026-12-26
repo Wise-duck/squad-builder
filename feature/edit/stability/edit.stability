@@ -657,6 +657,15 @@ public fun com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSheet(con
     - onDismiss: STABLE (function type)
 
 @Composable
+private fun com.wiseduck.squadbuilder.feature.edit.player.DeletePlayersButton(count: kotlin.Int, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - count: STABLE (primitive type)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
 public fun com.wiseduck.squadbuilder.feature.edit.player.HandlePlayerSideEffect(state: com.wiseduck.squadbuilder.feature.edit.player.PlayerUiState, eventSink: kotlin.Function1<com.wiseduck.squadbuilder.feature.edit.player.PlayerUiEvent, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
@@ -701,6 +710,12 @@ private fun com.wiseduck.squadbuilder.feature.edit.player.PlayerUiLoadingPreview
 
 @Composable
 private fun com.wiseduck.squadbuilder.feature.edit.player.PlayerUiPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.edit.player.PlayerUiSelectingPreview(): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -752,17 +767,23 @@ public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerFormShe
     - onDismissRequest: STABLE (function type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerHeader(onBackClick: kotlin.Function0<kotlin.Unit>, onAddClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, showAddButton: kotlin.Boolean): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerHeader(isSelecting: kotlin.Boolean, isAllSelected: kotlin.Boolean, onBackClick: kotlin.Function0<kotlin.Unit>, onAddClick: kotlin.Function0<kotlin.Unit>, onSelectClick: kotlin.Function0<kotlin.Unit>, onToggleAllClick: kotlin.Function0<kotlin.Unit>, onCancelSelectionClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, showSelectButton: kotlin.Boolean, showAddButton: kotlin.Boolean): kotlin.Unit
   skippable: true
   restartable: true
   params:
+    - isSelecting: STABLE (primitive type)
+    - isAllSelected: STABLE (primitive type)
     - onBackClick: STABLE (function type)
     - onAddClick: STABLE (function type)
+    - onSelectClick: STABLE (function type)
+    - onToggleAllClick: STABLE (function type)
+    - onCancelSelectionClick: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
+    - showSelectButton: STABLE (primitive type)
     - showAddButton: STABLE (primitive type)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerList(players: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.TeamPlayer>, searchQuery: kotlin.String, positionFilter: kotlin.String?, onEditClick: kotlin.Function1<kotlin.Int, kotlin.Unit>, onDeleteClick: kotlin.Function1<kotlin.Int, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerList(players: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.TeamPlayer>, searchQuery: kotlin.String, positionFilter: kotlin.String?, onEditClick: kotlin.Function1<kotlin.Int, kotlin.Unit>, onDeleteClick: kotlin.Function1<kotlin.Int, kotlin.Unit>, modifier: androidx.compose.ui.Modifier, isSelecting: kotlin.Boolean, selectedPlayerIds: kotlinx.collections.immutable.ImmutableSet<kotlin.Int>, onToggle: kotlin.Function1<kotlin.Int, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -772,6 +793,9 @@ public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerList(pl
     - onEditClick: STABLE (function type)
     - onDeleteClick: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
+    - isSelecting: STABLE (primitive type)
+    - selectedPlayerIds: STABLE (known stable type)
+    - onToggle: STABLE (function type)
 
 @Composable
 internal fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerListSkeleton(modifier: androidx.compose.ui.Modifier): kotlin.Unit
@@ -781,7 +805,16 @@ internal fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerListS
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerRow(player: com.wiseduck.squadbuilder.core.model.TeamPlayer, onEditClick: kotlin.Function0<kotlin.Unit>, onDeleteClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerMenu(playerName: kotlin.String, onEditClick: kotlin.Function0<kotlin.Unit>, onDeleteClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - playerName: STABLE (String is immutable)
+    - onEditClick: STABLE (function type)
+    - onDeleteClick: STABLE (function type)
+
+@Composable
+public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerRow(player: com.wiseduck.squadbuilder.core.model.TeamPlayer, onEditClick: kotlin.Function0<kotlin.Unit>, onDeleteClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier, isSelecting: kotlin.Boolean, isSelected: kotlin.Boolean, onToggle: kotlin.Function0<kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -789,6 +822,9 @@ public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerRow(pla
     - onEditClick: STABLE (function type)
     - onDeleteClick: STABLE (function type)
     - modifier: STABLE (marked @Stable or @Immutable)
+    - isSelecting: STABLE (primitive type)
+    - isSelected: STABLE (primitive type)
+    - onToggle: STABLE (function type)
 
 @Composable
 public fun com.wiseduck.squadbuilder.feature.edit.player.component.PlayerSearchField(searchQuery: kotlin.String, onSearchQueryChange: kotlin.Function1<kotlin.String, kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit

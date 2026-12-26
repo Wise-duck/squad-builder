@@ -182,14 +182,6 @@ private fun com.wiseduck.squadbuilder.feature.detail.team.component.LineupSectio
   params:
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.detail.team.component.SelectionMark(isSelected: kotlin.Boolean, modifier: androidx.compose.ui.Modifier): kotlin.Unit
-  skippable: true
-  restartable: true
-  params:
-    - isSelected: STABLE (primitive type)
-    - modifier: STABLE (marked @Stable or @Immutable)
-
-@Composable
 public fun com.wiseduck.squadbuilder.feature.detail.team.component.TeamDetailHeader(onBackClick: kotlin.Function0<kotlin.Unit>, onDeleteTeamClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
