@@ -237,7 +237,8 @@ internal fun BenchTile(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         KitShirt(
-            number = player.backNumber.toString(),
+            number = player.backNumber?.toString(),
+            isGuest = player.isGuest,
             isGoalkeeper = player.position == "GK",
             modifier = Modifier.size(30.dp),
         )
@@ -286,7 +287,7 @@ private fun BenchRowPreview() {
         BenchRow(
             players = persistentListOf(
                 TeamPlayer(id = 12, teamId = 1, name = "서준혁", backNumber = 13, position = "DF"),
-                TeamPlayer(id = 13, teamId = 1, name = "신재원", backNumber = 14, position = "MF"),
+                TeamPlayer(id = 13, teamId = 1, name = "신재원", backNumber = null, position = "MF", isGuest = true),
             ),
             playedQuarters = persistentMapOf(12 to persistentSetOf(2, 3, 4)),
             selectedPlayerId = 13,

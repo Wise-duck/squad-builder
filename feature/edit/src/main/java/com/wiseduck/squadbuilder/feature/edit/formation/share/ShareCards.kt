@@ -107,13 +107,22 @@ fun QuarterShareCardView(
             ) {
                 card.players.forEach { player ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = player.number,
-                            modifier = Modifier.width(16.dp),
-                            style = TextStyle(fontFamily = barlowCondensedFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp),
-                            color = SquadColorTokens.ShareLabel,
-                            textAlign = TextAlign.End,
-                        )
+                        Box(modifier = Modifier.width(16.dp), contentAlignment = Alignment.CenterEnd) {
+                            if (player.isGuest) {
+                                KitShirt(
+                                    number = null,
+                                    isGoalkeeper = player.position == "GK",
+                                    isGuest = true,
+                                    modifier = Modifier.size(12.dp),
+                                )
+                            } else {
+                                Text(
+                                    text = player.number,
+                                    style = TextStyle(fontFamily = barlowCondensedFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp),
+                                    color = SquadColorTokens.ShareLabel,
+                                )
+                            }
+                        }
                         Text(
                             text = player.name,
                             modifier = Modifier.weight(1f).padding(start = 6.dp),
@@ -264,6 +273,7 @@ private fun SharePitch(
                     KitShirt(
                         number = player.number,
                         isGoalkeeper = player.position == "GK",
+                        isGuest = player.isGuest,
                         modifier = Modifier
                             .padding(top = shirtTop)
                             .size(shirtSize),
@@ -311,6 +321,7 @@ internal val previewContent = ShareContent(
                 ShareCardPlayer("2", "김도윤", "LB", "DF", PitchPoint(0.16f, 0.72f)),
                 ShareCardPlayer("4", "이하준", "LCB", "DF", PitchPoint(0.38f, 0.76f)),
                 ShareCardPlayer("10", "장건우", "CM", "MF", PitchPoint(0.5f, 0.5f)),
+                ShareCardPlayer("", "신재원", "LCM", "MF", PitchPoint(0.25f, 0.5f), isGuest = true),
                 ShareCardPlayer("9", "한유찬", "LF", "FW", PitchPoint(0.38f, 0.2f)),
                 ShareCardPlayer("11", "오태민", "RF", "FW", PitchPoint(0.62f, 0.2f)),
             ),

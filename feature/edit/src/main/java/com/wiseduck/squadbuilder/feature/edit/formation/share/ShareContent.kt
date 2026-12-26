@@ -24,6 +24,7 @@ data class ShareCardPlayer(
     val slot: String,
     val position: String,
     val point: PitchPoint,
+    val isGuest: Boolean = false,
 )
 
 /** 한 쿼터 카드. */
@@ -105,6 +106,7 @@ fun buildShareContent(
                         placement.playerPosition,
                     ),
                     point = PitchPoint(placement.coordX, placement.coordY),
+                    isGuest = placement.isGuest,
                 )
             }
             .sortedWith(compareBy({ POSITION_ORDER.indexOf(it.position).let { i -> if (i < 0) POSITION_ORDER.size else i } }, { it.point.x }))

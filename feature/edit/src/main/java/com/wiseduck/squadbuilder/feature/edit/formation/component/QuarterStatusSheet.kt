@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wiseduck.squadbuilder.core.designsystem.component.kit.KitShirt
 import com.wiseduck.squadbuilder.core.designsystem.component.tag.PositionTag
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
@@ -65,7 +66,7 @@ fun QuarterStatusSheet(
 ) {
     val rows = roster
         .map { it to (playedQuarters[it.id] ?: emptySet()) }
-        .sortedWith(compareBy({ it.second.size }, { it.first.backNumber }))
+        .sortedWith(compareBy({ it.second.size }, { it.first.backNumber ?: Int.MAX_VALUE }))
     val stats = participationStats(rows.map { it.second.size })
     val highlightLow = stats.max - stats.min >= LOW_HIGHLIGHT_GAP
 
@@ -189,13 +190,22 @@ private fun HeaderText(text: String, modifier: Modifier, align: TextAlign = Text
 @Composable
 private fun StatusRow(player: TeamPlayer, quarters: Set<Int>, isLow: Boolean) {
     TableRow {
-        Text(
-            text = player.backNumber.toString(),
-            modifier = Modifier.width(30.dp),
-            style = SquadBuilderTheme.typography.numberBold.copy(fontFamily = barlowCondensedFamily, fontSize = 17.sp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        Box(modifier = Modifier.width(30.dp), contentAlignment = Alignment.Center) {
+            if (player.isGuest) {
+                KitShirt(
+                    number = null,
+                    isGoalkeeper = player.position == "GK",
+                    isGuest = true,
+                    modifier = Modifier.size(20.dp),
+                )
+            } else {
+                Text(
+                    text = player.backNumber?.toString().orEmpty(),
+                    style = SquadBuilderTheme.typography.numberBold.copy(fontFamily = barlowCondensedFamily, fontSize = 17.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = player.name,

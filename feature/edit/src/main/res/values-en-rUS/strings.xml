@@ -101,6 +101,7 @@
     <string name="players_group_df">Defenders %d</string>
     <string name="players_group_mf">Midfielders %d</string>
     <string name="players_group_fw">Forwards %d</string>
+    <string name="players_group_guest">Guests %d</string>
     <string name="players_group_other">Other %d</string>
     <string name="players_more_description">Menu for %s</string>
     <string name="players_edit">Edit</string>
@@ -110,6 +111,9 @@
     <string name="players_no_result">No matching players</string>
     <string name="players_sheet_add_title">Add player</string>
     <string name="players_sheet_edit_title">Edit player</string>
+    <string name="players_sheet_edit_guest_title">Edit guest</string>
+    <string name="players_sheet_guest">Guest</string>
+    <string name="players_sheet_guest_limit">You can add up to %d guests</string>
     <string name="players_sheet_number">Number</string>
     <string name="players_sheet_name">Name</string>
     <string name="players_sheet_name_hint">e.g. Son Heung-min</string>
@@ -119,6 +123,7 @@
     <string name="players_sheet_submit_edit">Save</string>
     <string name="players_delete_title">Delete player</string>
     <string name="players_delete_description">Delete #%1$d %2$s?\nThis player may also be removed from saved lineups.</string>
+    <string name="players_delete_guest_description">Delete guest %s?\nThis player may also be removed from saved lineups.</string>
     <string name="players_delete_confirm">Delete</string>
     <string name="players_delete_cancel">Cancel</string>
     <!-- Share redesign -->

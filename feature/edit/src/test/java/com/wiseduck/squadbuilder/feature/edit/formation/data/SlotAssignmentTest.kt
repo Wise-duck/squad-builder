@@ -115,4 +115,15 @@ class SlotAssignmentTest {
 
         assertEquals(3, placements.swapTargetFor(slotId = 1, rangeX = 24f / 304f, rangeY = 24f / 400f))
     }
+
+    @Test
+    fun `guest mark follows the player in and out of a slot`() {
+        val guest = TeamPlayer(id = 50, teamId = 1, name = "김민수", backNumber = null, position = "FW", isGuest = true)
+        val filled = persistentListOf(slot(1)).withPlayerInSlot(1, guest)
+
+        assertEquals(true, filled[0].isGuest)
+        assertEquals("", filled[0].playerBackNumber)
+        assertEquals(false, filled[0].asEmptySlot().isGuest)
+        assertEquals(false, filled.withPlayerInSlot(1, newPlayer)[0].isGuest)
+    }
 }

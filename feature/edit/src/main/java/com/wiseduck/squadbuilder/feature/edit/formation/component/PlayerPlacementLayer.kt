@@ -156,6 +156,7 @@ fun PlayerPlacementLayer(
                     position = player.standingPosition(),
                     number = player.playerId?.let { player.playerBackNumber },
                     name = player.playerName,
+                    isGuest = player.isGuest,
                     playedQuarters = player.playerId?.let { playedQuarters[it] } ?: persistentSetOf(),
                     isSelected = player.slotId == selectedSlotId,
                     isDragging = isDragging || player.slotId == swapTargetSlotId,
