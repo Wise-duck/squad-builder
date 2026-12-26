@@ -9,8 +9,10 @@ import com.wiseduck.squadbuilder.core.datastore.api.datasource.RecentShareDataSo
 import com.wiseduck.squadbuilder.core.model.FormationDetail
 import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
+import com.wiseduck.squadbuilder.core.model.UpcomingFormation
 import com.wiseduck.squadbuilder.core.network.service.SquadBuilderService
 import jakarta.inject.Inject
+import retrofit2.HttpException
 
 internal class FormationRepositoryImpl @Inject constructor(
     private val service: SquadBuilderService,
@@ -22,6 +24,12 @@ internal class FormationRepositoryImpl @Inject constructor(
         teamId: Int,
     ): Result<List<FormationListItem>> = runSuspendCatching {
         service.getFormationList(teamId).map { it.toModel() }
+    }
+
+    override suspend fun getUpcomingFormation(): Result<UpcomingFormation?> = runSuspendCatching {
+        val response = service.getUpcomingFormation()
+        if (!response.isSuccessful) throw HttpException(response)
+        response.body()?.toModel()
     }
 
     override suspend fun getFormationDetail(

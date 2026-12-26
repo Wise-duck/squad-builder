@@ -12,6 +12,8 @@ import com.wiseduck.squadbuilder.core.network.response.LoginResponse
 import com.wiseduck.squadbuilder.core.network.response.RefreshTokenResponse
 import com.wiseduck.squadbuilder.core.network.response.TeamPlayerResponse
 import com.wiseduck.squadbuilder.core.network.response.TeamResponse
+import com.wiseduck.squadbuilder.core.network.response.UpcomingFormationResponse
+import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -83,6 +85,9 @@ interface SquadBuilderService {
     suspend fun getFormationList(
         @Query("teamId") teamId: Int,
     ): List<FormationListItemResponse>
+
+    @GET("api/formation/upcoming")
+    suspend fun getUpcomingFormation(): Response<UpcomingFormationResponse>
 
     @GET("api/formation/{formationId}")
     suspend fun getFormationDetail(
