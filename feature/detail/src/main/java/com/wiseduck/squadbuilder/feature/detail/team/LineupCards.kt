@@ -1,9 +1,9 @@
 package com.wiseduck.squadbuilder.feature.detail.team
 
-import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.Formation
 import kotlinx.collections.immutable.toPersistentList
 
-internal fun FormationListItem.toLineupCard(isMatchScheduleEnabled: Boolean): LineupCard {
+internal fun Formation.toLineupCard(isMatchScheduleEnabled: Boolean): LineupCard {
     val match = matchInfo.takeIf { isMatchScheduleEnabled }
     return LineupCard(
         formationId = formationId,

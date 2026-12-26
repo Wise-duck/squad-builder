@@ -1,7 +1,7 @@
 package com.wiseduck.squadbuilder.core.data.api.repository
 
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.core.model.FormationDetail
-import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
 import com.wiseduck.squadbuilder.core.model.Page
 import com.wiseduck.squadbuilder.core.model.UpcomingFormation
@@ -11,7 +11,7 @@ interface FormationRepository {
         teamId: Int,
         page: Int,
         size: Int = PAGE_SIZE,
-    ): Result<Page<FormationListItem>>
+    ): Result<Page<Formation>>
 
     suspend fun getUpcomingFormation(): Result<UpcomingFormation?>
 

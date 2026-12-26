@@ -25,7 +25,7 @@ import com.wiseduck.squadbuilder.core.designsystem.component.button.ButtonColorS
 import com.wiseduck.squadbuilder.core.designsystem.component.button.SquadBuilderButton
 import com.wiseduck.squadbuilder.core.designsystem.component.button.smallButtonStyle
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
-import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.core.ui.component.LoadMoreRow
 import com.wiseduck.squadbuilder.feature.edit.R
 import com.wiseduck.squadbuilder.feature.edit.formation.mock.fakeFormationList
@@ -34,7 +34,7 @@ import kotlinx.collections.immutable.toPersistentList
 
 @Composable
 fun FormationListModal(
-    formationList: ImmutableList<FormationListItem>,
+    formationList: ImmutableList<Formation>,
     hasMore: Boolean,
     isLoadMoreFailed: Boolean,
     onLoadMore: () -> Unit,

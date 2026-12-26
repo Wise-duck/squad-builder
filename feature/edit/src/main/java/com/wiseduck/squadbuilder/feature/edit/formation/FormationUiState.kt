@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.wiseduck.squadbuilder.core.common.utils.UiText
-import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
@@ -29,7 +29,7 @@ data class FormationUiState(
     val isLoading: Boolean = false,
     val currentQuarter: Int = 1,
     val allReferees: PersistentMap<Int, String> = persistentMapOf(),
-    val formationList: ImmutableList<FormationListItem> = persistentListOf(),
+    val formationList: ImmutableList<Formation> = persistentListOf(),
     val hasMoreFormations: Boolean = false,
     val isLoadMoreFailed: Boolean = false,
     val isListModalVisible: Boolean = false,

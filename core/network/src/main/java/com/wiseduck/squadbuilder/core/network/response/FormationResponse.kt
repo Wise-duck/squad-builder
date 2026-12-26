@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class FormationListItemResponse(
+data class FormationResponse(
     @SerialName("formationId")
     val formationId: Int,
     @SerialName("name")

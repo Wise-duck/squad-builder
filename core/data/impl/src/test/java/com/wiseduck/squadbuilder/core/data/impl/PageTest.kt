@@ -1,6 +1,6 @@
 package com.wiseduck.squadbuilder.core.data.impl
 
-import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.core.model.Page
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -10,12 +10,12 @@ class PageTest {
     private val server = (1..45).toList()
 
     private fun page(ids: List<Int>, index: Int, size: Int = 20) = Page(
-        items = ids.drop(index * size).take(size).map { FormationListItem(it, "라인업 $it", "2026-12-26T00:00:00Z") },
+        items = ids.drop(index * size).take(size).map { Formation(it, "라인업 $it", "2026-12-26T00:00:00Z") },
         totalCount = ids.size,
         hasNext = ids.size > (index + 1) * size,
     )
 
-    private fun Page<FormationListItem>.loadRest(ids: List<Int>): Page<FormationListItem> {
+    private fun Page<Formation>.loadRest(ids: List<Int>): Page<Formation> {
         var loaded = this
         while (loaded.hasNext) loaded = loaded.append(page(ids, loaded.nextPage(20))) { it.formationId }
         return loaded

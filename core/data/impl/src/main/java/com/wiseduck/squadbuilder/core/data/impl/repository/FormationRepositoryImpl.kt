@@ -6,8 +6,8 @@ import com.wiseduck.squadbuilder.core.data.impl.mapper.toModel
 import com.wiseduck.squadbuilder.core.data.impl.mapper.toRequest
 import com.wiseduck.squadbuilder.core.datastore.api.datasource.RecentFormationDataSource
 import com.wiseduck.squadbuilder.core.datastore.api.datasource.RecentShareDataSource
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.core.model.FormationDetail
-import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
 import com.wiseduck.squadbuilder.core.model.Page
 import com.wiseduck.squadbuilder.core.model.UpcomingFormation
@@ -25,7 +25,7 @@ internal class FormationRepositoryImpl @Inject constructor(
         teamId: Int,
         page: Int,
         size: Int,
-    ): Result<Page<FormationListItem>> = runSuspendCatching {
+    ): Result<Page<Formation>> = runSuspendCatching {
         service.getFormationPage(teamId = teamId, page = page, size = size, sort = SORT_BY_CREATED_AT).toModel()
     }
 

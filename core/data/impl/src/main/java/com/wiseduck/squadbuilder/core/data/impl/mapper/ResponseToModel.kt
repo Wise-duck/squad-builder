@@ -1,7 +1,7 @@
 package com.wiseduck.squadbuilder.core.data.impl.mapper
 
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.core.model.FormationDetail
-import com.wiseduck.squadbuilder.core.model.FormationListItem
 import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.core.model.Page
 import com.wiseduck.squadbuilder.core.model.PitchPoint
@@ -10,7 +10,7 @@ import com.wiseduck.squadbuilder.core.model.Team
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
 import com.wiseduck.squadbuilder.core.model.UpcomingFormation
 import com.wiseduck.squadbuilder.core.network.response.FormationDetailResponse
-import com.wiseduck.squadbuilder.core.network.response.FormationListItemResponse
+import com.wiseduck.squadbuilder.core.network.response.FormationResponse
 import com.wiseduck.squadbuilder.core.network.response.PageResponse
 import com.wiseduck.squadbuilder.core.network.response.PlacementResponse
 import com.wiseduck.squadbuilder.core.network.response.TeamPlayerResponse
@@ -39,8 +39,8 @@ internal fun TeamPlayerResponse.toModel(): TeamPlayer {
     )
 }
 
-internal fun FormationListItemResponse.toModel(): FormationListItem {
-    return FormationListItem(
+internal fun FormationResponse.toModel(): Formation {
+    return Formation(
         formationId = formationId,
         name = name,
         createdAt = createdAt,
@@ -49,7 +49,7 @@ internal fun FormationListItemResponse.toModel(): FormationListItem {
     )
 }
 
-internal fun PageResponse<FormationListItemResponse>.toModel(): Page<FormationListItem> {
+internal fun PageResponse<FormationResponse>.toModel(): Page<Formation> {
     return Page(
         items = content.map { it.toModel() },
         totalCount = totalCount,

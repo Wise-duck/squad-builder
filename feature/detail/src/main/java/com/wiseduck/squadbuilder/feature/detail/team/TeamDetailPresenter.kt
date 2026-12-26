@@ -19,7 +19,7 @@ import com.wiseduck.squadbuilder.core.data.api.repository.FormationRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RemoteConfigRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.TeamRepository
-import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.core.model.Page
 import com.wiseduck.squadbuilder.feature.detail.R
 import com.wiseduck.squadbuilder.feature.screens.FormationScreen
@@ -63,7 +63,7 @@ class TeamDetailPresenter @AssistedInject constructor(
         var isDeleting by rememberRetained { mutableStateOf(false) }
         var hasError by rememberRetained { mutableStateOf(false) }
         var playerCount by rememberRetained { mutableStateOf(screen.playerCount) }
-        var lineupPage by rememberRetained { mutableStateOf(Page<FormationListItem>()) }
+        var lineupPage by rememberRetained { mutableStateOf(Page<Formation>()) }
         var isLoadMoreFailed by rememberRetained { mutableStateOf(false) }
         var isSelectingAll by remember { mutableStateOf(false) }
         val lineupMutex = remember { Mutex() }
@@ -85,9 +85,9 @@ class TeamDetailPresenter @AssistedInject constructor(
             selectedLineupIds = persistentSetOf()
         }
 
-        suspend fun fetchLineups(minCount: Int): Result<Page<FormationListItem>> {
+        suspend fun fetchLineups(minCount: Int): Result<Page<Formation>> {
             val size = if (minCount > FormationRepository.PAGE_SIZE) FormationRepository.MAX_PAGE_SIZE else FormationRepository.PAGE_SIZE
-            var loaded = Page<FormationListItem>()
+            var loaded = Page<Formation>()
             var page = 0
             do {
                 val next = formationRepository.getFormationPage(screen.teamId, page++, size).getOrElse { return Result.failure(it) }

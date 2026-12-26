@@ -23,7 +23,7 @@ import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RecentFormationRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RecentShareRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.RemoteConfigRepository
-import com.wiseduck.squadbuilder.core.model.FormationListItem
+import com.wiseduck.squadbuilder.core.model.Formation
 import com.wiseduck.squadbuilder.core.model.FormationSaveModel
 import com.wiseduck.squadbuilder.core.model.MatchInfo
 import com.wiseduck.squadbuilder.core.model.Page
@@ -109,7 +109,7 @@ class FormationPresenter @AssistedInject constructor(
             mutableStateOf(persistentMapOf<Int, PersistentList<Placement>>())
         }
         var allReferees by rememberRetained { mutableStateOf(persistentMapOf<Int, String>()) }
-        var formationPage by rememberRetained { mutableStateOf(Page<FormationListItem>()) }
+        var formationPage by rememberRetained { mutableStateOf(Page<Formation>()) }
         val formationList = remember(formationPage) { formationPage.items.toPersistentList() }
         var isLoadMoreFailed by rememberRetained { mutableStateOf(false) }
         val formationListMutex = remember { Mutex() }
