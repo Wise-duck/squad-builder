@@ -137,7 +137,7 @@ fun MatchDateTimePicker(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = PickerBodyHeight)
-                .padding(start = 20.dp, end = 20.dp, top = 14.dp),
+                .padding(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, top = 14.dp),
         ) {
             val currentTime = time
             if (step == MatchPickerStep.Time && currentTime != null) {
@@ -169,7 +169,7 @@ fun MatchDateTimePicker(
             },
             enabled = date != null && time != null,
             modifier = Modifier
-                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp)
+                .padding(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, top = 12.dp, bottom = 16.dp)
                 .fillMaxWidth()
                 .height(50.dp),
             shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
@@ -198,7 +198,7 @@ private fun PickerHeader(
         Text(
             text = stringResource(R.string.match_picker_title),
             modifier = Modifier.weight(1f),
-            style = SquadBuilderTheme.typography.headline1SemiBold,
+            style = SquadBuilderTheme.typography.headline18Bold,
             color = MaterialTheme.colorScheme.onSurface,
         )
         if (onClear != null) {
@@ -251,7 +251,7 @@ private fun StepTabs(
 ) {
     Row(
         modifier = Modifier
-            .padding(start = 20.dp, end = 20.dp, top = 10.dp)
+            .padding(start = SquadBuilderTheme.spacing.screenX, end = SquadBuilderTheme.spacing.screenX, top = 10.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(SquadColorTokens.Bg)
