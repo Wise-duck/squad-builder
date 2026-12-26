@@ -8,13 +8,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.DialogProperties
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.wiseduck.squadbuilder.core.designsystem.DevicePreview
 import com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadSplashLogo
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
-import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog
 import com.wiseduck.squadbuilder.feature.screens.SplashScreen
+import com.wiseduck.squadbuilder.feature.splash.component.SplashDialog
 import com.wiseduck.squadbuilder.feature.splash.mock.splashUiStateMock
 import dagger.hilt.android.components.ActivityRetainedComponent
 
@@ -35,28 +34,29 @@ fun SplashUi(
             .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center,
     ) {
-        SquadSplashLogo()
+        if (!state.isUpdateDialogVisible && !state.isUpdateCheckFailedDialogVisible) {
+            SquadSplashLogo()
+        }
 
         if (state.isUpdateDialogVisible) {
-            SquadBuilderDialog(
-                onConfirmRequest = {
-                    state.eventSink(SplashUiEvent.OnUpdateButtonClick)
-                },
-                confirmButtonText = stringResource(R.string.update_dialog_confirm_text_button),
+            SplashDialog(
                 title = stringResource(R.string.update_dialog_title),
                 description = stringResource(R.string.update_dialog_description),
+                confirmButtonText = stringResource(R.string.update_dialog_confirm_text_button),
+                onConfirmClick = {
+                    state.eventSink(SplashUiEvent.OnUpdateButtonClick)
+                },
             )
         }
 
         if (state.isUpdateCheckFailedDialogVisible) {
-            SquadBuilderDialog(
-                onConfirmRequest = {
-                    state.eventSink(SplashUiEvent.OnRetryUpdateCheckClick)
-                },
-                confirmButtonText = stringResource(R.string.update_check_failed_dialog_retry_button),
+            SplashDialog(
                 title = stringResource(R.string.update_check_failed_dialog_title),
                 description = stringResource(R.string.update_check_failed_dialog_description),
-                properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+                confirmButtonText = stringResource(R.string.update_check_failed_dialog_retry_button),
+                onConfirmClick = {
+                    state.eventSink(SplashUiEvent.OnRetryUpdateCheckClick)
+                },
             )
         }
     }
@@ -79,6 +79,18 @@ fun SplashUiUpdatePreview() {
         SplashUi(
             state = splashUiStateMock.copy(
                 isUpdateDialogVisible = true,
+            ),
+        )
+    }
+}
+
+@DevicePreview
+@Composable
+fun SplashUiUpdateCheckFailedPreview() {
+    SquadBuilderTheme {
+        SplashUi(
+            state = splashUiStateMock.copy(
+                isUpdateCheckFailedDialogVisible = true,
             ),
         )
     }

@@ -33,7 +33,30 @@ public fun com.wiseduck.squadbuilder.feature.splash.SplashUiPreview(): kotlin.Un
   params:
 
 @Composable
+public fun com.wiseduck.squadbuilder.feature.splash.SplashUiUpdateCheckFailedPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
 public fun com.wiseduck.squadbuilder.feature.splash.SplashUiUpdatePreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+internal fun com.wiseduck.squadbuilder.feature.splash.component.SplashDialog(title: kotlin.String, description: kotlin.String, confirmButtonText: kotlin.String, onConfirmClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - title: STABLE (String is immutable)
+    - description: STABLE (String is immutable)
+    - confirmButtonText: STABLE (String is immutable)
+    - onConfirmClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.splash.component.SplashDialogPreview(): kotlin.Unit
   skippable: true
   restartable: true
   params:
