@@ -69,10 +69,6 @@ class LoginPresenter @AssistedInject constructor(
                 is LoginUiEvent.OnLoginFailure -> {
                     sideEffect = LoginSideEffect.ShowToast(event.message)
                 }
-
-                LoginUiEvent.OnLoginRequired -> {
-                    navigator.resetRoot(LoginScreen)
-                }
             }
         }
 
