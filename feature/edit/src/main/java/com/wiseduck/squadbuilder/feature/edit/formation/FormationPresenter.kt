@@ -95,11 +95,6 @@ class FormationPresenter @AssistedInject constructor(
         var sideEffect by remember { mutableStateOf<FormationSideEffect?>(null) }
 
         var isLoading by remember { mutableStateOf(false) }
-        var isSaveDialogVisible by rememberRetained { mutableStateOf(false) }
-        var isListModalVisible by rememberRetained { mutableStateOf(false) }
-        var isResetConfirmDialogVisible by rememberRetained { mutableStateOf(false) }
-        var isPlayerQuarterStatusVisible by rememberRetained { mutableStateOf(false) }
-        var isShareSheetVisible by rememberRetained { mutableStateOf(false) }
         var shareSelection by rememberRetained { mutableStateOf(ShareSelection()) }
         var shareExportTarget by remember { mutableStateOf<ShareTarget?>(null) }
 
@@ -125,13 +120,13 @@ class FormationPresenter @AssistedInject constructor(
         // 저장된 경기 정보를 사용자가 지웠으면 다음 저장 때 서버에서도 지운다
         // 이번 화면에서 경기 정보를 고쳤으면 저장할 때 통째로 바꾼다(clearMatch = 교체)
         var isMatchInfoEdited by rememberRetained { mutableStateOf(false) }
-        var isMatchInfoSheetVisible by rememberRetained { mutableStateOf(screen.openMatchInfo && isMatchScheduleEnabled) }
+        var modal by rememberRetained {
+            mutableStateOf<FormationModal?>(FormationModal.MatchInfo.takeIf { screen.openMatchInfo && isMatchScheduleEnabled })
+        }
         var currentFormationId by rememberRetained { mutableStateOf<Int?>(null) }
         var currentFormationName by rememberRetained { mutableStateOf("") }
         val formationDefaultName = stringResource(R.string.formation_default_name)
         var savedSnapshot by rememberRetained { mutableStateOf(LineupSnapshot()) }
-        var isLeaveDialogVisible by rememberRetained { mutableStateOf(false) }
-        var isLeavingAfterSave by rememberRetained { mutableStateOf(false) }
 
         var draggedPlayerInitialPosition by remember { mutableStateOf<Placement?>(null) }
         var deleteConfirmationState by rememberRetained { mutableStateOf(DeleteConfirmationState()) }
@@ -178,7 +173,7 @@ class FormationPresenter @AssistedInject constructor(
             currentFormationName = ""
             matchInfo = null
             isMatchInfoEdited = false
-            isResetConfirmDialogVisible = false
+            modal = null
             savedSnapshot = currentSnapshot()
         }
 
@@ -187,7 +182,7 @@ class FormationPresenter @AssistedInject constructor(
                 .onSuccess {
                     formationPage = it
                     isLoadMoreFailed = false
-                    isListModalVisible = true
+                    if (modal == null) modal = FormationModal.FormationList
                 }
                 .onFailure { exception ->
                     handleException(exception, onError = { sideEffect = FormationSideEffect.ShowToast(it) })
@@ -291,7 +286,7 @@ class FormationPresenter @AssistedInject constructor(
                     currentFormationName = formationDetail.name
                     matchInfo = formationDetail.matchInfo
                     isMatchInfoEdited = false
-                    isListModalVisible = false
+                    if (modal == FormationModal.FormationList) modal = null
                     savedSnapshot = currentSnapshot()
                     recentFormationRepository.record(teamId, teamName, formationDetail.formationId, formationDetail.name)
                 }
@@ -308,12 +303,11 @@ class FormationPresenter @AssistedInject constructor(
             }
         }
 
-        fun openSaveSheet() {
+        fun openSaveSheet(leaveAfterSave: Boolean = false) {
             val isCurrentQuarterFullyAssigned = players.size == 11 && players.all { it.playerId != null }
             if (isCurrentQuarterFullyAssigned) {
-                isSaveDialogVisible = true
+                modal = FormationModal.Save(leaveAfterSave)
             } else {
-                isLeavingAfterSave = false
                 sideEffect = FormationSideEffect.ShowToast(UiText.StringResource(R.string.formation_save_alert))
             }
         }
@@ -338,31 +332,30 @@ class FormationPresenter @AssistedInject constructor(
                 }
 
                 FormationUiEvent.OnBackClick -> {
-                    if (currentSnapshot() == savedSnapshot) navigator.pop() else isLeaveDialogVisible = true
+                    if (currentSnapshot() == savedSnapshot) navigator.pop() else modal = FormationModal.Leave
                 }
 
                 FormationUiEvent.OnLeaveWithoutSaving -> {
-                    isLeaveDialogVisible = false
+                    modal = null
                     navigator.pop()
                 }
 
                 FormationUiEvent.OnSaveBeforeLeaving -> {
-                    isLeaveDialogVisible = false
-                    isLeavingAfterSave = true
-                    openSaveSheet()
+                    modal = null
+                    openSaveSheet(leaveAfterSave = true)
                 }
 
-                FormationUiEvent.OnDismissLeaveDialog -> {
-                    isLeaveDialogVisible = false
+                FormationUiEvent.OnDismissModal -> {
+                    if (shareExportTarget == null) modal = null
                 }
 
                 FormationUiEvent.OnFormationResetClick -> {
-                    isResetConfirmDialogVisible = true
+                    modal = FormationModal.ResetConfirm
                 }
 
                 is FormationUiEvent.OnFormationShareClick -> {
                     shareSelection = ShareSelection()
-                    isShareSheetVisible = true
+                    modal = FormationModal.Share
                 }
 
                 is FormationUiEvent.OnShareQuarterToggle -> {
@@ -415,15 +408,7 @@ class FormationPresenter @AssistedInject constructor(
                 }
 
                 FormationUiEvent.OnMatchInfoClick -> {
-                    if (isMatchScheduleEnabled) isMatchInfoSheetVisible = true
-                }
-
-                FormationUiEvent.OnDismissMatchInfoSheet -> {
-                    isMatchInfoSheetVisible = false
-                }
-
-                FormationUiEvent.OnDismissShareSheet -> {
-                    if (shareExportTarget == null) isShareSheetVisible = false
+                    if (isMatchScheduleEnabled) modal = FormationModal.MatchInfo
                 }
 
                 FormationUiEvent.OnFormationSaveClick -> {
@@ -442,7 +427,7 @@ class FormationPresenter @AssistedInject constructor(
                 }
 
                 FormationUiEvent.OnPlayerQuarterStatusClick -> {
-                    isPlayerQuarterStatusVisible = !isPlayerQuarterStatusVisible
+                    modal = FormationModal.QuarterStatus
                 }
 
                 FormationUiEvent.OnFormationResetConfirm -> {
@@ -603,7 +588,8 @@ class FormationPresenter @AssistedInject constructor(
                 }
 
                 FormationUiEvent.OnFormationSaveConfirm -> {
-                    isSaveDialogVisible = false
+                    val leaveAfterSave = (modal as? FormationModal.Save)?.leaveAfterSave == true
+                    modal = null
                     scope.launch {
                         isLoading = true
                         try {
@@ -617,9 +603,7 @@ class FormationPresenter @AssistedInject constructor(
                         } finally {
                             isLoading = false
                         }
-                        val canLeave = isLeavingAfterSave && currentSnapshot() == savedSnapshot
-                        isLeavingAfterSave = false
-                        if (canLeave) {
+                        if (leaveAfterSave && currentSnapshot() == savedSnapshot) {
                             snapshotFlow { sideEffect }.first { it == null }
                             navigator.pop()
                         }
@@ -628,19 +612,6 @@ class FormationPresenter @AssistedInject constructor(
 
                 FormationUiEvent.OnDismissFormationDeleteDialog -> {
                     deleteConfirmationState = DeleteConfirmationState()
-                }
-
-                FormationUiEvent.OnDismissFormationListModal -> {
-                    isListModalVisible = false
-                }
-
-                FormationUiEvent.OnDismissFormationResetDialog -> {
-                    isResetConfirmDialogVisible = false
-                }
-
-                FormationUiEvent.OnDismissFormationSaveDialog -> {
-                    isSaveDialogVisible = false
-                    isLeavingAfterSave = false
                 }
             }
         }
@@ -651,8 +622,8 @@ class FormationPresenter @AssistedInject constructor(
         }
 
         val shareContent =
-            remember(isShareSheetVisible, allPlacements, players, currentQuarter, allReferees, currentFormationName, matchInfo) {
-                if (!isShareSheetVisible) {
+            remember(modal, allPlacements, players, currentQuarter, allReferees, currentFormationName, matchInfo) {
+                if (modal != FormationModal.Share) {
                     null
                 } else {
                     buildShareContent(
@@ -681,8 +652,7 @@ class FormationPresenter @AssistedInject constructor(
             formationList = formationList,
             hasMoreFormations = formationPage.hasNext,
             isLoadMoreFailed = isLoadMoreFailed,
-            isListModalVisible = isListModalVisible,
-            isPlayerQuarterStatusVisible = isPlayerQuarterStatusVisible,
+            modal = modal,
             roster = availablePlayers,
             isRosterLoaded = isRosterLoaded,
             players = players,
@@ -691,17 +661,13 @@ class FormationPresenter @AssistedInject constructor(
             selectedBenchPlayerId = selectedBenchPlayerId,
             selectedSlotId = selectedSlotId,
             draggedPlayerInitialPosition = draggedPlayerInitialPosition,
-            isResetConfirmDialogVisible = isResetConfirmDialogVisible,
             currentFormationId = currentFormationId,
             currentFormationName = currentFormationName,
-            isSaveDialogVisible = isSaveDialogVisible,
             hasUnsavedChanges = currentSnapshot() != savedSnapshot,
-            isLeaveDialogVisible = isLeaveDialogVisible,
             availablePlayers = benchPlayers,
             deleteConfirmationState = deleteConfirmationState,
             isMatchScheduleEnabled = isMatchScheduleEnabled,
             matchInfo = matchInfo,
-            isMatchInfoSheetVisible = isMatchInfoSheetVisible,
             shareSheet = shareContent?.let { ShareSheetUiState(it, shareSelection, shareExportTarget) },
             sideEffect = sideEffect,
             eventSink = ::handleEvent,

@@ -183,12 +183,81 @@ fun FormationUi(
         )
     }
 
-    if (state.isPlayerQuarterStatusVisible) {
-        QuarterStatusSheet(
-            roster = state.roster,
-            playedQuarters = state.playedQuarters,
-            onDismissRequest = { state.eventSink(FormationUiEvent.OnPlayerQuarterStatusClick) },
-        )
+    when (state.modal) {
+        FormationModal.QuarterStatus -> {
+            QuarterStatusSheet(
+                roster = state.roster,
+                playedQuarters = state.playedQuarters,
+                onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissModal) },
+            )
+        }
+
+        FormationModal.Leave -> {
+            LeaveDialog(
+                onSaveClick = { state.eventSink(FormationUiEvent.OnSaveBeforeLeaving) },
+                onLeaveClick = { state.eventSink(FormationUiEvent.OnLeaveWithoutSaving) },
+                onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissModal) },
+            )
+        }
+
+        is FormationModal.Save -> {
+            FormationSaveSheet(
+                name = state.currentFormationName,
+                isMatchScheduleEnabled = state.isMatchScheduleEnabled,
+                matchInfo = state.matchInfo,
+                onNameChange = { state.eventSink(FormationUiEvent.OnFormationNameChange(it)) },
+                onMatchInfoChange = { state.eventSink(FormationUiEvent.OnMatchInfoChange(it)) },
+                onSave = { state.eventSink(FormationUiEvent.OnFormationSaveConfirm) },
+                onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissModal) },
+            )
+        }
+
+        FormationModal.MatchInfo -> {
+            MatchInfoSheet(
+                matchInfo = state.matchInfo,
+                onMatchInfoChange = { state.eventSink(FormationUiEvent.OnMatchInfoChange(it)) },
+                onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissModal) },
+            )
+        }
+
+        FormationModal.ResetConfirm -> {
+            SquadBuilderDialog(
+                onConfirmRequest = { state.eventSink(FormationUiEvent.OnFormationResetConfirm) },
+                onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissModal) },
+                confirmButtonText = stringResource(R.string.dialog_confirm_text_button),
+                dismissButtonText = stringResource(R.string.dialog_cancel_text_button),
+                title = stringResource(R.string.formation_reset_confirm_dialog_title),
+                description = stringResource(R.string.formation_reset_confirm_dialog_description),
+            )
+        }
+
+        FormationModal.FormationList -> {
+            FormationListModal(
+                formationList = state.formationList,
+                hasMore = state.hasMoreFormations,
+                isLoadMoreFailed = state.isLoadMoreFailed,
+                onLoadMore = { state.eventSink(FormationUiEvent.OnLoadMoreFormations) },
+                onRetryLoadMoreClick = { state.eventSink(FormationUiEvent.OnRetryLoadMoreClick) },
+                onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissModal) },
+                onFormationCardClick = { state.eventSink(FormationUiEvent.OnFormationCardClick(it)) },
+                onDeleteFormationClick = { state.eventSink(FormationUiEvent.OnFormationDeleteClick(it)) },
+            )
+        }
+
+        FormationModal.Share -> state.shareSheet?.let { sheet ->
+            ShareSheet(
+                content = sheet.content,
+                selection = sheet.selection,
+                exportTarget = sheet.exportTarget,
+                onToggleQuarter = { state.eventSink(FormationUiEvent.OnShareQuarterToggle(it)) },
+                onToggleAllQuarters = { state.eventSink(FormationUiEvent.OnShareAllQuartersToggle) },
+                onExport = { state.eventSink(FormationUiEvent.OnShareExportRequest(it)) },
+                onExported = { target, paths -> state.eventSink(FormationUiEvent.OnShareExported(target, paths)) },
+                onDismiss = { state.eventSink(FormationUiEvent.OnDismissModal) },
+            )
+        }
+
+        null -> Unit
     }
 
     if (state.deleteConfirmationState.isDialogVisible) {
@@ -200,71 +269,6 @@ fun FormationUi(
             title = stringResource(R.string.formation_delete_confirm_dialog_title),
             description = stringResource(R.string.formation_delete_confirm_dialog_description),
             isDestructive = true,
-        )
-    }
-
-    if (state.isLeaveDialogVisible) {
-        LeaveDialog(
-            onSaveClick = { state.eventSink(FormationUiEvent.OnSaveBeforeLeaving) },
-            onLeaveClick = { state.eventSink(FormationUiEvent.OnLeaveWithoutSaving) },
-            onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissLeaveDialog) },
-        )
-    }
-
-    if (state.isSaveDialogVisible) {
-        FormationSaveSheet(
-            name = state.currentFormationName,
-            isMatchScheduleEnabled = state.isMatchScheduleEnabled,
-            matchInfo = state.matchInfo,
-            onNameChange = { state.eventSink(FormationUiEvent.OnFormationNameChange(it)) },
-            onMatchInfoChange = { state.eventSink(FormationUiEvent.OnMatchInfoChange(it)) },
-            onSave = { state.eventSink(FormationUiEvent.OnFormationSaveConfirm) },
-            onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissFormationSaveDialog) },
-        )
-    }
-
-    if (state.isMatchInfoSheetVisible) {
-        MatchInfoSheet(
-            matchInfo = state.matchInfo,
-            onMatchInfoChange = { state.eventSink(FormationUiEvent.OnMatchInfoChange(it)) },
-            onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissMatchInfoSheet) },
-        )
-    }
-
-    if (state.isResetConfirmDialogVisible) {
-        SquadBuilderDialog(
-            onConfirmRequest = { state.eventSink(FormationUiEvent.OnFormationResetConfirm) },
-            onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissFormationResetDialog) },
-            confirmButtonText = stringResource(R.string.dialog_confirm_text_button),
-            dismissButtonText = stringResource(R.string.dialog_cancel_text_button),
-            title = stringResource(R.string.formation_reset_confirm_dialog_title),
-            description = stringResource(R.string.formation_reset_confirm_dialog_description),
-        )
-    }
-
-    if (state.isListModalVisible) {
-        FormationListModal(
-            formationList = state.formationList,
-            hasMore = state.hasMoreFormations,
-            isLoadMoreFailed = state.isLoadMoreFailed,
-            onLoadMore = { state.eventSink(FormationUiEvent.OnLoadMoreFormations) },
-            onRetryLoadMoreClick = { state.eventSink(FormationUiEvent.OnRetryLoadMoreClick) },
-            onDismissRequest = { state.eventSink(FormationUiEvent.OnDismissFormationListModal) },
-            onFormationCardClick = { state.eventSink(FormationUiEvent.OnFormationCardClick(it)) },
-            onDeleteFormationClick = { state.eventSink(FormationUiEvent.OnFormationDeleteClick(it)) },
-        )
-    }
-
-    state.shareSheet?.let { sheet ->
-        ShareSheet(
-            content = sheet.content,
-            selection = sheet.selection,
-            exportTarget = sheet.exportTarget,
-            onToggleQuarter = { state.eventSink(FormationUiEvent.OnShareQuarterToggle(it)) },
-            onToggleAllQuarters = { state.eventSink(FormationUiEvent.OnShareAllQuartersToggle) },
-            onExport = { state.eventSink(FormationUiEvent.OnShareExportRequest(it)) },
-            onExported = { target, paths -> state.eventSink(FormationUiEvent.OnShareExported(target, paths)) },
-            onDismiss = { state.eventSink(FormationUiEvent.OnDismissShareSheet) },
         )
     }
 }
