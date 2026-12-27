@@ -26,6 +26,8 @@ android {
 
 dependencies {
     implementation(projects.core.datastore.api)
+
+    testImplementation(libs.junit)
 }
 
 fun getServerBaseUrl(propertyKey: String): String {
