@@ -35,6 +35,7 @@ import com.wiseduck.squadbuilder.feature.edit.formation.component.FormationToolb
 import com.wiseduck.squadbuilder.feature.edit.formation.component.MatchBar
 import com.wiseduck.squadbuilder.feature.edit.formation.component.MatchInfoSheet
 import com.wiseduck.squadbuilder.feature.edit.formation.component.NoRosterTile
+import com.wiseduck.squadbuilder.feature.edit.formation.component.PlayerPlacementLayer
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterScoreboard
 import com.wiseduck.squadbuilder.feature.edit.formation.component.QuarterStatusSheet
 import com.wiseduck.squadbuilder.feature.edit.formation.component.SlotSheet
@@ -109,28 +110,31 @@ fun FormationUi(
                 contentAlignment = Alignment.Center,
             ) {
                 FormationBoard(
+                    onPitchClick = { state.eventSink(FormationUiEvent.OnPitchClick) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(minOf(maxHeight, maxWidth * MAX_PITCH_HEIGHT_RATIO)),
-                    players = state.players,
-                    playedQuarters = state.playedQuarters,
-                    selectedSlotId = state.selectedSlotId,
-                    isDimmingEnabled = !isLowScreen,
-                    onPitchClick = { state.eventSink(FormationUiEvent.OnPitchClick) },
-                    onPlayerClick = { state.eventSink(FormationUiEvent.OnPlayerClick(it)) },
-                    onPlayerDragStart = { state.eventSink(FormationUiEvent.OnPlayerDragStart(it)) },
-                    onPlayerDrag = { id, x, y -> state.eventSink(FormationUiEvent.OnPlayerDrag(id, x, y)) },
-                    onPlayerDragEnd = { id, targetId -> state.eventSink(FormationUiEvent.OnPlayerDragEnd(id, targetId)) },
-                    background = { _, _ ->
-                        SoccerField(
-                            modifier = Modifier.fillMaxSize(),
-                            aspectRatio = null,
-                            content = {
-                                if (state.isLoading) SquadBuilderLoadingIndicator()
-                            },
-                        )
-                    },
-                )
+                ) { width, height, scaleFactor ->
+                    SoccerField(
+                        modifier = Modifier.fillMaxSize(),
+                        aspectRatio = null,
+                    ) {
+                        if (state.isLoading) SquadBuilderLoadingIndicator()
+                    }
+                    PlayerPlacementLayer(
+                        players = state.players,
+                        playedQuarters = state.playedQuarters,
+                        scaleFactor = scaleFactor,
+                        selectedSlotId = state.selectedSlotId,
+                        isDimmingEnabled = !isLowScreen,
+                        onPlayerDragStart = { state.eventSink(FormationUiEvent.OnPlayerDragStart(it)) },
+                        onPlayerDrag = { id, x, y -> state.eventSink(FormationUiEvent.OnPlayerDrag(id, x, y)) },
+                        onPlayerDragEnd = { id, targetId -> state.eventSink(FormationUiEvent.OnPlayerDragEnd(id, targetId)) },
+                        onPlayerClick = { state.eventSink(FormationUiEvent.OnPlayerClick(it)) },
+                        soccerFieldWidth = width,
+                        soccerFieldHeight = height,
+                    )
+                }
             }
 
             BoardHint(state = state, isLowScreen = isLowScreen)
