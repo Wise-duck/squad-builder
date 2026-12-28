@@ -20,6 +20,7 @@ sealed interface AccountLinkResult {
     data class Linked(val accounts: List<LinkedAccount>) : AccountLinkResult
 
     data class MergeRequired(
+        val mergeToken: String,
         val accountEmail: String?,
         val maxTeams: Int,
         val teams: List<MergeTeam>,

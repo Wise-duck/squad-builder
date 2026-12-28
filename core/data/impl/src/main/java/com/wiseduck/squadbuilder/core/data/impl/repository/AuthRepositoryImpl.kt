@@ -2,7 +2,6 @@ package com.wiseduck.squadbuilder.core.data.impl.repository
 
 import com.wiseduck.squadbuilder.core.common.utils.runSuspendCatching
 import com.wiseduck.squadbuilder.core.data.api.repository.AuthRepository
-import com.wiseduck.squadbuilder.core.data.impl.mapper.toLinkRequest
 import com.wiseduck.squadbuilder.core.data.impl.mapper.toLinkedAccounts
 import com.wiseduck.squadbuilder.core.data.impl.mapper.toLoginRequest
 import com.wiseduck.squadbuilder.core.data.impl.mapper.toModel
@@ -15,6 +14,7 @@ import com.wiseduck.squadbuilder.core.model.LinkedAccount
 import com.wiseduck.squadbuilder.core.model.LoginState
 import com.wiseduck.squadbuilder.core.model.MergeChoice
 import com.wiseduck.squadbuilder.core.model.SocialCredential
+import com.wiseduck.squadbuilder.core.network.request.MergeAccountsRequest
 import com.wiseduck.squadbuilder.core.network.service.SquadBuilderService
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -61,21 +61,25 @@ internal class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getLinkedAccounts(): Result<List<LinkedAccount>> = runSuspendCatching {
-        service.getIdentities().toLinkedAccounts()
+        service.getAccountInfo().identities.toLinkedAccounts()
     }
 
     override suspend fun linkAccount(
         credential: SocialCredential,
-        choice: MergeChoice?,
     ): Result<AccountLinkResult> = runSuspendCatching {
-        val result = service.linkIdentity(credential.toLinkRequest(choice)).toModel()
-        if (result is AccountLinkResult.Linked) {
-            choice?.deleteTeamIds?.forEach { teamId ->
-                recentFormationDataSource.clearIfTeam(teamId)
-                recentShareDataSource.removeTeam(teamId)
-            }
+        service.linkAccount(credential.toLoginRequest()).toModel()
+    }
+
+    override suspend fun mergeAccounts(
+        mergeToken: String,
+        choice: MergeChoice,
+    ): Result<List<LinkedAccount>> = runSuspendCatching {
+        val response = service.mergeAccounts(MergeAccountsRequest(mergeToken, choice.keepTeamIds.toList()))
+        choice.deleteTeamIds.forEach { teamId ->
+            recentFormationDataSource.clearIfTeam(teamId)
+            recentShareDataSource.removeTeam(teamId)
         }
-        result
+        response.identities.toLinkedAccounts()
     }
 
     override suspend fun withdraw(): Result<Unit> = runSuspendCatching {

@@ -13,6 +13,7 @@ import org.junit.Test
 class AccountMergeStateTest {
 
     private fun state(teamCount: Int) = AccountMergeState(
+        mergeToken = "",
         provider = SocialProvider.GOOGLE,
         accountEmail = null,
         maxTeams = 2,

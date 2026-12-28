@@ -16,6 +16,7 @@ internal val profileUiStateMock = ProfileUiState(
 )
 
 internal val accountMergeStateMock = AccountMergeState(
+    mergeToken = "",
     provider = SocialProvider.GOOGLE,
     accountEmail = "squad@gmail.com",
     maxTeams = 2,

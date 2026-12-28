@@ -16,10 +16,12 @@ interface AuthRepository {
 
     suspend fun getLinkedAccounts(): Result<List<LinkedAccount>>
 
-    suspend fun linkAccount(
-        credential: SocialCredential,
-        choice: MergeChoice? = null,
-    ): Result<AccountLinkResult>
+    suspend fun linkAccount(credential: SocialCredential): Result<AccountLinkResult>
+
+    suspend fun mergeAccounts(
+        mergeToken: String,
+        choice: MergeChoice,
+    ): Result<List<LinkedAccount>>
 
     val loginState: Flow<LoginState>
 }

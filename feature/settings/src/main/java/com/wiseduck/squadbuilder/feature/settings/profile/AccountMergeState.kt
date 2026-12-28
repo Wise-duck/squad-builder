@@ -11,6 +11,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 
 data class AccountMergeState(
+    val mergeToken: String,
     val provider: SocialProvider,
     val accountEmail: String?,
     val maxTeams: Int,
@@ -49,6 +50,7 @@ data class AccountMergeState(
 }
 
 internal fun AccountLinkResult.MergeRequired.toMergeState(provider: SocialProvider) = AccountMergeState(
+    mergeToken = mergeToken,
     provider = provider,
     accountEmail = accountEmail,
     maxTeams = maxTeams,

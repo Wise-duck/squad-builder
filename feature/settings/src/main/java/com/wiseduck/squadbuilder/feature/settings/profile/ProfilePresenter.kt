@@ -23,7 +23,6 @@ import com.wiseduck.squadbuilder.core.data.api.repository.UserRepository
 import com.wiseduck.squadbuilder.core.model.AccountLinkResult
 import com.wiseduck.squadbuilder.core.model.LinkedAccount
 import com.wiseduck.squadbuilder.core.model.LoginState
-import com.wiseduck.squadbuilder.core.model.MergeChoice
 import com.wiseduck.squadbuilder.core.model.SocialCredential
 import com.wiseduck.squadbuilder.core.model.SocialProvider
 import com.wiseduck.squadbuilder.core.social.SocialLoginResult
@@ -64,40 +63,48 @@ class ProfilePresenter @AssistedInject constructor(
         var userName by rememberRetained { mutableStateOf<String?>(null) }
         val loginProvider by userRepository.loginProvider.collectAsRetainedState(SocialProvider.KAKAO)
         var linkedAccounts by rememberRetained { mutableStateOf<ImmutableList<LinkedAccount>?>(null) }
-        var linkCredential by rememberRetained { mutableStateOf<SocialCredential?>(null) }
         var merge by rememberRetained { mutableStateOf<AccountMergeState?>(null) }
         var isLogoutDialogVisible by remember { mutableStateOf(false) }
         var isWithdrawDialogVisible by remember { mutableStateOf(false) }
 
-        fun linkAccount(credential: SocialCredential, choice: MergeChoice? = null) {
+        fun onLinked(accounts: List<LinkedAccount>, provider: SocialProvider) {
+            linkedAccounts = accounts.toImmutableList()
+            merge = null
+            sideEffect = ProfileSideEffect.ShowToast(UiText.StringResource(provider.linkedMessage))
+        }
+
+        fun onLinkFailure(exception: Throwable) {
+            Log.e("ProfilePresenter", "계정 연결 실패", exception)
+            handleException(
+                exception = exception,
+                onError = { uiText -> sideEffect = ProfileSideEffect.ShowToast(uiText) },
+            )
+        }
+
+        fun linkAccount(credential: SocialCredential) {
             if (isLoading) return
             isLoading = true
             scope.launch {
-                authRepository.linkAccount(credential, choice)
+                authRepository.linkAccount(credential)
                     .onSuccess { result ->
                         when (result) {
-                            is AccountLinkResult.Linked -> {
-                                linkedAccounts = result.accounts.toImmutableList()
-                                linkCredential = null
-                                merge = null
-                                sideEffect = ProfileSideEffect.ShowToast(
-                                    UiText.StringResource(credential.provider.linkedMessage),
-                                )
-                            }
-
-                            is AccountLinkResult.MergeRequired -> {
-                                linkCredential = credential
-                                merge = result.toMergeState(credential.provider)
-                            }
+                            is AccountLinkResult.Linked -> onLinked(result.accounts, credential.provider)
+                            is AccountLinkResult.MergeRequired -> merge = result.toMergeState(credential.provider)
                         }
                     }
-                    .onFailure { exception ->
-                        Log.e("ProfilePresenter", "계정 연결 실패", exception)
-                        handleException(
-                            exception = exception,
-                            onError = { uiText -> sideEffect = ProfileSideEffect.ShowToast(uiText) },
-                        )
-                    }
+                    .onFailure(::onLinkFailure)
+                isLoading = false
+            }
+        }
+
+        fun mergeAccounts(state: AccountMergeState) {
+            val choice = state.toChoice()
+            if (isLoading || choice == null) return
+            isLoading = true
+            scope.launch {
+                authRepository.mergeAccounts(state.mergeToken, choice)
+                    .onSuccess { accounts -> onLinked(accounts, state.provider) }
+                    .onFailure(::onLinkFailure)
                 isLoading = false
             }
         }
@@ -187,13 +194,10 @@ class ProfilePresenter @AssistedInject constructor(
                 }
 
                 ProfileUiEvent.OnMergeConfirm -> {
-                    val credential = linkCredential
-                    val choice = merge?.toChoice()
-                    if (credential != null && choice != null) linkAccount(credential, choice)
+                    merge?.let(::mergeAccounts)
                 }
 
                 ProfileUiEvent.OnMergeCancel -> if (!isLoading) {
-                    linkCredential = null
                     merge = null
                 }
 
