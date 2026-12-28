@@ -14,4 +14,5 @@ object EventHandler {
 
 sealed interface SquadBuilderEvent {
     data class ShowDialog(val dialogSpec: DialogSpec) : SquadBuilderEvent
+    data object LoginRequired : SquadBuilderEvent
 }

@@ -28,9 +28,6 @@ fun HandleLoginSideEffect(
                             onError = { uiText ->
                                 eventSink(LoginUiEvent.OnLoginFailure(uiText))
                             },
-                            onLoginRequired = {
-                                eventSink(LoginUiEvent.OnLoginRequired)
-                            },
                         )
                     } else if (token != null) {
                         eventSink(OnLoginSuccess(token.accessToken))

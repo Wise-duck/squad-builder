@@ -11,6 +11,9 @@ import okhttp3.Authenticator
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.Route
+import retrofit2.HttpException
+import java.io.IOException
+import java.net.HttpURLConnection
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -51,12 +54,16 @@ class TokenAuthenticator @Inject constructor(
                     dataSource.setRefreshToken(refreshed.refreshToken)
                     response.request.withToken(refreshed.accessToken)
                 } catch (e: Exception) {
+                    if (!e.isRefreshTokenRejected()) throw IOException("Failed to refresh the access token", e)
                     dataSource.resetTokens()
                     null
                 }
             }
         }
     }
+
+    private fun Exception.isRefreshTokenRejected(): Boolean =
+        this is HttpException && code() == HttpURLConnection.HTTP_UNAUTHORIZED
 
     private fun Request.withToken(accessToken: String): Request =
         newBuilder()

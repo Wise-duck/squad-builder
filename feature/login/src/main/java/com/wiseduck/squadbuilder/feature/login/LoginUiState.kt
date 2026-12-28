@@ -35,6 +35,4 @@ sealed interface LoginUiEvent : CircuitUiEvent {
     data class OnLoginFailure(
         val message: UiText,
     ) : LoginUiEvent
-
-    data object OnLoginRequired : LoginUiEvent
 }
