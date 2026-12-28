@@ -16,6 +16,7 @@ import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
 import com.slack.circuit.foundation.NavigableCircuitContent
 import com.slack.circuit.foundation.rememberCircuitNavigator
+import com.slack.circuit.runtime.Navigator
 import com.slack.circuitx.gesturenavigation.GestureNavigationDecorationFactory
 import com.wiseduck.squadbuilder.core.common.analytics.AnalyticsService
 import com.wiseduck.squadbuilder.core.common.events.DialogSpec
@@ -23,6 +24,7 @@ import com.wiseduck.squadbuilder.core.common.events.EventHandler
 import com.wiseduck.squadbuilder.core.common.events.SquadBuilderEvent
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog
+import com.wiseduck.squadbuilder.feature.screens.LoginScreen
 import com.wiseduck.squadbuilder.feature.screens.SplashScreen
 import com.wiseduck.squadbuilder.feature.screens.SquadBuilderScreen
 import com.wiseduck.squadbuilder.feature.screens.analyticsName
@@ -64,10 +66,13 @@ class MainActivity : ComponentActivity() {
 
                 val dialogSpec = remember { mutableStateOf<DialogSpec?>(null) }
 
-                LaunchedEffect(Unit) {
+                LaunchedEffect(navigator) {
                     EventHandler.eventFlow.collect { event ->
                         when (event) {
                             is SquadBuilderEvent.ShowDialog -> dialogSpec.value = event.dialogSpec
+                            SquadBuilderEvent.LoginRequired -> {
+                                navigator.resetRoot(LoginScreen, Navigator.StateOptions(clear = true))
+                            }
                         }
                     }
                 }

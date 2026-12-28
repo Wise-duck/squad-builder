@@ -28,4 +28,26 @@
     <string name="profile_withdraw_title">계정 탈퇴</string>
     <string name="profile_withdraw_description">탈퇴하면 이 계정으로 만든 팀과 라인업을\n더 이상 볼 수 없어요. 탈퇴할까요?</string>
     <string name="profile_dialog_cancel">취소</string>
+    <string name="profile_login_type_google">구글 계정으로 로그인</string>
+    <string name="profile_section_linked">로그인 계정</string>
+    <string name="profile_link_button">연결하기</string>
+    <string name="profile_link_done">연결됨</string>
+    <string name="profile_link_description_kakao">카카오로도 로그인할 수 있어요</string>
+    <string name="profile_link_description_google">구글로도 로그인할 수 있어요</string>
+    <string name="profile_linked_kakao">카카오 계정을 연결했어요</string>
+    <string name="profile_linked_google">구글 계정을 연결했어요</string>
+    <string name="social_kakao">카카오</string>
+    <string name="social_google">구글</string>
+    <string name="social_kakao_account">카카오 계정</string>
+    <string name="social_google_account">구글 계정</string>
+    <string name="merge_dialog_title">팀을 합칠까요?</string>
+    <string name="merge_dialog_description">%1$s에 이미 팀이 있어요. 합치면 두 계정의 팀이 한곳에 모여요.</string>
+    <string name="merge_dialog_warning">합친 뒤에는 다시 나눌 수 없어요.</string>
+    <string name="merge_dialog_confirm">합치기</string>
+    <string name="merge_pick_title">남길 팀 선택</string>
+    <string name="merge_pick_headline">남길 팀을 %1$d개 골라주세요</string>
+    <string name="merge_pick_description">팀은 최대 %1$d개까지 가질 수 있어요.\n두 계정의 팀을 합치면 %2$d개예요.</string>
+    <string name="merge_pick_warning">%1$s 팀은 선수, 라인업과 함께 삭제되고 되돌릴 수 없어요.</string>
+    <string name="merge_pick_confirm">%1$d개 남기고 합치기</string>
+    <string name="merge_pick_remaining">팀을 %1$d개 더 골라주세요</string>
 </resources>

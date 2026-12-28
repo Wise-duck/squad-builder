@@ -1,5 +1,6 @@
 package com.wiseduck.squadbuilder.feature.login
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -29,6 +30,7 @@ import com.wiseduck.squadbuilder.core.designsystem.component.logo.SquadLogoSize
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.PitchPoint
+import com.wiseduck.squadbuilder.core.model.SocialProvider
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import com.wiseduck.squadbuilder.core.ui.component.MiniPitch
 import com.wiseduck.squadbuilder.feature.login.mock.loginUiStateMock
@@ -101,23 +103,23 @@ private fun LoginUiContent(
                 .aspectRatio(PREVIEW_PITCH_ASPECT_RATIO),
         )
         Spacer(modifier = Modifier.weight(1f))
-        Button(
-            onClick = { state.eventSink(LoginUiEvent.OnKakaoLoginButtonClick) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
-            colors = ButtonDefaults.buttonColors(containerColor = SquadColorTokens.BrandKakao, contentColor = KakaoLabel),
-        ) {
-            Icon(
-                painter = painterResource(DesignSystemR.drawable.ic_kakao),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = KakaoLabel,
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(text = stringResource(R.string.login_button_kakao_start), style = SquadBuilderTheme.typography.body15Bold)
-        }
+        SocialLoginButton(
+            icon = DesignSystemR.drawable.ic_kakao,
+            text = stringResource(R.string.login_button_kakao_start),
+            containerColor = SquadColorTokens.BrandKakao,
+            contentColor = KakaoLabel,
+            iconTint = KakaoLabel,
+            onClick = { state.eventSink(LoginUiEvent.OnSocialLoginButtonClick(SocialProvider.KAKAO)) },
+        )
+        SocialLoginButton(
+            icon = DesignSystemR.drawable.ic_google,
+            text = stringResource(R.string.login_button_google_start),
+            containerColor = Color.White,
+            contentColor = Color.Black,
+            iconTint = Color.Unspecified,
+            onClick = { state.eventSink(LoginUiEvent.OnSocialLoginButtonClick(SocialProvider.GOOGLE)) },
+            modifier = Modifier.padding(top = 8.dp),
+        )
         TextButton(
             onClick = { state.eventSink(LoginUiEvent.OnBrowseAsGuestClick) },
             modifier = Modifier
@@ -131,6 +133,35 @@ private fun LoginUiContent(
                 color = SquadColorTokens.TextSecondary,
             )
         }
+    }
+}
+
+@Composable
+private fun SocialLoginButton(
+    @DrawableRes icon: Int,
+    text: String,
+    containerColor: Color,
+    contentColor: Color,
+    iconTint: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(50.dp),
+        shape = RoundedCornerShape(SquadBuilderTheme.radius.md),
+        colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
+    ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = iconTint,
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(text = text, style = SquadBuilderTheme.typography.body15Bold)
     }
 }
 

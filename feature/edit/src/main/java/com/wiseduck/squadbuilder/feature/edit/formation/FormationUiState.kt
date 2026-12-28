@@ -23,6 +23,17 @@ data class DeleteConfirmationState(
     val formationIdToDelete: Int? = null,
 )
 
+@Immutable
+sealed interface FormationModal {
+    data class Save(val leaveAfterSave: Boolean = false) : FormationModal
+    data object FormationList : FormationModal
+    data object ResetConfirm : FormationModal
+    data object QuarterStatus : FormationModal
+    data object Share : FormationModal
+    data object MatchInfo : FormationModal
+    data object Leave : FormationModal
+}
+
 data class FormationUiState(
     val teamId: Int = 0,
     val teamName: String = "",
@@ -32,7 +43,6 @@ data class FormationUiState(
     val formationList: ImmutableList<Formation> = persistentListOf(),
     val hasMoreFormations: Boolean = false,
     val isLoadMoreFailed: Boolean = false,
-    val isListModalVisible: Boolean = false,
     val players: ImmutableList<Placement> = persistentListOf(),
     /** 선수 id → 이번 경기 출전 쿼터. 피치 칩의 출전 막대에 쓴다. */
     val playedQuarters: ImmutableMap<Int, ImmutableSet<Int>> = persistentMapOf(),
@@ -42,22 +52,18 @@ data class FormationUiState(
     val selectedBenchPlayerId: Int? = null,
     val selectedSlotId: Int? = null,
     val draggedPlayerInitialPosition: Placement? = null,
-    val isResetConfirmDialogVisible: Boolean = false,
+    val modal: FormationModal? = null,
     /** 공유 화면. null이면 닫혀 있다. */
     val shareSheet: ShareSheetUiState? = null,
     /** Remote Config feature_match_schedule. 꺼져 있으면 경기 일정 화면을 모두 숨긴다. */
     val isMatchScheduleEnabled: Boolean = false,
     val matchInfo: MatchInfo? = null,
-    val isMatchInfoSheetVisible: Boolean = false,
-    val isPlayerQuarterStatusVisible: Boolean = false,
     /** 팀 전체 선수. 출전 현황 표에 쓴다. */
     val roster: ImmutableList<TeamPlayer> = persistentListOf(),
     val isRosterLoaded: Boolean = true,
     val currentFormationId: Int? = null,
     val currentFormationName: String = "",
-    val isSaveDialogVisible: Boolean = false,
     val hasUnsavedChanges: Boolean = false,
-    val isLeaveDialogVisible: Boolean = false,
     val availablePlayers: ImmutableList<TeamPlayer> = persistentListOf(),
     val deleteConfirmationState: DeleteConfirmationState = DeleteConfirmationState(),
     val sideEffect: FormationSideEffect? = null,
@@ -91,7 +97,7 @@ sealed interface FormationUiEvent : CircuitUiEvent {
     data object OnBackClick : FormationUiEvent
     data object OnLeaveWithoutSaving : FormationUiEvent
     data object OnSaveBeforeLeaving : FormationUiEvent
-    data object OnDismissLeaveDialog : FormationUiEvent
+    data object OnDismissModal : FormationUiEvent
     data object OnFormationListClick : FormationUiEvent
     data object OnLoadMoreFormations : FormationUiEvent
     data object OnRetryLoadMoreClick : FormationUiEvent
@@ -113,10 +119,8 @@ sealed interface FormationUiEvent : CircuitUiEvent {
     data object OnShareAllQuartersToggle : FormationUiEvent
     data class OnShareExportRequest(val target: ShareTarget) : FormationUiEvent
     data class OnShareExported(val target: ShareTarget, val filePaths: List<String>) : FormationUiEvent
-    data object OnDismissShareSheet : FormationUiEvent
     data class OnMatchInfoChange(val matchInfo: MatchInfo?) : FormationUiEvent
     data object OnMatchInfoClick : FormationUiEvent
-    data object OnDismissMatchInfoSheet : FormationUiEvent
 
     data class OnPlayerClick(val slotId: Int) : FormationUiEvent
     data class OnBenchPlayerClick(val playerId: Int) : FormationUiEvent
@@ -135,8 +139,5 @@ sealed interface FormationUiEvent : CircuitUiEvent {
     data object OnFormationDeleteConfirm : FormationUiEvent
     data class OnFormationDeleteClick(val formationId: Int) : FormationUiEvent
 
-    data object OnDismissFormationListModal : FormationUiEvent
-    data object OnDismissFormationResetDialog : FormationUiEvent
     data object OnDismissFormationDeleteDialog : FormationUiEvent
-    data object OnDismissFormationSaveDialog : FormationUiEvent
 }

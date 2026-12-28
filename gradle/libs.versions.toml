@@ -5,8 +5,8 @@ compileSdk = "36"
 playServicesAds = "24.8.0"
 targetSdk = "36"
 minSdk = "24"
-versionCode = "36"
-versionName = "2.3.0"
+versionCode = "37"
+versionName = "2.4.0"
 
 ## Android gradle plugin
 androidGradlePlugin = "8.13.0"
@@ -44,6 +44,8 @@ junitVersion = "1.3.0"
 
 ## OAuth
 kakaoCore = "2.22.0"
+androidxCredentials = "1.6.0"
+googleId = "1.1.1"
 
 ## Compose
 composeBom = "2026.03.01"
@@ -118,6 +120,9 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 kotlinx-collections-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version.ref = "kotlinxCollectionsImmutable" }
 
+androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "androidxCredentials" }
+androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "androidxCredentials" }
+google-id = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleId" }
 kakao-auth = { group = "com.kakao.sdk", name = "v2-user", version.ref = "kakaoCore" }
 
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }

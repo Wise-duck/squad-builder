@@ -3,11 +3,11 @@ package com.wiseduck.squadbuilder.feature.login
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import com.kakao.sdk.auth.model.OAuthToken
-import com.kakao.sdk.user.UserApiClient
-import com.wiseduck.squadbuilder.core.common.utils.handleException
-import com.wiseduck.squadbuilder.feature.login.LoginUiEvent.OnLoginSuccess
+import com.wiseduck.squadbuilder.core.social.SocialLoginResult
+import com.wiseduck.squadbuilder.core.social.requestSocialLogin
+import kotlinx.coroutines.launch
 
 @Composable
 fun HandleLoginSideEffect(
@@ -15,32 +15,17 @@ fun HandleLoginSideEffect(
     eventSink: (LoginUiEvent) -> Unit,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(state.sideEffect) {
         val effect = state.sideEffect ?: return@LaunchedEffect
 
         when (effect) {
-            is LoginSideEffect.LaunchKakaoLogin -> {
-                val callback: (OAuthToken?, Throwable?) -> Unit = { token, error ->
-                    if (error != null) {
-                        handleException(
-                            exception = error,
-                            onError = { uiText ->
-                                eventSink(LoginUiEvent.OnLoginFailure(uiText))
-                            },
-                            onLoginRequired = {
-                                eventSink(LoginUiEvent.OnLoginRequired)
-                            },
-                        )
-                    } else if (token != null) {
-                        eventSink(OnLoginSuccess(token.accessToken))
-                    }
-                }
-
-                if (UserApiClient.instance.isKakaoTalkLoginAvailable(context)) {
-                    UserApiClient.instance.loginWithKakaoTalk(context, callback = callback)
-                } else {
-                    UserApiClient.instance.loginWithKakaoAccount(context, callback = callback)
+            is LoginSideEffect.LaunchSocialLogin -> scope.launch {
+                when (val result = requestSocialLogin(context, effect.provider, effect.googleWebClientId)) {
+                    is SocialLoginResult.Success -> eventSink(LoginUiEvent.OnLoginSuccess(result.credential))
+                    is SocialLoginResult.Failure -> eventSink(LoginUiEvent.OnLoginFailure(result.message))
+                    SocialLoginResult.Cancelled -> Unit
                 }
             }
 

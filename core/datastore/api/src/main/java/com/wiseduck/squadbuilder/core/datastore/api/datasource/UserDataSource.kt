@@ -1,6 +1,7 @@
 package com.wiseduck.squadbuilder.core.datastore.api.datasource
 
 import com.wiseduck.squadbuilder.core.model.OnboardingState
+import com.wiseduck.squadbuilder.core.model.SocialProvider
 import kotlinx.coroutines.flow.Flow
 
 interface UserDataSource {
@@ -9,6 +10,10 @@ interface UserDataSource {
     suspend fun setUsername(username: String)
 
     suspend fun getUsername(): String
+
+    val loginProvider: Flow<SocialProvider>
+
+    suspend fun setLoginProvider(provider: SocialProvider)
 
     val onboardingState: Flow<OnboardingState>
 
