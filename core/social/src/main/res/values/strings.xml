@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="social_login_kakao_failed">카카오 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="social_login_google_failed">구글 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.</string>
+</resources>

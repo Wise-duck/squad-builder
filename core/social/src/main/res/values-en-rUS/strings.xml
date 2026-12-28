@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="social_login_kakao_failed">Kakao login failed. Please try again shortly.</string>
+    <string name="social_login_google_failed">Google login failed. Please try again shortly.</string>
+</resources>

@@ -39,3 +39,16 @@ private fun com.wiseduck.squadbuilder.feature.login.LoginUiPreview(): kotlin.Uni
   restartable: true
   params:
 
+@Composable
+private fun com.wiseduck.squadbuilder.feature.login.SocialLoginButton(icon: kotlin.Int, text: kotlin.String, containerColor: androidx.compose.ui.graphics.Color, contentColor: androidx.compose.ui.graphics.Color, iconTint: androidx.compose.ui.graphics.Color, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - icon: STABLE (primitive type)
+    - text: STABLE (String is immutable)
+    - containerColor: STABLE (marked @Stable or @Immutable)
+    - contentColor: STABLE (marked @Stable or @Immutable)
+    - iconTint: STABLE (marked @Stable or @Immutable)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+

@@ -5,11 +5,18 @@ import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.screen.Screen
 import com.wiseduck.squadbuilder.core.common.utils.UiText
+import com.wiseduck.squadbuilder.core.model.LinkedAccount
+import com.wiseduck.squadbuilder.core.model.SocialProvider
+import com.wiseduck.squadbuilder.core.social.SocialLoginResult
+import kotlinx.collections.immutable.ImmutableList
 
 data class ProfileUiState(
     val isLoading: Boolean,
     val isLoggedIn: Boolean = false,
     val userName: String? = null,
+    val loginProvider: SocialProvider = SocialProvider.KAKAO,
+    val linkedAccounts: ImmutableList<LinkedAccount>? = null,
+    val merge: AccountMergeState? = null,
     val adUnitId: String = "",
     val isLogoutDialogVisible: Boolean = false,
     val isWithdrawDialogVisible: Boolean = false,
@@ -21,6 +28,11 @@ data class ProfileUiState(
 sealed interface ProfileSideEffect {
     data class ShowToast(
         val message: UiText,
+    ) : ProfileSideEffect
+
+    data class LaunchSocialLogin(
+        val provider: SocialProvider,
+        val googleWebClientId: String,
     ) : ProfileSideEffect
 }
 
@@ -41,6 +53,22 @@ sealed interface ProfileUiEvent : CircuitUiEvent {
 
     /** 게스트일 때 로그인 화면으로. */
     data object OnLoginClick : ProfileUiEvent
+
+    data class OnLinkAccountClick(
+        val provider: SocialProvider,
+    ) : ProfileUiEvent
+
+    data class OnSocialLoginResult(
+        val result: SocialLoginResult,
+    ) : ProfileUiEvent
+
+    data class OnMergeTeamClick(
+        val teamId: Int,
+    ) : ProfileUiEvent
+
+    data object OnMergeConfirm : ProfileUiEvent
+
+    data object OnMergeCancel : ProfileUiEvent
 
     data class OnTabSelect(
         val screen: Screen,

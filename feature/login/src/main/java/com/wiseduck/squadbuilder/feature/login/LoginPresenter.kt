@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
+import com.wiseduck.squadbuilder.core.common.di.GoogleWebClientId
 import com.wiseduck.squadbuilder.core.common.utils.handleException
 import com.wiseduck.squadbuilder.core.data.api.repository.AuthRepository
 import com.wiseduck.squadbuilder.feature.screens.HomeScreen
@@ -22,6 +23,7 @@ import kotlinx.coroutines.launch
 class LoginPresenter @AssistedInject constructor(
     @Assisted private val navigator: Navigator,
     private val authRepository: AuthRepository,
+    @GoogleWebClientId private val googleWebClientId: String,
 ) : Presenter<LoginUiState> {
 
     @CircuitInject(LoginScreen::class, ActivityRetainedComponent::class)
@@ -41,8 +43,8 @@ class LoginPresenter @AssistedInject constructor(
                     sideEffect = null
                 }
 
-                is LoginUiEvent.OnKakaoLoginButtonClick -> {
-                    sideEffect = LoginSideEffect.LaunchKakaoLogin
+                is LoginUiEvent.OnSocialLoginButtonClick -> {
+                    sideEffect = LoginSideEffect.LaunchSocialLogin(event.provider, googleWebClientId)
                 }
 
                 LoginUiEvent.OnBrowseAsGuestClick -> {
@@ -51,7 +53,7 @@ class LoginPresenter @AssistedInject constructor(
 
                 is LoginUiEvent.OnLoginSuccess -> {
                     scope.launch {
-                        authRepository.login(event.accessToken)
+                        authRepository.login(event.credential)
                             .onSuccess {
                                 navigator.resetRoot(HomeScreen)
                             }

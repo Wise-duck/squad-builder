@@ -12,6 +12,7 @@ android {
 
     defaultConfig {
         buildConfigField("String", "KAKAO_NATIVE_APP_KEY", getApiKey("KAKAO_NATIVE_APP_KEY"))
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", getReleaseApiKey("GOOGLE_WEB_CLIENT_ID"))
         manifestPlaceholders["KAKAO_NATIVE_APP_KEY"] = getApiKey("KAKAO_NATIVE_APP_KEY").trim('"')
     }
 

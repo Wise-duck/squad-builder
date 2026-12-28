@@ -2,12 +2,15 @@ package com.wiseduck.squadbuilder.core.network.service
 
 import com.wiseduck.squadbuilder.core.network.request.FormationSaveRequest
 import com.wiseduck.squadbuilder.core.network.request.LoginRequest
+import com.wiseduck.squadbuilder.core.network.request.MergeAccountsRequest
 import com.wiseduck.squadbuilder.core.network.request.RefreshTokenRequest
 import com.wiseduck.squadbuilder.core.network.request.TeamCreationRequest
 import com.wiseduck.squadbuilder.core.network.request.TeamPlayerCreationRequest
 import com.wiseduck.squadbuilder.core.network.request.TeamPlayerUpdateRequest
+import com.wiseduck.squadbuilder.core.network.response.AccountInfoResponse
 import com.wiseduck.squadbuilder.core.network.response.FormationDetailResponse
 import com.wiseduck.squadbuilder.core.network.response.FormationResponse
+import com.wiseduck.squadbuilder.core.network.response.LinkAccountResponse
 import com.wiseduck.squadbuilder.core.network.response.LoginResponse
 import com.wiseduck.squadbuilder.core.network.response.PageResponse
 import com.wiseduck.squadbuilder.core.network.response.RefreshTokenResponse
@@ -41,6 +44,19 @@ interface SquadBuilderService {
 
     @DELETE("api/auth/withdraw")
     suspend fun withdraw()
+
+    @GET("api/auth/info")
+    suspend fun getAccountInfo(): AccountInfoResponse
+
+    @POST("api/auth/link")
+    suspend fun linkAccount(
+        @Body request: LoginRequest,
+    ): Response<LinkAccountResponse>
+
+    @POST("api/auth/link/merge")
+    suspend fun mergeAccounts(
+        @Body request: MergeAccountsRequest,
+    ): LinkAccountResponse
 
     // [TEAM] [PRIVATE] ENDPOINTS
     @POST("api/teams")

@@ -11,5 +11,5 @@ ksp {
 }
 
 dependencies {
-    implementation(libs.kakao.auth)
+    implementation(projects.core.social)
 }

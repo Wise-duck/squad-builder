@@ -9,3 +9,9 @@ android {
 ksp {
     arg("circuit.codegen.mode", "hilt")
 }
+
+dependencies {
+    implementation(projects.core.social)
+
+    testImplementation(libs.junit)
+}

@@ -14,26 +14,44 @@ private fun com.wiseduck.squadbuilder.feature.settings.profile.GuestHeader(onLog
 
 @Composable
 public fun com.wiseduck.squadbuilder.feature.settings.profile.HandleProfileSideEffect(state: com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiState, eventSink: kotlin.Function1<com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiEvent, kotlin.Unit>): kotlin.Unit
-  skippable: true
+  skippable: false
   restartable: true
   params:
-    - state: STABLE (class with no mutable properties)
+    - state: RUNTIME (requires runtime check)
     - eventSink: STABLE (function type)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileContent(state: com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiState, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.settings.profile.LinkedAccountRow(provider: com.wiseduck.squadbuilder.core.model.SocialProvider, account: com.wiseduck.squadbuilder.core.model.LinkedAccount?, onLinkClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: false
+  restartable: true
+  params:
+    - provider: STABLE (class with no mutable properties)
+    - account: UNSTABLE (has mutable properties or unstable members)
+    - onLinkClick: STABLE (function type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.settings.profile.LinkedAccountsGroup(accounts: kotlinx.collections.immutable.ImmutableList<com.wiseduck.squadbuilder.core.model.LinkedAccount>, onLinkClick: kotlin.Function1<com.wiseduck.squadbuilder.core.model.SocialProvider, kotlin.Unit>): kotlin.Unit
   skippable: true
   restartable: true
   params:
-    - state: STABLE (class with no mutable properties)
+    - accounts: STABLE (known stable type)
+    - onLinkClick: STABLE (function type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileContent(state: com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiState, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: false
+  restartable: true
+  params:
+    - state: RUNTIME (requires runtime check)
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
-private fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileHeader(userName: kotlin.String?, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+private fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileHeader(userName: kotlin.String?, loginProvider: com.wiseduck.squadbuilder.core.model.SocialProvider, modifier: androidx.compose.ui.Modifier): kotlin.Unit
   skippable: true
   restartable: true
   params:
     - userName: STABLE (class with no mutable properties)
+    - loginProvider: STABLE (class with no mutable properties)
     - modifier: STABLE (marked @Stable or @Immutable)
 
 @Composable
@@ -44,14 +62,20 @@ public fun com.wiseduck.squadbuilder.feature.settings.profile.ProfilePresenter.p
 
 @Composable
 public fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileUi(modifier: androidx.compose.ui.Modifier, state: com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiState): kotlin.Unit
-  skippable: true
+  skippable: false
   restartable: true
   params:
     - modifier: STABLE (marked @Stable or @Immutable)
-    - state: STABLE (class with no mutable properties)
+    - state: RUNTIME (requires runtime check)
 
 @Composable
 private fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiGuestPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.settings.profile.ProfileUiLinkedPreview(): kotlin.Unit
   skippable: true
   restartable: true
   params:
@@ -97,4 +121,85 @@ private fun com.wiseduck.squadbuilder.feature.settings.profile.SettingsRow(title
     - titleColor: STABLE (marked @Stable or @Immutable)
     - onClick: STABLE (function type)
     - trailing: STABLE (composable function type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.settings.profile.SmallPillButton(text: kotlin.String, onClick: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - text: STABLE (String is immutable)
+    - onClick: STABLE (function type)
+
+@Composable
+internal fun com.wiseduck.squadbuilder.feature.settings.profile.component.AccountMergeContent(merge: com.wiseduck.squadbuilder.feature.settings.profile.AccountMergeState, onTeamClick: kotlin.Function1<kotlin.Int, kotlin.Unit>, onConfirm: kotlin.Function0<kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: false
+  restartable: true
+  params:
+    - merge: RUNTIME (requires runtime check)
+    - onTeamClick: STABLE (function type)
+    - onConfirm: STABLE (function type)
+    - onCancel: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.settings.profile.component.AccountMergeContentPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.settings.profile.component.AccountMergeContentReadyPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+internal fun com.wiseduck.squadbuilder.feature.settings.profile.component.AccountMergeDialog(merge: com.wiseduck.squadbuilder.feature.settings.profile.AccountMergeState, onConfirm: kotlin.Function0<kotlin.Unit>, onCancel: kotlin.Function0<kotlin.Unit>): kotlin.Unit
+  skippable: false
+  restartable: true
+  params:
+    - merge: RUNTIME (requires runtime check)
+    - onConfirm: STABLE (function type)
+    - onCancel: STABLE (function type)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.settings.profile.component.AccountMergeDialogPreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.settings.profile.component.MergeFooter(merge: com.wiseduck.squadbuilder.feature.settings.profile.AccountMergeState, onConfirm: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: false
+  restartable: true
+  params:
+    - merge: RUNTIME (requires runtime check)
+    - onConfirm: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.settings.profile.component.MergeTeamRow(team: com.wiseduck.squadbuilder.core.model.MergeTeam, provider: com.wiseduck.squadbuilder.core.model.SocialProvider, isSelected: kotlin.Boolean, onClick: kotlin.Function0<kotlin.Unit>, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: false
+  restartable: true
+  params:
+    - team: UNSTABLE (has mutable properties or unstable members)
+    - provider: STABLE (class with no mutable properties)
+    - isSelected: STABLE (primitive type)
+    - onClick: STABLE (function type)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+internal fun com.wiseduck.squadbuilder.feature.settings.profile.component.SocialProviderBadge(provider: com.wiseduck.squadbuilder.core.model.SocialProvider, size: androidx.compose.ui.unit.Dp, modifier: androidx.compose.ui.Modifier): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
+    - provider: STABLE (class with no mutable properties)
+    - size: STABLE (marked @Stable or @Immutable)
+    - modifier: STABLE (marked @Stable or @Immutable)
+
+@Composable
+private fun com.wiseduck.squadbuilder.feature.settings.profile.component.SocialProviderBadgePreview(): kotlin.Unit
+  skippable: true
+  restartable: true
+  params:
 

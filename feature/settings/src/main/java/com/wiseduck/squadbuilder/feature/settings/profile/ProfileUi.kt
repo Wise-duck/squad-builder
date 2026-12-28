@@ -1,7 +1,9 @@
 package com.wiseduck.squadbuilder.feature.settings.profile
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,6 +41,8 @@ import com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerLine
 import com.wiseduck.squadbuilder.core.designsystem.component.shimmer.ShimmerProvider
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
+import com.wiseduck.squadbuilder.core.model.LinkedAccount
+import com.wiseduck.squadbuilder.core.model.SocialProvider
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import com.wiseduck.squadbuilder.core.ui.component.AdBanner
 import com.wiseduck.squadbuilder.core.ui.component.SquadBuilderDialog
@@ -47,8 +51,13 @@ import com.wiseduck.squadbuilder.feature.screens.ProfileScreen
 import com.wiseduck.squadbuilder.feature.screens.component.SquadBuilderBottomBar
 import com.wiseduck.squadbuilder.feature.screens.component.SquadBuilderBottomTab
 import com.wiseduck.squadbuilder.feature.settings.R
+import com.wiseduck.squadbuilder.feature.settings.profile.component.AccountMergeContent
+import com.wiseduck.squadbuilder.feature.settings.profile.component.AccountMergeDialog
+import com.wiseduck.squadbuilder.feature.settings.profile.component.SocialProviderBadge
 import com.wiseduck.squadbuilder.feature.settings.profile.mock.profileUiStateMock
 import dagger.hilt.android.components.ActivityRetainedComponent
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import com.wiseduck.squadbuilder.core.designsystem.R as DesignSystemR
 
@@ -62,6 +71,24 @@ fun ProfileUi(
         state = state,
         eventSink = state.eventSink,
     )
+
+    val merge = state.merge
+    if (merge != null && merge.needsTeamChoice) {
+        BackHandler { state.eventSink(ProfileUiEvent.OnMergeCancel) }
+        SquadBuilderScaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
+            AccountMergeContent(
+                merge = merge,
+                onTeamClick = { state.eventSink(ProfileUiEvent.OnMergeTeamClick(it)) },
+                onConfirm = { state.eventSink(ProfileUiEvent.OnMergeConfirm) },
+                onCancel = { state.eventSink(ProfileUiEvent.OnMergeCancel) },
+                modifier = Modifier.padding(innerPadding),
+            )
+            if (state.isLoading) {
+                SquadBuilderLoadingIndicator()
+            }
+        }
+        return
+    }
 
     SquadBuilderScaffold(
         modifier = modifier.fillMaxSize(),
@@ -96,6 +123,13 @@ fun ProfileUi(
         }
     }
 
+    if (merge != null && !state.isLoading) {
+        AccountMergeDialog(
+            merge = merge,
+            onConfirm = { state.eventSink(ProfileUiEvent.OnMergeConfirm) },
+            onCancel = { state.eventSink(ProfileUiEvent.OnMergeCancel) },
+        )
+    }
     if (state.isLogoutDialogVisible) {
         SquadBuilderDialog(
             onDismissRequest = { state.eventSink(ProfileUiEvent.OnDismissDialog) },
@@ -119,8 +153,6 @@ fun ProfileUi(
     }
 }
 
-private val KakaoLabel = Color(0xFF191600)
-
 @Composable
 private fun ProfileContent(
     state: ProfileUiState,
@@ -142,12 +174,21 @@ private fun ProfileContent(
             if (state.isLoggedIn) {
                 ProfileHeader(
                     userName = state.userName,
+                    loginProvider = state.loginProvider,
                     modifier = Modifier.padding(top = 12.dp),
                 )
             } else {
                 GuestHeader(
                     onLoginClick = { state.eventSink(ProfileUiEvent.OnLoginClick) },
                     modifier = Modifier.padding(top = 12.dp),
+                )
+            }
+
+            if (state.isLoggedIn && state.linkedAccounts != null) {
+                SectionTitle(stringResource(R.string.profile_section_linked))
+                LinkedAccountsGroup(
+                    accounts = state.linkedAccounts,
+                    onLinkClick = { state.eventSink(ProfileUiEvent.OnLinkAccountClick(it)) },
                 )
             }
 
@@ -197,6 +238,7 @@ private fun ProfileContent(
 @Composable
 private fun ProfileHeader(
     userName: String?,
+    loginProvider: SocialProvider,
     modifier: Modifier = Modifier,
 ) {
     val avatarShape = RoundedCornerShape(SquadBuilderTheme.radius.lg)
@@ -247,22 +289,9 @@ private fun ProfileHeader(
                 modifier = Modifier.padding(top = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(16.dp)
-                        .clip(CircleShape)
-                        .background(SquadColorTokens.BrandKakao),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(DesignSystemR.drawable.ic_kakao),
-                        contentDescription = null,
-                        modifier = Modifier.size(10.dp),
-                        tint = KakaoLabel,
-                    )
-                }
+                SocialProviderBadge(provider = loginProvider, size = 16.dp)
                 Text(
-                    text = stringResource(R.string.profile_login_type),
+                    text = stringResource(loginProvider.loginTypeLabel),
                     modifier = Modifier.padding(start = 5.dp),
                     style = SquadBuilderTheme.typography.label2Regular,
                     color = SquadColorTokens.TextTertiary,
@@ -307,14 +336,80 @@ private fun GuestHeader(
                 color = SquadColorTokens.TextTertiary,
             )
         }
-        Button(
-            onClick = onLoginClick,
-            modifier = Modifier.height(34.dp),
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
-            contentPadding = PaddingValues(horizontal = 15.dp),
-        ) {
-            Text(text = stringResource(R.string.profile_guest_button), style = SquadBuilderTheme.typography.label2SemiBold)
+        SmallPillButton(text = stringResource(R.string.profile_guest_button), onClick = onLoginClick)
+    }
+}
+
+@Composable
+private fun SmallPillButton(
+    text: String,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.height(34.dp),
+        shape = CircleShape,
+        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
+        contentPadding = PaddingValues(horizontal = 15.dp),
+    ) {
+        Text(text = text, style = SquadBuilderTheme.typography.label2SemiBold)
+    }
+}
+
+@Composable
+private fun LinkedAccountsGroup(
+    accounts: ImmutableList<LinkedAccount>,
+    onLinkClick: (SocialProvider) -> Unit,
+) {
+    SettingsGroup {
+        SocialProvider.entries.forEachIndexed { index, provider ->
+            if (index > 0) SettingsDivider()
+            LinkedAccountRow(
+                provider = provider,
+                account = accounts.find { it.provider == provider },
+                onLinkClick = { onLinkClick(provider) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun LinkedAccountRow(
+    provider: SocialProvider,
+    account: LinkedAccount?,
+    onLinkClick: () -> Unit,
+) {
+    val description = if (account == null) stringResource(provider.linkDescription) else account.email
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 13.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SocialProviderBadge(provider = provider, size = 28.dp)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(provider.label),
+                style = SquadBuilderTheme.typography.body2Medium,
+                color = SquadColorTokens.TextPrimary,
+            )
+            description?.let {
+                Text(
+                    text = it,
+                    style = SquadBuilderTheme.typography.caption1Regular,
+                    color = SquadColorTokens.TextTertiary,
+                )
+            }
+        }
+        if (account == null) {
+            SmallPillButton(text = stringResource(R.string.profile_link_button), onClick = onLinkClick)
+        } else {
+            Text(
+                text = stringResource(R.string.profile_link_done),
+                style = SquadBuilderTheme.typography.label2Regular,
+                color = SquadColorTokens.TextTertiary,
+            )
         }
     }
 }
@@ -392,6 +487,20 @@ private fun ProfileUiNameLoadingPreview() {
     ProfileUi(
         state = profileUiStateMock.copy(
             userName = null,
+        ),
+    )
+}
+
+@DevicePreview
+@Composable
+private fun ProfileUiLinkedPreview() {
+    ProfileUi(
+        state = profileUiStateMock.copy(
+            loginProvider = SocialProvider.GOOGLE,
+            linkedAccounts = persistentListOf(
+                LinkedAccount(SocialProvider.KAKAO, "squad@kakao.com"),
+                LinkedAccount(SocialProvider.GOOGLE, "squad@gmail.com"),
+            ),
         ),
     )
 }
