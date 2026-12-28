@@ -1,6 +1,7 @@
 package com.wiseduck.squadbuilder.core.network.service
 
 import com.wiseduck.squadbuilder.core.network.request.FormationSaveRequest
+import com.wiseduck.squadbuilder.core.network.request.LinkIdentityRequest
 import com.wiseduck.squadbuilder.core.network.request.LoginRequest
 import com.wiseduck.squadbuilder.core.network.request.RefreshTokenRequest
 import com.wiseduck.squadbuilder.core.network.request.TeamCreationRequest
@@ -8,6 +9,8 @@ import com.wiseduck.squadbuilder.core.network.request.TeamPlayerCreationRequest
 import com.wiseduck.squadbuilder.core.network.request.TeamPlayerUpdateRequest
 import com.wiseduck.squadbuilder.core.network.response.FormationDetailResponse
 import com.wiseduck.squadbuilder.core.network.response.FormationResponse
+import com.wiseduck.squadbuilder.core.network.response.IdentityResponse
+import com.wiseduck.squadbuilder.core.network.response.LinkIdentityResponse
 import com.wiseduck.squadbuilder.core.network.response.LoginResponse
 import com.wiseduck.squadbuilder.core.network.response.PageResponse
 import com.wiseduck.squadbuilder.core.network.response.RefreshTokenResponse
@@ -41,6 +44,14 @@ interface SquadBuilderService {
 
     @DELETE("api/auth/withdraw")
     suspend fun withdraw()
+
+    @GET("api/auth/identities")
+    suspend fun getIdentities(): List<IdentityResponse>
+
+    @POST("api/auth/identities")
+    suspend fun linkIdentity(
+        @Body request: LinkIdentityRequest,
+    ): LinkIdentityResponse
 
     // [TEAM] [PRIVATE] ENDPOINTS
     @POST("api/teams")

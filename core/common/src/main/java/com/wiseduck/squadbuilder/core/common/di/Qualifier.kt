@@ -9,3 +9,7 @@ annotation class AdmobAppId
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class AdmobBannerId
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class GoogleWebClientId

@@ -28,4 +28,26 @@
     <string name="profile_withdraw_title">Delete account</string>
     <string name="profile_withdraw_description">You won\'t be able to see the teams and lineups\nyou made with this account. Continue?</string>
     <string name="profile_dialog_cancel">Cancel</string>
+    <string name="profile_login_type_google">Signed in with Google</string>
+    <string name="profile_section_linked">Login accounts</string>
+    <string name="profile_link_button">Link</string>
+    <string name="profile_link_done">Linked</string>
+    <string name="profile_link_description_kakao">Also log in with Kakao</string>
+    <string name="profile_link_description_google">Also log in with Google</string>
+    <string name="profile_linked_kakao">Kakao account linked</string>
+    <string name="profile_linked_google">Google account linked</string>
+    <string name="social_kakao">Kakao</string>
+    <string name="social_google">Google</string>
+    <string name="social_kakao_account">Kakao account</string>
+    <string name="social_google_account">Google account</string>
+    <string name="merge_dialog_title">Merge teams?</string>
+    <string name="merge_dialog_description">%1$s already has teams. Merging brings the teams from both accounts together.</string>
+    <string name="merge_dialog_warning">You can\'t split the accounts again after merging.</string>
+    <string name="merge_dialog_confirm">Merge</string>
+    <string name="merge_pick_title">Choose teams to keep</string>
+    <string name="merge_pick_headline">Choose %1$d teams to keep</string>
+    <string name="merge_pick_description">You can have up to %1$d teams.\nYour two accounts have %2$d in total.</string>
+    <string name="merge_pick_warning">%1$s will be deleted with their players and lineups. This can\'t be undone.</string>
+    <string name="merge_pick_confirm">Keep %1$d and merge</string>
+    <string name="merge_pick_remaining">Choose %1$d more</string>
 </resources>

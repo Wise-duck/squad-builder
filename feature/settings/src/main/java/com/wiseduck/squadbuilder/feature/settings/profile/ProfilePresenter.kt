@@ -15,10 +15,18 @@ import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.wiseduck.squadbuilder.core.common.constants.WebViewUrls
 import com.wiseduck.squadbuilder.core.common.di.AdmobBannerId
+import com.wiseduck.squadbuilder.core.common.di.GoogleWebClientId
+import com.wiseduck.squadbuilder.core.common.utils.UiText
 import com.wiseduck.squadbuilder.core.common.utils.handleException
 import com.wiseduck.squadbuilder.core.data.api.repository.AuthRepository
 import com.wiseduck.squadbuilder.core.data.api.repository.UserRepository
+import com.wiseduck.squadbuilder.core.model.AccountLinkResult
+import com.wiseduck.squadbuilder.core.model.LinkedAccount
 import com.wiseduck.squadbuilder.core.model.LoginState
+import com.wiseduck.squadbuilder.core.model.MergeChoice
+import com.wiseduck.squadbuilder.core.model.SocialCredential
+import com.wiseduck.squadbuilder.core.model.SocialProvider
+import com.wiseduck.squadbuilder.core.social.SocialLoginResult
 import com.wiseduck.squadbuilder.feature.screens.HomeScreen
 import com.wiseduck.squadbuilder.feature.screens.LoginScreen
 import com.wiseduck.squadbuilder.feature.screens.ProfileScreen
@@ -28,6 +36,8 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.components.ActivityRetainedComponent
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 
 class ProfilePresenter @AssistedInject constructor(
@@ -35,6 +45,7 @@ class ProfilePresenter @AssistedInject constructor(
     private val authRepository: AuthRepository,
     private val userRepository: UserRepository,
     @AdmobBannerId private val admobBannerId: String,
+    @GoogleWebClientId private val googleWebClientId: String,
 ) : Presenter<ProfileUiState> {
 
     @CircuitInject(ProfileScreen::class, ActivityRetainedComponent::class)
@@ -51,8 +62,45 @@ class ProfilePresenter @AssistedInject constructor(
         val loginState by authRepository.loginState.collectAsRetainedState(LoginState.NOT_YET)
         val isLoggedIn = loginState == LoginState.LOGGED_IN
         var userName by rememberRetained { mutableStateOf<String?>(null) }
+        val loginProvider by userRepository.loginProvider.collectAsRetainedState(SocialProvider.KAKAO)
+        var linkedAccounts by rememberRetained { mutableStateOf<ImmutableList<LinkedAccount>?>(null) }
+        var linkCredential by rememberRetained { mutableStateOf<SocialCredential?>(null) }
+        var merge by rememberRetained { mutableStateOf<AccountMergeState?>(null) }
         var isLogoutDialogVisible by remember { mutableStateOf(false) }
         var isWithdrawDialogVisible by remember { mutableStateOf(false) }
+
+        fun linkAccount(credential: SocialCredential, choice: MergeChoice? = null) {
+            if (isLoading) return
+            isLoading = true
+            scope.launch {
+                authRepository.linkAccount(credential, choice)
+                    .onSuccess { result ->
+                        when (result) {
+                            is AccountLinkResult.Linked -> {
+                                linkedAccounts = result.accounts.toImmutableList()
+                                linkCredential = null
+                                merge = null
+                                sideEffect = ProfileSideEffect.ShowToast(
+                                    UiText.StringResource(credential.provider.linkedMessage),
+                                )
+                            }
+
+                            is AccountLinkResult.MergeRequired -> {
+                                linkCredential = credential
+                                merge = result.toMergeState(credential.provider)
+                            }
+                        }
+                    }
+                    .onFailure { exception ->
+                        Log.e("ProfilePresenter", "계정 연결 실패", exception)
+                        handleException(
+                            exception = exception,
+                            onError = { uiText -> sideEffect = ProfileSideEffect.ShowToast(uiText) },
+                        )
+                    }
+                isLoading = false
+            }
+        }
 
         fun handleEvent(event: ProfileUiEvent) {
             when (event) {
@@ -124,6 +172,31 @@ class ProfilePresenter @AssistedInject constructor(
                     }
                 }
 
+                is ProfileUiEvent.OnLinkAccountClick -> {
+                    sideEffect = ProfileSideEffect.LaunchSocialLogin(event.provider, googleWebClientId)
+                }
+
+                is ProfileUiEvent.OnSocialLoginResult -> when (val result = event.result) {
+                    is SocialLoginResult.Success -> linkAccount(result.credential)
+                    is SocialLoginResult.Failure -> sideEffect = ProfileSideEffect.ShowToast(result.message)
+                    SocialLoginResult.Cancelled -> Unit
+                }
+
+                is ProfileUiEvent.OnMergeTeamClick -> {
+                    merge = merge?.toggle(event.teamId)
+                }
+
+                ProfileUiEvent.OnMergeConfirm -> {
+                    val credential = linkCredential
+                    val choice = merge?.toChoice()
+                    if (credential != null && choice != null) linkAccount(credential, choice)
+                }
+
+                ProfileUiEvent.OnMergeCancel -> if (!isLoading) {
+                    linkCredential = null
+                    merge = null
+                }
+
                 is ProfileUiEvent.OnTabSelect -> {
                     navigator.resetRoot(event.screen, Navigator.StateOptions.SaveAndRestore)
                 }
@@ -145,10 +218,21 @@ class ProfilePresenter @AssistedInject constructor(
             }
         }
 
+        LaunchedEffect(isLoggedIn) {
+            if (isLoggedIn) {
+                authRepository.getLinkedAccounts()
+                    .onSuccess { linkedAccounts = it.toImmutableList() }
+                    .onFailure { Log.e("ProfilePresenter", "연결된 계정 로드 실패", it) }
+            }
+        }
+
         return ProfileUiState(
             isLoading = isLoading,
             isLoggedIn = isLoggedIn,
             userName = userName,
+            loginProvider = loginProvider,
+            linkedAccounts = linkedAccounts,
+            merge = merge,
             adUnitId = admobBannerId,
             isLogoutDialogVisible = isLogoutDialogVisible,
             isWithdrawDialogVisible = isWithdrawDialogVisible,

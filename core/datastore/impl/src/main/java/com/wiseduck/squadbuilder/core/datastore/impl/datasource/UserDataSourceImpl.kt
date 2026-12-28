@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.wiseduck.squadbuilder.core.datastore.api.datasource.UserDataSource
 import com.wiseduck.squadbuilder.core.datastore.impl.di.UserDataStore
 import com.wiseduck.squadbuilder.core.model.OnboardingState
+import com.wiseduck.squadbuilder.core.model.SocialProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -44,6 +45,17 @@ class UserDataSourceImpl @Inject constructor(
 
     override suspend fun getUsername(): String = username.first()
 
+    override val loginProvider: Flow<SocialProvider> =
+        userDataStore.data.map { preferences ->
+            preferences[LOGIN_PROVIDER]?.let(SocialProvider::fromKey) ?: SocialProvider.KAKAO
+        }
+
+    override suspend fun setLoginProvider(provider: SocialProvider) {
+        userDataStore.edit { preferences ->
+            preferences[LOGIN_PROVIDER] = provider.key
+        }
+    }
+
     override val lastSeenNoticeId: Flow<Int> =
         userDataStore.data.map { preferences -> preferences[LAST_SEEN_NOTICE_ID] ?: 0 }
 
@@ -53,6 +65,7 @@ class UserDataSourceImpl @Inject constructor(
 
     private companion object {
         val USER_NAME = stringPreferencesKey("USER_NAME")
+        val LOGIN_PROVIDER = stringPreferencesKey("LOGIN_PROVIDER")
         val ONBOARDING_STATE = booleanPreferencesKey("ONBOARDING_STATE")
         val LAST_SEEN_NOTICE_ID = intPreferencesKey("LAST_SEEN_NOTICE_ID")
     }

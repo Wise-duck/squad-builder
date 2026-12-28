@@ -38,6 +38,7 @@ include(":core:designsystem")
 include(":core:model")
 include(":core:ui")
 include(":core:network")
+include(":core:social")
 
 include(":feature:main")
 include(":feature:settings")

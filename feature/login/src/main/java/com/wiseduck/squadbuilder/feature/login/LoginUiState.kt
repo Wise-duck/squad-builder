@@ -4,6 +4,8 @@ import androidx.compose.runtime.Immutable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.wiseduck.squadbuilder.core.common.utils.UiText
+import com.wiseduck.squadbuilder.core.model.SocialCredential
+import com.wiseduck.squadbuilder.core.model.SocialProvider
 
 data class LoginUiState(
     val isLoading: Boolean = false,
@@ -13,7 +15,10 @@ data class LoginUiState(
 
 @Immutable
 sealed interface LoginSideEffect {
-    data object LaunchKakaoLogin : LoginSideEffect
+    data class LaunchSocialLogin(
+        val provider: SocialProvider,
+        val googleWebClientId: String,
+    ) : LoginSideEffect
 
     data class ShowToast(
         val messge: UiText,
@@ -23,13 +28,15 @@ sealed interface LoginSideEffect {
 sealed interface LoginUiEvent : CircuitUiEvent {
     data object InitSideEffect : LoginUiEvent
 
-    data object OnKakaoLoginButtonClick : LoginUiEvent
+    data class OnSocialLoginButtonClick(
+        val provider: SocialProvider,
+    ) : LoginUiEvent
 
     /** 로그인 없이 게스트로 홈에 들어간다. */
     data object OnBrowseAsGuestClick : LoginUiEvent
 
     data class OnLoginSuccess(
-        val accessToken: String,
+        val credential: SocialCredential,
     ) : LoginUiEvent
 
     data class OnLoginFailure(
