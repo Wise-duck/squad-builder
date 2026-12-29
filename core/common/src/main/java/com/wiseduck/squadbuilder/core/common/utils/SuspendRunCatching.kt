@@ -7,7 +7,7 @@ import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 
 @OptIn(ExperimentalContracts::class)
-suspend inline fun <R> runSuspendCatching(crossinline block: suspend () -> R): Result<R> {
+suspend inline fun <R> suspendRunCatching(crossinline block: suspend () -> R): Result<R> {
     contract {
         callsInPlace(block, InvocationKind.AT_MOST_ONCE)
     }

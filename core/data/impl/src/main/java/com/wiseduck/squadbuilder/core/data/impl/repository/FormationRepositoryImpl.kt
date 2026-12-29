@@ -1,6 +1,6 @@
 package com.wiseduck.squadbuilder.core.data.impl.repository
 
-import com.wiseduck.squadbuilder.core.common.utils.runSuspendCatching
+import com.wiseduck.squadbuilder.core.common.utils.suspendRunCatching
 import com.wiseduck.squadbuilder.core.data.api.repository.FormationRepository
 import com.wiseduck.squadbuilder.core.data.impl.mapper.toModel
 import com.wiseduck.squadbuilder.core.data.impl.mapper.toRequest
@@ -25,11 +25,11 @@ internal class FormationRepositoryImpl @Inject constructor(
         teamId: Int,
         page: Int,
         size: Int,
-    ): Result<Page<Formation>> = runSuspendCatching {
+    ): Result<Page<Formation>> = suspendRunCatching {
         service.getFormationPage(teamId = teamId, page = page, size = size, sort = SORT_BY_CREATED_AT).toModel()
     }
 
-    override suspend fun getUpcomingFormation(): Result<UpcomingFormation?> = runSuspendCatching {
+    override suspend fun getUpcomingFormation(): Result<UpcomingFormation?> = suspendRunCatching {
         val response = service.getUpcomingFormation()
         if (!response.isSuccessful) throw HttpException(response)
         response.body()?.toModel()
@@ -37,26 +37,26 @@ internal class FormationRepositoryImpl @Inject constructor(
 
     override suspend fun getFormationDetail(
         formationId: Int,
-    ): Result<FormationDetail> = runSuspendCatching {
+    ): Result<FormationDetail> = suspendRunCatching {
         service.getFormationDetail(formationId).toModel()
     }
 
     override suspend fun createFormation(
         request: FormationSaveModel,
-    ): Result<Int> = runSuspendCatching {
+    ): Result<Int> = suspendRunCatching {
         service.createFormation(request.toRequest())
     }
 
     override suspend fun updateFormation(
         formationId: Int,
         request: FormationSaveModel,
-    ): Result<Unit> = runSuspendCatching {
+    ): Result<Unit> = suspendRunCatching {
         service.updateFormation(formationId, request.toRequest())
     }
 
     override suspend fun deleteFormations(
         formationIds: List<Int>,
-    ): Result<Unit> = runSuspendCatching {
+    ): Result<Unit> = suspendRunCatching {
         service.deleteFormations(formationIds)
         recentFormationDataSource.clearIfFormationIn(formationIds)
         recentShareDataSource.removeFormations(formationIds)
