@@ -5,6 +5,10 @@
     </p>
     <p>전술 설계와 팀 관리를 위한 안드로이드 앱</p>
     <p>
+        <a href="https://github.com/Wise-duck/squad-builder/releases/latest"><img src="https://img.shields.io/github/v/release/Wise-duck/squad-builder" alt="Release" /></a>
+        <a href="https://github.com/Wise-duck/squad-builder/actions/workflows/android-cd.yml"><img src="https://github.com/Wise-duck/squad-builder/actions/workflows/android-cd.yml/badge.svg" alt="Android CD" /></a>
+    </p>
+    <p>
         <a href="https://play.google.com/store/apps/details?id=com.wiseduck.squadbuilder&hl=ko">
             <img src="https://github.com/user-attachments/assets/8699ffd3-3399-45eb-9e2b-88818ba62091" width="280" />
         </a>
@@ -21,6 +25,7 @@
 - AndroidX
     - [Activity Compose](https://developer.android.com/jetpack/androidx/releases/activity)
     - [Core](https://developer.android.com/jetpack/androidx/releases/core)
+    - [Credential Manager](https://developer.android.com/identity/credential-manager)
     - [DataStore](https://developer.android.com/topic/libraries/architecture/datastore)
     - [Splash](https://developer.android.com/develop/ui/views/launch/splash-screen)
 
@@ -33,6 +38,7 @@
 - [Retrofit](https://github.com/square/retrofit), [OkHttp3](https://github.com/square/okhttp)
 - Firebase([Analytics](https://firebase.google.com/docs/analytics), [Crashlytics](https://firebase.google.com/docs/crashlytics), [Remote Config](https://firebase.google.com/docs/remote-config))
 - [Kakao-Auth](https://developers.kakao.com/docs/ko/kakaologin/android)
+- [Google-Auth](https://developer.android.com/identity/sign-in/credential-manager-siwg)
 
 ### Code Quality
 - [Detekt](https://github.com/detekt/detekt)
