@@ -1,6 +1,6 @@
 package com.wiseduck.squadbuilder.core.data.impl.repository
 
-import com.wiseduck.squadbuilder.core.common.utils.runSuspendCatching
+import com.wiseduck.squadbuilder.core.common.utils.suspendRunCatching
 import com.wiseduck.squadbuilder.core.data.api.repository.PlayerRepository
 import com.wiseduck.squadbuilder.core.data.impl.mapper.toModel
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
@@ -19,7 +19,7 @@ internal class PlayerRepositoryImpl @Inject constructor(
         name: String,
         position: String,
         backNumber: Int?,
-    ): Result<TeamPlayer> = runSuspendCatching {
+    ): Result<TeamPlayer> = suspendRunCatching {
         service.updateTeamPlayer(
             teamId = teamId,
             playerId = playerId,
@@ -30,13 +30,13 @@ internal class PlayerRepositoryImpl @Inject constructor(
     override suspend fun deleteTeamPlayers(
         teamId: Int,
         playerIds: List<Int>,
-    ): Result<Unit> = runSuspendCatching {
+    ): Result<Unit> = suspendRunCatching {
         service.deleteTeamPlayers(teamId, playerIds)
     }
 
     override suspend fun getTeamPlayers(
         teamId: Int,
-    ): Result<List<TeamPlayer>> = runSuspendCatching {
+    ): Result<List<TeamPlayer>> = suspendRunCatching {
         service.getTeamPlayers(teamId).map { it.toModel() }
     }
 
@@ -46,7 +46,7 @@ internal class PlayerRepositoryImpl @Inject constructor(
         position: String,
         backNumber: Int?,
         isGuest: Boolean,
-    ): Result<TeamPlayer> = runSuspendCatching {
+    ): Result<TeamPlayer> = suspendRunCatching {
         service.createTeamPlayer(
             teamId = teamId,
             TeamPlayerCreationRequest(name, position, backNumber, isGuest),

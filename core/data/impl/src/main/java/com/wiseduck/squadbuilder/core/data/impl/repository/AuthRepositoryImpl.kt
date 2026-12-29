@@ -1,6 +1,6 @@
 package com.wiseduck.squadbuilder.core.data.impl.repository
 
-import com.wiseduck.squadbuilder.core.common.utils.runSuspendCatching
+import com.wiseduck.squadbuilder.core.common.utils.suspendRunCatching
 import com.wiseduck.squadbuilder.core.data.api.repository.AuthRepository
 import com.wiseduck.squadbuilder.core.data.impl.mapper.toLinkedAccounts
 import com.wiseduck.squadbuilder.core.data.impl.mapper.toLoginRequest
@@ -39,7 +39,7 @@ internal class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun login(
         credential: SocialCredential,
-    ): Result<Unit> = runSuspendCatching {
+    ): Result<Unit> = suspendRunCatching {
         val response = service.login(credential.toLoginRequest())
 
         dataSource.apply {
@@ -53,27 +53,27 @@ internal class AuthRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun logout(): Result<Unit> = runSuspendCatching {
+    override suspend fun logout(): Result<Unit> = suspendRunCatching {
         service.logout()
         dataSource.resetTokens()
         recentFormationDataSource.clear()
         recentShareDataSource.clear()
     }
 
-    override suspend fun getLinkedAccounts(): Result<List<LinkedAccount>> = runSuspendCatching {
+    override suspend fun getLinkedAccounts(): Result<List<LinkedAccount>> = suspendRunCatching {
         service.getAccountInfo().identities.toLinkedAccounts()
     }
 
     override suspend fun linkAccount(
         credential: SocialCredential,
-    ): Result<AccountLinkResult> = runSuspendCatching {
+    ): Result<AccountLinkResult> = suspendRunCatching {
         service.linkAccount(credential.toLoginRequest()).toModel()
     }
 
     override suspend fun mergeAccounts(
         mergeToken: String,
         choice: MergeChoice,
-    ): Result<List<LinkedAccount>> = runSuspendCatching {
+    ): Result<List<LinkedAccount>> = suspendRunCatching {
         val response = service.mergeAccounts(MergeAccountsRequest(mergeToken, choice.keepTeamIds.toList()))
         choice.deleteTeamIds.forEach { teamId ->
             recentFormationDataSource.clearIfTeam(teamId)
@@ -82,7 +82,7 @@ internal class AuthRepositoryImpl @Inject constructor(
         response.identities.toLinkedAccounts()
     }
 
-    override suspend fun withdraw(): Result<Unit> = runSuspendCatching {
+    override suspend fun withdraw(): Result<Unit> = suspendRunCatching {
         service.withdraw()
         dataSource.resetTokens()
         recentFormationDataSource.clear()
