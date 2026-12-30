@@ -8,6 +8,7 @@ import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.model.Placement
 import com.wiseduck.squadbuilder.core.model.Team
 import com.wiseduck.squadbuilder.core.model.TeamPlayer
+import com.wiseduck.squadbuilder.core.model.ThumbnailPlayer
 import com.wiseduck.squadbuilder.core.model.UpcomingFormation
 import com.wiseduck.squadbuilder.core.network.response.FormationDetailResponse
 import com.wiseduck.squadbuilder.core.network.response.FormationResponse
@@ -44,7 +45,7 @@ internal fun FormationResponse.toModel(): Formation {
         formationId = formationId,
         name = name,
         createdAt = createdAt,
-        thumbnail = thumbnail.map { PitchPoint(x = it.coordX / COORD_SCALE, y = it.coordY / COORD_SCALE) },
+        thumbnail = thumbnail.map { ThumbnailPlayer(PitchPoint(x = it.coordX / COORD_SCALE, y = it.coordY / COORD_SCALE), isGuest = it.guest) },
         matchInfo = toMatchInfo(matchAt, matchPlace, opponent),
     )
 }

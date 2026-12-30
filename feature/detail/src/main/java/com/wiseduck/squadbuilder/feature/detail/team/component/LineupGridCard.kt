@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.PitchPoint
+import com.wiseduck.squadbuilder.core.model.ThumbnailPlayer
 import com.wiseduck.squadbuilder.core.ui.component.MiniPitch
 import com.wiseduck.squadbuilder.core.ui.component.SquadSelectionMark
 import com.wiseduck.squadbuilder.feature.detail.R
@@ -56,7 +57,7 @@ fun LineupGridCard(
     ) {
         Box {
             MiniPitch(
-                points = lineup.points,
+                players = lineup.players,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(190.dp)
@@ -112,7 +113,11 @@ private fun LineupGridCardPreview() {
             lineup = LineupCard(
                 formationId = 1,
                 name = "새 포메이션",
-                points = persistentListOf(PitchPoint(0.5f, 0.88f), PitchPoint(0.38f, 0.22f), PitchPoint(0.62f, 0.22f)),
+                players = persistentListOf(
+                    ThumbnailPlayer(PitchPoint(0.5f, 0.88f)),
+                    ThumbnailPlayer(PitchPoint(0.38f, 0.22f), isGuest = true),
+                    ThumbnailPlayer(PitchPoint(0.62f, 0.22f)),
+                ),
                 opponent = "강남 유나이티드",
                 matchAtMillis = 1_797_721_200_000L,
             ),

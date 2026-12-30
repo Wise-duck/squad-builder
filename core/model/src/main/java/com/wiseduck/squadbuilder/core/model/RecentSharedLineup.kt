@@ -15,6 +15,6 @@ data class RecentSharedLineup(
     /** 선수가 배정된 쿼터 수. */
     val quarterCount: Int,
     val sharedAtMillis: Long,
-    /** 1쿼터(없으면 첫 배정 쿼터) 선수 위치. */
-    val points: List<PitchPoint>,
+    /** 1쿼터(없으면 첫 배정 쿼터) 선수. */
+    val players: List<ThumbnailPlayer>,
 )

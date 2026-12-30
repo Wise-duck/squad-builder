@@ -7,8 +7,8 @@ data class Formation(
     val formationId: Int,
     val name: String,
     val createdAt: String,
-    /** 1쿼터 선수 위치(0~1). 1쿼터 배치가 없으면 빈 목록이다. */
-    val thumbnail: List<PitchPoint> = emptyList(),
+    /** 1쿼터 선수. 1쿼터 배치가 없으면 빈 목록이다. */
+    val thumbnail: List<ThumbnailPlayer> = emptyList(),
     val matchInfo: MatchInfo? = null,
 )
 

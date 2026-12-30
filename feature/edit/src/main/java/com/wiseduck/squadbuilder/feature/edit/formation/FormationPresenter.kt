@@ -42,7 +42,7 @@ import com.wiseduck.squadbuilder.feature.edit.formation.data.mergeWithDefaultSlo
 import com.wiseduck.squadbuilder.feature.edit.formation.data.nextSlotToFill
 import com.wiseduck.squadbuilder.feature.edit.formation.data.normalized
 import com.wiseduck.squadbuilder.feature.edit.formation.data.playedQuartersByPlayer
-import com.wiseduck.squadbuilder.feature.edit.formation.data.thumbnailPoints
+import com.wiseduck.squadbuilder.feature.edit.formation.data.thumbnailPlayers
 import com.wiseduck.squadbuilder.feature.edit.formation.data.toSaveModels
 import com.wiseduck.squadbuilder.feature.edit.formation.data.withPlayerInSlot
 import com.wiseduck.squadbuilder.feature.edit.formation.share.ShareSelection
@@ -392,7 +392,7 @@ class FormationPresenter @AssistedInject constructor(
                                         formationName = currentFormationName.ifBlank { formationDefaultName },
                                         quarterCount = latest.values.count { quarter -> quarter.any { it.playerId != null } },
                                         sharedAtMillis = System.currentTimeMillis(),
-                                        points = latest.thumbnailPoints(),
+                                        players = latest.thumbnailPlayers(),
                                     ),
                                 )
                             }

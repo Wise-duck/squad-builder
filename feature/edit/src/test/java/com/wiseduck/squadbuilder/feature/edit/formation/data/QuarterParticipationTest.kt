@@ -47,17 +47,26 @@ class QuarterParticipationTest {
 
     @Test
     fun `thumbnail uses the first quarter with players`() {
-        val points = mapOf(
+        val players = mapOf(
             1 to listOf(placement(1, null, 1)),
             2 to listOf(placement(1, 10, 2), placement(2, null, 2)),
-        ).thumbnailPoints()
+        ).thumbnailPlayers()
 
-        assertEquals(1, points.size)
+        assertEquals(1, players.size)
+    }
+
+    @Test
+    fun `thumbnail keeps who is a guest`() {
+        val players = mapOf(
+            1 to listOf(placement(1, 10, 1), placement(2, 20, 1).copy(isGuest = true)),
+        ).thumbnailPlayers()
+
+        assertEquals(listOf(false, true), players.map { it.isGuest })
     }
 
     @Test
     fun `thumbnail is empty when nothing is assigned`() {
-        assertTrue(mapOf(1 to listOf(placement(1, null, 1))).thumbnailPoints().isEmpty())
+        assertTrue(mapOf(1 to listOf(placement(1, null, 1))).thumbnailPlayers().isEmpty())
     }
 
     @Test

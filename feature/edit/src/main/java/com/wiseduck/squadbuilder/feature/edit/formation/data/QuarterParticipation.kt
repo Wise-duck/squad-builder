@@ -2,6 +2,7 @@ package com.wiseduck.squadbuilder.feature.edit.formation.data
 
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.model.Placement
+import com.wiseduck.squadbuilder.core.model.ThumbnailPlayer
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.toImmutableMap
@@ -22,10 +23,10 @@ fun playedQuartersByPlayer(
         .mapValues { (_, quarters) -> quarters.toSortedSet().toImmutableSet() }
         .toImmutableMap()
 
-/** 썸네일용 좌표: 1쿼터, 1쿼터가 비어 있으면 선수가 있는 첫 쿼터의 배정된 선수 위치. */
-fun Map<Int, List<Placement>>.thumbnailPoints(): List<PitchPoint> {
+/** 썸네일용 선수: 1쿼터, 1쿼터가 비어 있으면 선수가 있는 첫 쿼터의 배정된 선수. */
+fun Map<Int, List<Placement>>.thumbnailPlayers(): List<ThumbnailPlayer> {
     val quarter = (1..4).firstOrNull { q -> this[q].orEmpty().any { it.playerId != null } } ?: return emptyList()
-    return this[quarter].orEmpty().filter { it.playerId != null }.map { PitchPoint(it.coordX, it.coordY) }
+    return this[quarter].orEmpty().filter { it.playerId != null }.map { ThumbnailPlayer(PitchPoint(it.coordX, it.coordY), it.isGuest) }
 }
 
 data class ParticipationStats(

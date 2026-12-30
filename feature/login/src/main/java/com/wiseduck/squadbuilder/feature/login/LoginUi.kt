@@ -31,12 +31,14 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.model.SocialProvider
+import com.wiseduck.squadbuilder.core.model.ThumbnailPlayer
 import com.wiseduck.squadbuilder.core.ui.SquadBuilderScaffold
 import com.wiseduck.squadbuilder.core.ui.component.MiniPitch
 import com.wiseduck.squadbuilder.feature.login.mock.loginUiStateMock
 import com.wiseduck.squadbuilder.feature.screens.LoginScreen
 import dagger.hilt.android.components.ActivityRetainedComponent
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import com.wiseduck.squadbuilder.core.designsystem.R as DesignSystemR
 
 @CircuitInject(LoginScreen::class, ActivityRetainedComponent::class)
@@ -62,12 +64,12 @@ fun LoginUi(
 }
 
 // 시작 화면 미리보기용 4-3-3 배치와 등번호. 실제 보드와 같은 피치·셔츠로 앱이 무엇을 하는지 보여준다.
-private val PreviewFormation = persistentListOf(
+private val PreviewFormation = listOf(
     PitchPoint(0.5f, 0.9f),
     PitchPoint(0.14f, 0.71f), PitchPoint(0.37f, 0.74f), PitchPoint(0.63f, 0.74f), PitchPoint(0.86f, 0.71f),
     PitchPoint(0.25f, 0.5f), PitchPoint(0.5f, 0.55f), PitchPoint(0.75f, 0.5f),
     PitchPoint(0.17f, 0.24f), PitchPoint(0.5f, 0.18f), PitchPoint(0.83f, 0.24f),
-)
+).map { ThumbnailPlayer(it) }.toPersistentList()
 
 // 시안(폭 340에서 296×250) 비율. 높이를 고정하면 넓은 화면에서 피치가 납작해지므로 비율로 맞춘다.
 private const val PREVIEW_PITCH_ASPECT_RATIO = 296f / 250f
@@ -95,7 +97,7 @@ private fun LoginUiContent(
             color = SquadColorTokens.TextPrimary,
         )
         MiniPitch(
-            points = PreviewFormation,
+            players = PreviewFormation,
             numbers = PreviewNumbers,
             modifier = Modifier
                 .padding(top = 28.dp)
