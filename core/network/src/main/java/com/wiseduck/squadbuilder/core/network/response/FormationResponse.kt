@@ -27,4 +27,6 @@ data class FormationThumbnailPointResponse(
     val coordX: Int,
     @SerialName("coordY")
     val coordY: Int,
+    @SerialName("guest")
+    val guest: Boolean = false,
 )

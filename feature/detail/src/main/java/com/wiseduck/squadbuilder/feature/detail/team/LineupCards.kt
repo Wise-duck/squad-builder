@@ -8,7 +8,7 @@ internal fun Formation.toLineupCard(isMatchScheduleEnabled: Boolean): LineupCard
     return LineupCard(
         formationId = formationId,
         name = name,
-        points = thumbnail.toPersistentList(),
+        players = thumbnail.toPersistentList(),
         opponent = match?.opponent?.trim()?.takeIf { it.isNotEmpty() },
         matchAtMillis = match?.matchAtMillis,
     )

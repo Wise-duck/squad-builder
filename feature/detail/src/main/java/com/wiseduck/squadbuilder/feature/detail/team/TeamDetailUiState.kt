@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
 import com.wiseduck.squadbuilder.core.common.utils.UiText
-import com.wiseduck.squadbuilder.core.model.PitchPoint
+import com.wiseduck.squadbuilder.core.model.ThumbnailPlayer
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
@@ -34,12 +34,12 @@ data class TeamDetailUiState(
     val eventSink: (TeamDetailEvent) -> Unit,
 ) : CircuitUiState
 
-/** 라인업 그리드 한 칸. [points]가 비어 있으면 선수 없는 빈 피치로 그린다. */
+/** 라인업 그리드 한 칸. [players]가 비어 있으면 선수 없는 빈 피치로 그린다. */
 @Immutable
 data class LineupCard(
     val formationId: Int,
     val name: String,
-    val points: ImmutableList<PitchPoint>,
+    val players: ImmutableList<ThumbnailPlayer>,
     val opponent: String? = null,
     val matchAtMillis: Long? = null,
 )

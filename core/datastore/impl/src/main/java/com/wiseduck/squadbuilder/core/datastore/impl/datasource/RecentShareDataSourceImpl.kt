@@ -8,6 +8,7 @@ import com.wiseduck.squadbuilder.core.datastore.api.datasource.RecentShareDataSo
 import com.wiseduck.squadbuilder.core.datastore.impl.di.RecentShareDataStore
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.model.RecentSharedLineup
+import com.wiseduck.squadbuilder.core.model.ThumbnailPlayer
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
@@ -54,7 +55,7 @@ class RecentShareDataSourceImpl @Inject constructor(
     )
 
     @Serializable
-    private data class Point(val x: Float, val y: Float)
+    private data class Point(val x: Float, val y: Float, val isGuest: Boolean = false)
 
     private fun Entry.toModel() = RecentSharedLineup(
         teamId = teamId,
@@ -63,7 +64,7 @@ class RecentShareDataSourceImpl @Inject constructor(
         formationName = formationName,
         quarterCount = quarterCount,
         sharedAtMillis = sharedAtMillis,
-        points = points.map { PitchPoint(it.x, it.y) },
+        players = points.map { ThumbnailPlayer(PitchPoint(it.x, it.y), it.isGuest) },
     )
 
     private fun RecentSharedLineup.toEntry() = Entry(
@@ -73,7 +74,7 @@ class RecentShareDataSourceImpl @Inject constructor(
         formationName = formationName,
         quarterCount = quarterCount,
         sharedAtMillis = sharedAtMillis,
-        points = points.map { Point(it.x, it.y) },
+        points = players.map { Point(it.point.x, it.point.y, it.isGuest) },
     )
 
     private companion object {

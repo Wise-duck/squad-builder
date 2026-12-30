@@ -26,6 +26,7 @@ import com.wiseduck.squadbuilder.core.designsystem.theme.SquadBuilderTheme
 import com.wiseduck.squadbuilder.core.designsystem.theme.SquadColorTokens
 import com.wiseduck.squadbuilder.core.model.PitchPoint
 import com.wiseduck.squadbuilder.core.model.RecentSharedLineup
+import com.wiseduck.squadbuilder.core.model.ThumbnailPlayer
 import com.wiseduck.squadbuilder.core.ui.component.MiniPitch
 import com.wiseduck.squadbuilder.feature.home.R
 import kotlinx.collections.immutable.ImmutableList
@@ -36,7 +37,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 최근 공유한 라인업 가로 목록. 공유할 때 저장한 썸네일 좌표로 그려서 추가 요청이 없다.
+ * 최근 공유한 라인업 가로 목록. 공유할 때 저장한 썸네일 선수로 그려서 추가 요청이 없다.
  * 단톡방에 올린 라인업을 경기 직전에 다시 여는 흐름을 한 번에 끝낸다.
  */
 private val ThumbnailRadius = 10.dp
@@ -59,7 +60,7 @@ fun RecentSharesRow(
                     .clickable(role = Role.Button) { onClick(share) },
             ) {
                 MiniPitch(
-                    points = share.points.toPersistentList(),
+                    players = share.players.toPersistentList(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(150.dp),
@@ -87,17 +88,17 @@ fun RecentSharesRow(
 @Preview(showBackground = true, backgroundColor = 0xFF000000)
 @Composable
 private fun RecentSharesRowPreview() {
-    val points = listOf(
+    val players = listOf(
         PitchPoint(0.5f, 0.88f),
         PitchPoint(0.16f, 0.71f), PitchPoint(0.38f, 0.74f), PitchPoint(0.62f, 0.74f), PitchPoint(0.84f, 0.71f),
         PitchPoint(0.16f, 0.46f), PitchPoint(0.38f, 0.5f), PitchPoint(0.62f, 0.5f), PitchPoint(0.84f, 0.46f),
         PitchPoint(0.37f, 0.22f), PitchPoint(0.63f, 0.22f),
-    )
+    ).mapIndexed { index, point -> ThumbnailPlayer(point, isGuest = index == 6) }
     SquadBuilderTheme {
         RecentSharesRow(
             shares = persistentListOf(
-                RecentSharedLineup(1, "FC 와이즈덕", 10, "12/13 자체 청백전", 2, 0L, points),
-                RecentSharedLineup(1, "FC 와이즈덕", 11, "12/06 vs 분당 FC", 4, 0L, points),
+                RecentSharedLineup(1, "FC 와이즈덕", 10, "12/13 자체 청백전", 2, 0L, players),
+                RecentSharedLineup(1, "FC 와이즈덕", 11, "12/06 vs 분당 FC", 4, 0L, players),
             ),
             onClick = {},
         )
